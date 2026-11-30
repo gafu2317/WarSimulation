@@ -79,16 +79,36 @@ public static class CountryTextLayoutBuilder
 
     private static void TopBar(Transform root)
     {
-        var controls=root.Find("Content/DateControls");
+        var content = root.Find("Content");
+        var layout = content.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+        if (layout != null) { layout.padding.right = 0; Record(layout); }
+        var controls = content.Find("DateControls");
         CountryTimeBuilder.ConfigureLayout(controls);
-        var kingdom=root.Find("Content/KingdomName").GetComponent<UnityEngine.UI.LayoutElement>();kingdom.minWidth=kingdom.preferredWidth=284;Record(kingdom);
-        foreach(string name in new[] { "Population","TaxIncome","Wood","Ore" })
+        var kingdom = content.Find("KingdomName");
+        var kingdomLayout = kingdom.GetComponent<UnityEngine.UI.LayoutElement>();
+        kingdomLayout.minWidth = kingdomLayout.preferredWidth = 284;
+        Record(kingdomLayout);
+
+        var kingdomGap = Child(content, "KingdomSpacing");
+        var kingdomSpace = Add<UnityEngine.UI.LayoutElement>(kingdomGap.gameObject);
+        kingdomSpace.minWidth = kingdomSpace.preferredWidth = 0;
+        kingdomSpace.flexibleWidth = 1;
+        Record(kingdomSpace);
+        kingdomGap.SetSiblingIndex(kingdom.GetSiblingIndex() + 1);
+        Record(kingdomGap);
+
+        foreach (string name in new[] { "Population", "TaxIncome", "Wood", "Ore" })
         {
-            var item=root.Find("Content/"+name);var width=item.GetComponent<UnityEngine.UI.LayoutElement>();width.minWidth=width.preferredWidth=236;width.flexibleWidth=0;Record(width);
-            var icon=item.Find("Icon").GetComponent<UnityEngine.UI.LayoutElement>();icon.minWidth=icon.preferredWidth=56;Record(icon);
-            var gap=Child(root.Find("Content"),name+"Spacing");
-            var space=Add<UnityEngine.UI.LayoutElement>(gap.gameObject);space.minWidth=space.preferredWidth=0;space.flexibleWidth=1;Record(space);
-            gap.SetSiblingIndex(item.GetSiblingIndex()+1);Record(gap);
+            var item = content.Find(name);
+            var width = item.GetComponent<UnityEngine.UI.LayoutElement>();
+            width.minWidth = width.preferredWidth = 236;
+            width.flexibleWidth = 0;
+            Record(width);
+            var icon = item.Find("Icon").GetComponent<UnityEngine.UI.LayoutElement>();
+            icon.minWidth = icon.preferredWidth = 56;
+            Record(icon);
+            var existingGap = content.Find(name + "Spacing");
+            if (existingGap != null) Object.DestroyImmediate(existingGap.gameObject);
         }
     }
 

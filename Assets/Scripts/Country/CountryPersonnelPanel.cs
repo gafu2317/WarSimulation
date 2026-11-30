@@ -47,20 +47,35 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
         _view.PlaceMemberControls();
         _view.CreatePersonnelEquipmentAction();
         var footer = (RectTransform)_back.transform.parent;
-        footer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, CountryGovernmentTheme.PageBarHeight);
+        footer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Theme.PageBarHeight);
         var header = (RectTransform)_context.transform.parent;
         header.SetParent(footer, false);
         header.anchorMin = Vector2.zero; header.anchorMax = Vector2.one;
         header.offsetMin = header.offsetMax = Vector2.zero;
-        Theme.PlacePageItem(_context.rectTransform, 0, Theme.PageBarInset + Theme.PageBarBackWidth + 20, 350);
-        Theme.PlacePageItem((RectTransform)_back.transform, 0, Theme.PageBarInset, Theme.PageBarBackWidth);
-        Theme.PlacePageItem((RectTransform)_soldiersTab.transform, .5f, -129, 250);
-        Theme.PlacePageItem((RectTransform)_weaponsTab.transform, .5f, 129, 250);
+        if (_headerBackground != null && _headerBackground.TryGetComponent<UnityEngine.UI.Image>(out var footerBg))
+            footerBg.color = Theme.Panel;
+        Theme.PlacePageItem(_context.rectTransform, 0, Theme.PageBarBackWidth + 24, 240, Theme.PageBarBackY, Theme.PageBarBackHeight);
+        _context.fontSize = 30;
+        _context.fontStyle = FontStyles.Bold;
+        Theme.AddFooterTitleAccent(_context.rectTransform, 44f);
+        Theme.PlacePageItem((RectTransform)_back.transform, 0, 0, Theme.PageBarBackWidth, Theme.PageBarBackY, Theme.PageBarBackHeight);
+        Theme.PlacePageItem((RectTransform)_soldiersTab.transform, .5f, -122, 236);
+        Theme.PlacePageItem((RectTransform)_weaponsTab.transform, .5f, 122, 236);
         Theme.PlacePageItem((RectTransform)_defenseTab.transform, 1, -Theme.PageBarInset, Theme.PageBarActionWidth);
+        Theme.NormalizeFooterButton(_back.transform, 0f);
+        Theme.NormalizeFooterButton(_soldiersTab.transform);
+        Theme.NormalizeFooterButton(_weaponsTab.transform);
+        Theme.NormalizeFooterButton(_defenseTab.transform, 0f);
+        Theme.Colors(_defenseTab, Color.white);
+        if (_defenseTab.transform.Find("Label") is Transform defLabel && defLabel.TryGetComponent<TextMeshProUGUI>(out var defTmp))
+        {
+            defTmp.color = Theme.Text;
+            defTmp.fontStyle = FontStyles.Bold;
+        }
         _soldiersTab.GetComponentInChildren<TextMeshProUGUI>(true).text = "兵士";
         _weaponsTab.GetComponentInChildren<TextMeshProUGUI>(true).text = "武器";
         var main = (RectTransform)_view.transform.parent;
-        main.offsetMin = new Vector2(main.offsetMin.x, CountryGovernmentTheme.PageBarHeight + 16);
+        main.offsetMin = new Vector2(main.offsetMin.x, Theme.PageBarHeight + 16);
         main.offsetMax = new Vector2(main.offsetMax.x, -24);
         _equipmentPopup = new CountryEquipmentPopup(_view, _back, _shell, _window.transform, CloseEquipment);
         _dataState.gameObject.SetActive(false);
@@ -220,7 +235,7 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
     private void LateUpdate()
     {
         if (IsOpen)
-            CountrySafeArea.FitBottomBand(_headerBackground, (RectTransform)_shell.transform, CountryGovernmentTheme.PageBarHeight);
+            CountrySafeArea.FitBottomBand(_headerBackground, (RectTransform)_shell.transform, Theme.PageBarHeight);
         else ShowQueuedSaveNotice();
     }
     private void OnDisable() => Close();

@@ -254,28 +254,39 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         header.offsetMin = header.offsetMax = Vector2.zero;
         header.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>().enabled = false;
 
-        const float headingX = Theme.PageBarInset + Theme.PageBarBackWidth + 20;
-        Theme.PlacePageItem(navigation, 0, headingX, 220, 64, 34);
-        Theme.PlacePageItem(_dateText.rectTransform, 0, headingX, 220, 32, 30);
-        _dateText.fontSize = 23;
+        const float headingX = Theme.PageBarBackWidth + 24;
+        _pageHeading.fontSize = 30;
+        _pageHeading.fontStyle = FontStyles.Bold;
+        Theme.PlacePageItem(navigation, 0, headingX, 180, Theme.PageBarBackY + 14, 34);
+        Theme.PlacePageItem(_dateText.rectTransform, 0, headingX, 180, Theme.PageBarBackY - 14, 26);
+        _dateText.fontSize = 21;
+        _dateText.color = Theme.Muted;
+        var accentHolder = new GameObject("TitleAccentHolder", typeof(RectTransform));
+        var accentRect = (RectTransform)accentHolder.transform;
+        accentRect.SetParent(header, false);
+        Theme.PlacePageItem(accentRect, 0, headingX, 4, Theme.PageBarBackY, Theme.PageBarBackHeight);
+        Theme.AddFooterTitleAccent(accentRect, 46f);
         SetupPageHeader(main, header);
 
         _nextPage = Instantiate(_backButton, footer);
         _nextPage.name = "NextPage";
         _nextPage.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
         _nextPage.onClick.AddListener(NextPage);
-        Theme.PlacePageItem((RectTransform)_backButton.transform, 0, Theme.PageBarInset, Theme.PageBarBackWidth);
+        Theme.PlacePageItem((RectTransform)_backButton.transform, 0, 0, Theme.PageBarBackWidth, Theme.PageBarBackY, Theme.PageBarBackHeight);
+        Theme.NormalizeFooterButton(_backButton.transform, 0f);
+        Theme.NormalizeFooterButton(_nextPage.transform);
         Theme.Colors(_nextPage, new Color32(133, 190, 179, 255));
         foreach (var button in new[] { _confirmButton, _budgetCommand, _constructionCommand, _trainingCommand })
         {
             if (button == null) continue;
             Theme.PlacePageItem((RectTransform)button.transform, 1, -Theme.PageBarInset, Theme.PageBarActionWidth);
+            Theme.NormalizeFooterButton(button.transform);
             CenterCommandArt(button.transform.Find("Icon"), Theme.PageBarButtonHeight);
         }
-        CenterCommandArt(_constructionCommand?.transform.Find("Surface/LeftBrace"), 76);
-        CenterCommandArt(_constructionCommand?.transform.Find("Surface/RightBrace"), 76);
+        CenterCommandArt(_constructionCommand?.transform.Find("Surface/LeftBrace"), 84);
+        CenterCommandArt(_constructionCommand?.transform.Find("Surface/RightBrace"), 84);
         CenterCommandArt(_trainingCommand?.transform.Find("Surface/Staff"), Theme.PageBarButtonHeight);
-        CenterCommandArt(_budgetCommand?.transform.Find("Surface/Seal"), 56);
+        CenterCommandArt(_budgetCommand?.transform.Find("Surface/Seal"), 60);
         Theme.PlacePageItem(_status.rectTransform, 1, -Theme.PageBarInset, 620,
             Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2, Theme.PageBarNoticeHeight);
         _status.alignment = TextAlignmentOptions.MidlineRight;
@@ -302,7 +313,7 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         _headerBackground = (RectTransform)background.transform;
         _headerBackground.SetParent(_window.transform, false); _headerBackground.SetAsFirstSibling();
         var backgroundImage = background.GetComponent<UnityEngine.UI.Image>();
-        backgroundImage.color = headerImage.color; backgroundImage.raycastTarget = false;
+        backgroundImage.color = Theme.Panel; backgroundImage.raycastTarget = false;
         headerImage.enabled = false;
         UpdateHeaderBackground();
 
@@ -312,8 +323,9 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         PlaceStack(_treasuryCaption.transform, 0, 1, true);
         PlaceStack(_treasuryText.transform, 0, 1, false);
         _treasuryCaption.fontSize = 24;
-        _treasuryText.fontSize = 34;
-        AddMoneyIcon(_treasuryText, treasuryIcon.sprite, 36);
+        _treasuryCaption.color = Theme.Muted;
+        _treasuryText.fontSize = 36;
+        AddMoneyIcon(_treasuryText, treasuryIcon.sprite, 32);
 
         var budget = (RectTransform)main.Find("Budget/Summary");
         var modes = (RectTransform)main.Find("Construction/Modes");
@@ -321,42 +333,72 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         _headerDetails = new[] { budget.gameObject, modes.gameObject, schools.gameObject };
         foreach (var detail in _headerDetails) detail.transform.SetParent(header, false);
 
-        Theme.PlacePageItem(budget, .5f, 0, 650);
+        Theme.PlacePageItem(budget, .5f, 0, 960);
         budget.GetComponent<UnityEngine.UI.Graphic>().enabled = false;
         budget.Find("TaxIcon").gameObject.SetActive(false);
-        PlaceStack(_taxBudgetCaption.transform, 0, .26f, true);
-        PlaceStack(_taxBudget.transform, 0, .26f, false);
-        PlaceStack(budget.Find("TotalCaption"), .29f, .55f, true);
-        PlaceStack(_fundingTotal.transform, .29f, .55f, false);
+        PlaceStack(_taxBudgetCaption.transform, 0, .23f, true);
+        PlaceStack(_taxBudget.transform, 0, .23f, false);
+        PlaceStack(budget.Find("TotalCaption"), .25f, .48f, true);
+        PlaceStack(_fundingTotal.transform, .25f, .48f, false);
         _cashFlowCaption.gameObject.SetActive(false);
-        Place(_useTreasury.transform, .58f, 1);
+        Place(_useTreasury.transform, .76f, 1);
         var switchLabel = _treasuryToggleLabel;
-        switchLabel.alignment = TextAlignmentOptions.MidlineRight;
-        switchLabel.margin = new Vector4(0, 0, 10, 0);
+        PlaceStack(switchLabel.transform, 0, 1, true);
+        switchLabel.alignment = TextAlignmentOptions.MidlineLeft;
+        switchLabel.margin = Vector4.zero;
+        if (_useTreasury.transform.Find("Box") is RectTransform boxRect)
+        {
+            boxRect.anchorMin = new Vector2(0, .30f);
+            boxRect.anchorMax = new Vector2(0, .30f);
+            boxRect.pivot = new Vector2(0, .5f);
+            boxRect.anchoredPosition = Vector2.zero;
+            boxRect.sizeDelta = new Vector2(124, 40);
+            if (boxRect.TryGetComponent<UnityEngine.UI.Image>(out var boxImg))
+                boxImg.color = Theme.Border;
+            if (boxRect.Find("Thumb") is RectTransform thumbRect)
+                thumbRect.sizeDelta = new Vector2(28, 28);
+            if (boxRect.Find("State") is Transform stateTf && stateTf.TryGetComponent<TextMeshProUGUI>(out var stateTmp))
+                stateTmp.fontSize = 20;
+        }
         foreach (var label in budget.GetComponentsInChildren<TextMeshProUGUI>(true)) label.fontSize = 24;
-        _taxBudget.fontSize = _fundingTotal.fontSize = 32;
+        switchLabel.color = Theme.Muted;
+        if (_useTreasury.transform.Find("Box/State") is Transform sTf && sTf.TryGetComponent<TextMeshProUGUI>(out var sTmp))
+            sTmp.fontSize = 20;
+        _taxBudget.fontSize = _fundingTotal.fontSize = 36;
+        _taxBudgetCaption.color = Theme.Muted;
+        if (budget.Find("TotalCaption") is Transform totalCap && totalCap.TryGetComponent<TextMeshProUGUI>(out var totalCapTmp))
+            totalCapTmp.color = Theme.Muted;
         var coin = _tabs[0].transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite;
-        AddMoneyIcon(_taxBudget, coin);
-        AddMoneyIcon(_fundingTotal, coin);
-        Theme.PlacePageItem(_cashFlow.rectTransform, 1, 0, 276, 110, 32);
+        AddMoneyIcon(_taxBudget, coin, 32);
+        AddMoneyIcon(_fundingTotal, coin, 32);
+        Theme.PlacePageItem(_cashFlow.rectTransform, 1, 0, 276, Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2, Theme.PageBarNoticeHeight);
         _cashFlow.alignment = TextAlignmentOptions.Center;
 
         main.Find("Construction/Guide").gameObject.SetActive(false);
         modes.GetComponent<UnityEngine.UI.Graphic>().enabled = false;
         modes.Find("Caption").gameObject.SetActive(false);
         _orderCount.gameObject.SetActive(false);
-        Theme.PlacePageItem(modes, .5f, 0, 500);
+        Theme.PlacePageItem(modes, .5f, 0, 480);
         Place(_upgradeButton.transform, 0, .5f, 4);
         Place(_newButton.transform, .5f, 1, 4);
-        Theme.PlacePageItem(schools, .5f, 0, 684);
+        Theme.NormalizeFooterButton(_upgradeButton.transform);
+        Theme.NormalizeFooterButton(_newButton.transform);
+        Theme.PlacePageItem(schools, .5f, 0, 810);
         schools.Find("SchoolName").gameObject.SetActive(false);
         for (int i = 0; i < 3; i++)
         {
             var school = schools.Find($"School{i + 1}");
             Place(school, i / 3f, (i + 1) / 3f, 4);
+            Theme.NormalizeFooterButton(school);
             if (school.Find("Icon") is RectTransform icon)
-                icon.anchoredPosition = new Vector2(icon.anchoredPosition.x, -12);
-            school.Find("Label").GetComponent<TextMeshProUGUI>().fontSize = 26;
+            {
+                icon.anchorMin = new Vector2(icon.anchorMin.x, .5f);
+                icon.anchorMax = new Vector2(icon.anchorMax.x, .5f);
+                icon.pivot = new Vector2(icon.pivot.x, .5f);
+                icon.sizeDelta = new Vector2(46, 46);
+                icon.anchoredPosition = new Vector2(icon.anchoredPosition.x, 0);
+            }
+            school.Find("Label").GetComponent<TextMeshProUGUI>().fontSize = 28;
         }
         var facilities = (RectTransform)main.Find("Budget/Facilities"); facilities.offsetMax = new Vector2(facilities.offsetMax.x, -8);
         LayoutConstruction((RectTransform)main.Find("Construction/Content"));
@@ -401,7 +443,7 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
 
     private void UpdateHeaderBackground()
     {
-        CountrySafeArea.FitBottomBand(_headerBackground, (RectTransform)_shell.transform, FooterHeight);
+        CountrySafeArea.FitBottomBand(_headerBackground, (RectTransform)_shell.transform, Theme.PageBarHeight);
     }
 
     private static void Place(Transform child, float left, float right, float inset = 0)
@@ -437,13 +479,12 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         bool report = _page == Page.Income;
         bool budget = _page == Page.Budget;
         bool usePaper = !_monthlyFlow && budget && _budgetCommand != null;
-        bool directConfirm = !_monthlyFlow && (budget || _page == Page.Construction);
+        bool directConfirm = !_monthlyFlow && budget;
         _nextPage.gameObject.SetActive((_monthlyFlow || directConfirm) && !usePaper);
         _backButton.gameObject.SetActive(true);
         _backButton.GetComponentInChildren<TextMeshProUGUI>(true).text = !_monthlyFlow || report ? Theme.CountryReturnText : $"‹ {PageNames[(int)_page - 1]}へ";
         _nextPage.GetComponentInChildren<TextMeshProUGUI>().text = directConfirm ? "決定" : _page == Page.Training ? "完了" : $"{PageNames[(int)_page + 1]}へ ›";
-        float nextInset = _monthlyFlow || report || budget
-            ? Theme.PageBarInset : Theme.PageBarInset + Theme.PageBarActionWidth + 12;
+        float nextInset = Theme.PageBarInset;
         float nextWidth = !_monthlyFlow && (report || budget) ? Theme.PageBarActionWidth : Theme.PageBarBackWidth;
         Theme.PlacePageItem((RectTransform)_nextPage.transform, 1, -nextInset, nextWidth);
         var command = _page == Page.Construction ? _constructionCommand ?? _confirmButton :
@@ -456,16 +497,29 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
 
         var treasury = (RectTransform)_treasuryText.transform.parent;
         treasury.gameObject.SetActive(report || budget);
-        if (_monthlyFlow || budget)
-            Theme.PlacePageItem(treasury, 1, report ? -Theme.PageBarInset - nextWidth - 24 : -Theme.PageBarInset,
-                report ? 174 : Theme.PageBarActionWidth, report ? Theme.PageBarHeight / 2 : Theme.PageBarHeight + 18,
-                report ? Theme.PageBarButtonHeight : Theme.PageBarNoticeHeight);
+        if (budget)
+        {
+            Theme.PlacePageItem(treasury, .5f, 110, 220, Theme.PageBarHeight / 2, Theme.PageBarButtonHeight);
+            _treasuryCaption.gameObject.SetActive(true);
+            _treasuryText.fontSize = 36;
+            PlaceStack(_treasuryCaption.transform, 0, 1, true);
+            PlaceStack(_treasuryText.transform, 0, 1, false);
+        }
+        else if (_monthlyFlow && report)
+        {
+            Theme.PlacePageItem(treasury, 1, -Theme.PageBarInset - nextWidth - 24, 174, Theme.PageBarHeight / 2, Theme.PageBarButtonHeight);
+            _treasuryCaption.gameObject.SetActive(true);
+            _treasuryText.fontSize = 32;
+            PlaceStack(_treasuryCaption.transform, 0, 1, true);
+            PlaceStack(_treasuryText.transform, 0, 1, false);
+        }
         else
-            Theme.PlacePageItem(treasury, 1, -Theme.PageBarInset, 174);
-        _treasuryCaption.gameObject.SetActive(report);
-        _treasuryText.fontSize = budget ? 24 : 34;
-        if (budget) Place(_treasuryText.transform, 0, 1);
-        else PlaceStack(_treasuryText.transform, 0, 1, false);
+        {
+            Theme.PlacePageItem(treasury, 1, -Theme.PageBarInset, 174, Theme.PageBarHeight / 2, Theme.PageBarButtonHeight);
+            _treasuryCaption.gameObject.SetActive(report);
+            _treasuryText.fontSize = 32;
+            PlaceStack(_treasuryText.transform, 0, 1, false);
+        }
         if (_budgetCommand != null)
         {
             _budgetCommand.gameObject.SetActive(usePaper);
@@ -489,6 +543,8 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         Feedback("");
         if (_draft.IsOrdered(_building)) _draft.RemoveConstruction(_building);
         else _draft.PlanConstruction(_building, _upgrade);
+        if (!_monthlyFlow)
+            _resources.ConfirmGovernment(_draft, CountryDate.From(_date), FundingStart, false, true);
         Refresh();
     }
 
@@ -542,7 +598,7 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
             _ => $"{_date.CurrentMonth}月{_date.CurrentDay}日"
         };
         string treasury = CountryResourceDisplay.Format(_page == Page.Income ? _resources.Treasury : _draft.TreasuryForecast);
-        _treasuryText.text = _page == Page.Budget ? $"計画後国庫 {treasury}" : treasury;
+        _treasuryText.text = treasury;
         _treasuryCaption.text = _page == Page.Income ? "国庫" : "計画後国庫";
         var receipt = _resources.LastIncomeReceipt;
         _incomeTitle.text = "報告書";
@@ -718,8 +774,6 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         _status.text = message;
         _status.color = error ? Theme.Error : Theme.Text;
         _status.gameObject.SetActive(!string.IsNullOrEmpty(message));
-        if (_page == Page.Budget)
-            _treasuryText.transform.parent.gameObject.SetActive(string.IsNullOrEmpty(message));
     }
     private static void SetSelected(UnityEngine.UI.Button button, bool selected)
     {

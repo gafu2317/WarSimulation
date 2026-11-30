@@ -68,7 +68,7 @@ public sealed class CountryTimeControlsTests
         _date.OnMonthChanged += _ => _date.Pause();
         _date.ResumeDoubleSpeed(); _date.AdvanceTime(10);
         AssertMode(0);
-        Assert.That(Field<TextMeshProUGUI>("_dateText").text, Is.EqualTo("2月1日"));
+        Assert.That(Field<TextMeshProUGUI>("_dateText").text, Is.EqualTo(CountryTimeControls.FormatDate(2, 1)));
     }
 
     [Test]
@@ -81,7 +81,7 @@ public sealed class CountryTimeControlsTests
             Assert.That(frame.activeSelf, Is.False);
         Click(1);
         Assert.That(_date.IsAdvancingToMonthEnd, Is.False);
-        Assert.That(dateText.text, Is.EqualTo("1月1日"));
+        Assert.That(dateText.text, Is.EqualTo(CountryTimeControls.FormatDate(1, 1)));
     }
 
     [Test]

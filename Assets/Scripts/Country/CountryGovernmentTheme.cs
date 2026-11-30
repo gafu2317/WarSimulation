@@ -5,12 +5,60 @@ using TMPro;
 public static class CountryGovernmentTheme
 {
     public const string CountryReturnText = "‹ 国へ";
-    public const float PageBarHeight = 96;
-    public const float PageBarButtonHeight = 88;
-    public const float PageBarNoticeHeight = 36;
-    public const float PageBarInset = 32;
+    public const float PageBarHeight = 104;
+    public const float PageBarButtonHeight = 96;
+    public const float PageBarNoticeHeight = 28;
+    public const float PageBarInset = 12;
     public const float PageBarBackWidth = 144;
+    public const float PageBarBackHeight = 92;
+    public const float PageBarBackY = PageBarHeight - 6 - PageBarBackHeight / 2;
+
+    public static void NormalizeFooterButton(Transform button, float verticalInset = 2f)
+    {
+        if (button == null) return;
+        var frame = button.Find("Frame") as RectTransform;
+        bool hasFrame = frame != null && frame.gameObject.activeSelf;
+        if (hasFrame)
+        {
+            frame.offsetMin = new Vector2(frame.offsetMin.x, verticalInset);
+            frame.offsetMax = new Vector2(frame.offsetMax.x, -verticalInset);
+        }
+        if (button.Find("Outline") is RectTransform outline)
+        {
+            outline.offsetMin = new Vector2(outline.offsetMin.x, verticalInset);
+            outline.offsetMax = new Vector2(outline.offsetMax.x, -verticalInset);
+        }
+        if (button.Find("Focus") is RectTransform focus)
+        {
+            focus.offsetMin = new Vector2(focus.offsetMin.x, verticalInset);
+            focus.offsetMax = new Vector2(focus.offsetMax.x, -verticalInset);
+        }
+        if (button.Find("Surface") is RectTransform surface)
+        {
+            float pad = hasFrame ? verticalInset + 3f : verticalInset;
+            surface.offsetMin = new Vector2(surface.offsetMin.x, pad);
+            surface.offsetMax = new Vector2(surface.offsetMax.x, -pad);
+        }
+    }
+
+    public static void AddFooterTitleAccent(RectTransform titleContainer, float barHeight = 44f)
+    {
+        if (titleContainer == null || titleContainer.Find("TitleAccent") != null) return;
+        var barObject = new GameObject("TitleAccent", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var bar = barObject.GetComponent<Image>();
+        bar.color = Accent;
+        bar.raycastTarget = false;
+        var rect = bar.rectTransform;
+        rect.SetParent(titleContainer, false);
+        rect.anchorMin = new Vector2(0, .5f);
+        rect.anchorMax = new Vector2(0, .5f);
+        rect.pivot = new Vector2(0, .5f);
+        rect.anchoredPosition = new Vector2(-12, 0);
+        rect.sizeDelta = new Vector2(4, barHeight);
+    }
     public const float PageBarActionWidth = 380;
+
+
 
     public static void PlacePageItem(RectTransform rect, float anchor, float x, float width,
         float y = PageBarHeight / 2, float height = PageBarButtonHeight)

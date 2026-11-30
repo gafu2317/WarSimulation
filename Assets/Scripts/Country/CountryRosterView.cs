@@ -132,6 +132,7 @@ public sealed class CountryRosterView : MonoBehaviour, IPointerClickHandler
         _equipmentAction = Instantiate(_action, _skillsTitle.transform);
         _equipmentAction.gameObject.SetActive(false);
         _equipmentAction.name = "EquipmentAction";
+        if (_equipmentAction.TryGetComponent<CountryButtonContent>(out var content)) Destroy(content);
         _equipmentAction.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
         _equipmentAction.onClick.AddListener(() => ActionRequested?.Invoke());
         var rect = (RectTransform)_equipmentAction.transform;
@@ -141,7 +142,10 @@ public sealed class CountryRosterView : MonoBehaviour, IPointerClickHandler
         if (icon != null) icon.gameObject.SetActive(false);
         _equipmentActionLabel = _equipmentAction.GetComponentInChildren<TextMeshProUGUI>(true);
         _equipmentActionLabel.fontSize = 26;
+        _equipmentActionLabel.alignment = TextAlignmentOptions.Center;
+        _equipmentActionLabel.margin = Vector4.zero;
         var labelRect = _equipmentActionLabel.rectTransform;
+        labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;
         labelRect.offsetMin = new Vector2(12, 8); labelRect.offsetMax = new Vector2(-12, -8);
         _skillsTitle.margin = new Vector4(0, 0, 280, 0);
     }

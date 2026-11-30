@@ -52,6 +52,8 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     private void Awake()
     {
         _open.onClick.AddListener(Open); _back.onClick.AddListener(Back); _depart.onClick.AddListener(ConfirmDeparture);
+        if (_hudCount != null && _hudCount.transform.parent.TryGetComponent<Button>(out var hudButton))
+            hudButton.onClick.AddListener(OpenActiveFromHud);
         _next.onClick.AddListener(() => ShowPage(true));
         _equipment.onClick.AddListener(ChooseEquipment); _log.onClick.AddListener(OpenLog); _logClose.onClick.AddListener(CloseLog);
         _view.SelectionChanged += Refresh; _view.ActionRequested += Choose;
@@ -74,6 +76,9 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         var band = new GameObject("PageBarBackground", typeof(RectTransform), typeof(Image));
         _pageBand = (RectTransform)band.transform; _pageBand.SetParent(_window.transform, false); _pageBand.SetAsFirstSibling();
         var bandImage = band.GetComponent<Image>(); bandImage.color = CountryGovernmentTheme.Panel; bandImage.raycastTarget = false;
+        CountryGovernmentTheme.NormalizeFooterButton(_back.transform, 0f);
+        CountryGovernmentTheme.NormalizeFooterButton(_next.transform);
+        CountryGovernmentTheme.NormalizeFooterButton(_depart.transform);
         _equipmentPopup = new CountryEquipmentPopup(_view, _equipment, _shell, _window.transform, ChooseEquipment);
         _tokens = new CountryRosterRow[_roster.Soldiers.Count];
         for (int i = 0; i < _tokens.Length; i++)
@@ -239,6 +244,20 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         _next.gameObject.SetActive(!formation);
         _depart.gameObject.SetActive(formation);
         _back.GetComponentInChildren<TextMeshProUGUI>().text = formation ? "‹ 領地を選ぶ" : CountryGovernmentTheme.CountryReturnText;
+        float backWidth = formation ? 216 : CountryGovernmentTheme.PageBarBackWidth;
+        CountryGovernmentTheme.PlacePageItem((RectTransform)_back.transform, 0, 0,
+            backWidth, CountryGovernmentTheme.PageBarBackY, CountryGovernmentTheme.PageBarBackHeight);
+        if (_back.transform.parent.Find("ExpeditionTitle") is RectTransform titleRect)
+        {
+            CountryGovernmentTheme.PlacePageItem(titleRect, 0, backWidth + 24, 180,
+                CountryGovernmentTheme.PageBarBackY, CountryGovernmentTheme.PageBarBackHeight);
+            CountryGovernmentTheme.AddFooterTitleAccent(titleRect, 44f);
+            if (titleRect.TryGetComponent<TextMeshProUGUI>(out var titleTmp))
+            {
+                titleTmp.fontSize = 30;
+                titleTmp.fontStyle = FontStyles.Bold;
+            }
+        }
         Refresh();
         _back.Select();
     }
@@ -283,6 +302,25 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         _departureNotice.gameObject.SetActive(true);
         _noticeUntil = Time.unscaledTime + 5;
     }
+    private bool _openedLogFromHud;
+
+    private void OpenActiveFromHud()
+    {
+        if (_state == null || _state.Active.Count == 0 || _logWindow.activeSelf) return;
+        if (IsOpen) { OpenLog(); return; }
+        _defense?.Close();
+        _settings.Close(); _personnel.Close(); _government.Close(); _government.FacilityPopup?.Close();
+        _date?.Pause();
+        _returnFocus = EventSystem.current?.currentSelectedGameObject;
+        _cameraInput = _government.CameraControls != null && _government.CameraControls.InputEnabled;
+        _comparisonInput = _government.Comparison != null && _government.Comparison.InputEnabled;
+        if (_government.CameraControls != null) _government.CameraControls.InputEnabled = false;
+        if (_government.Comparison != null) _government.Comparison.InputEnabled = false;
+        _openedLogFromHud = true;
+        _escape.Enable();
+        OpenLog();
+    }
+
     private void OpenLog()
     {
         _shell.interactable = _shell.blocksRaycasts = false; _logWindow.SetActive(true);
@@ -297,7 +335,16 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     }
     private void CloseLog()
     {
+        if (!_logWindow.activeSelf && !_openedLogFromHud) return;
         _logDetails.Close(); _logWindow.SetActive(false); _shell.interactable = _shell.blocksRaycasts = true;
+        if (_openedLogFromHud && !IsOpen)
+        {
+            _openedLogFromHud = false;
+            _escape.Disable();
+            if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
+            if (_government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_returnFocus != null && _returnFocus.activeInHierarchy ? _returnFocus : null);
+        }
     }
     private void Back()
     {
@@ -324,13 +371,15 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     {
         if (IsOpen && _pageBand != null)
             CountrySafeArea.FitBottomBand(_pageBand, (RectTransform)_shell.transform,
-                CountryGovernmentTheme.PageBarHeight + CountryGovernmentTheme.PageBarNoticeHeight);
+                CountryGovernmentTheme.PageBarHeight);
         if (_departureNotice.transform.parent.gameObject.activeSelf && Time.unscaledTime >= _noticeUntil) _departureNotice.transform.parent.gameObject.SetActive(false);
     }
     private void OnDisable() => Close();
     private void OnDestroy()
     {
         _open?.onClick.RemoveListener(Open); _escape?.Dispose();
+        if (_hudCount != null && _hudCount.transform.parent.TryGetComponent<Button>(out var hudButton))
+            hudButton.onClick.RemoveListener(OpenActiveFromHud);
         if (_state != null) _state.Changed -= StateChanged;
     }
 }

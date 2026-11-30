@@ -42,8 +42,11 @@ public sealed class CountryTimeControls : MonoBehaviour
     private void Play() => _date?.Resume();
     private void DoubleSpeed() => _date?.ResumeDoubleSpeed();
 
+    public static string FormatDate(int month, int day, bool advancingToMonthEnd = false) =>
+        $"<mspace=0.56em>{month,2}</mspace>月<mspace=0.56em>{day,2}</mspace>日{(advancingToMonthEnd ? "　早送り中" : "")}";
+
     private void RefreshDate(int month, int day) =>
-        _dateText.text = $"{month}月{day}日{(_date.IsAdvancingToMonthEnd ? "　早送り中" : "")}";
+        _dateText.text = FormatDate(month, day, _date.IsAdvancingToMonthEnd);
 
     private void RefreshState()
     {

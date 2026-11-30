@@ -99,6 +99,7 @@ public static class CountryExpeditionPageBuilder
     private static void ApplyControls(CountryExpeditionPanel panel, RectTransform header, Transform oldFooter)
     {
         const float footerHeight = Theme.PageBarHeight + Theme.PageBarNoticeHeight;
+        const int footerInset = 12;
         header.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, footerHeight);
         foreach (string page in new[] { "Map", "Main" })
         {
@@ -125,24 +126,28 @@ public static class CountryExpeditionPageBuilder
             oldFooter.Find("Depart").SetParent(header, false);
             Object.DestroyImmediate(oldFooter.gameObject);
         }
-        const int backWidth = 216;
-        var back = PageButton(PageItem(header, "Back", 0, PageInset, backWidth), Theme.CountryReturnText);
-        var next = PageButton(PageItem(header, "Next", 1, -PageInset, Theme.PageBarActionWidth), "編成へ ›");
-        var depart = PageButton(PageItem(header, "Depart", 1, -PageInset, Theme.PageBarActionWidth), "出発確認 ›");
+        var backRect = Child(header, "Back");
+        Theme.PlacePageItem(backRect, 0, 0, Theme.PageBarBackWidth, Theme.PageBarBackY, Theme.PageBarBackHeight);
+        var back = PageButton(backRect, Theme.CountryReturnText);
+        var next = PageButton(PageItem(header, "Next", 1, -footerInset, Theme.PageBarActionWidth), "編成へ ›");
+        var depart = PageButton(PageItem(header, "Depart", 1, -footerInset, Theme.PageBarActionWidth), "出発確認 ›");
         Artwork(depart, Part(CountryCommandMotifsBuilder.TrainingAtlas, "Training-Pennant"));
         var flag = Part("Assets/Images/UI/Country/Buttons/ExpeditionParts-v1.png", "Expedition-Flag");
-        Icon(depart.transform, flag, 26, 13, 54, 62);
+        Icon(depart.transform, flag, 26, 16, 56, 64);
         Fill(depart.transform, "Label", new Vector2(88, 8), new Vector2(-42, -8));
         CountryButtonFeedbackBuilder.Configure(depart);
 
-        Label(PageItem(header, "ExpeditionTitle", 0, PageInset + backWidth + 20, 168), "遠征計画", 32, Theme.Text);
+        var titleRect = Child(header, "ExpeditionTitle");
+        Theme.PlacePageItem(titleRect, 0, Theme.PageBarBackWidth + 24, 180, Theme.PageBarBackY, Theme.PageBarBackHeight);
+        var expTitle = Label(titleRect, "遠征計画", 30, Theme.Text);
+        expTitle.fontStyle = FontStyles.Bold;
         foreach (string name in new[] { "DestinationStep", "MemberStep", "StepArrow" })
             if (header.Find(name) is Transform current) Object.DestroyImmediate(current.gameObject);
-        var target = PageStep(PageItem(header, "DestinationStep", .5f, -100, 176), "領地選択");
-        PageStep(PageItem(header, "StepArrow", .5f, 0, 44), "→");
-        var members = PageStep(PageItem(header, "MemberStep", .5f, 100, 176), "編成");
+        var target = PageStep(PageItem(header, "DestinationStep", .5f, -104, 184), "領地選択");
+        PageStep(PageItem(header, "StepArrow", .5f, 0, 36), "→");
+        var members = PageStep(PageItem(header, "MemberStep", .5f, 104, 184), "編成");
         var notice = Child(header, "DepartureStatus");
-        Theme.PlacePageItem(notice, 1, -PageInset, 620, Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2, Theme.PageBarNoticeHeight);
+        Theme.PlacePageItem(notice, 1, -footerInset, 620, Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2, Theme.PageBarNoticeHeight);
         var status = Label(notice, "", 24, Theme.Text);
         status.alignment = TextAlignmentOptions.MidlineRight;
         status.overflowMode = TextOverflowModes.Ellipsis;
@@ -165,6 +170,8 @@ public static class CountryExpeditionPageBuilder
         label.raycastTarget = false;
         return label;
     }
+
+
 
     private static Sprite Part(string path, string name) =>
         AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().First(sprite => sprite.name == name);
