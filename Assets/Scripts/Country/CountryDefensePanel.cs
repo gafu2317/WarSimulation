@@ -65,28 +65,40 @@ public sealed class CountryDefensePanel : MonoBehaviour
         _view.Initialize(_roster);
         _view.PlaceMemberControls(_equipment);
         _footer = (RectTransform)_back.transform.parent;
-        _footer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, CountryGovernmentTheme.PageBarHeight);
+        _footer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Theme.PageBarHeight);
         var header = _personnelBack.transform.parent;
         _footerTitle = (RectTransform)header.Find("Title");
         _footerTitle.SetParent(_footer, false);
         var personnel = (RectTransform)_personnelBack.transform;
-        personnel.SetParent(_footer, false); personnel.anchoredPosition = new Vector2(-408, -4);
-        foreach (var button in new[] { _personnelBack, _save })
+        personnel.SetParent(_footer, false);
+        Theme.PlacePageItem((RectTransform)_save.transform, 1, -Theme.PageBarInset, 280);
+        Theme.PlacePageItem(personnel, 1, -Theme.PageBarInset - 292, 220);
+        Theme.NormalizeFooterButton(_back.transform, 0f);
+        Theme.NormalizeFooterButton(_save.transform);
+        Theme.NormalizeFooterButton(_personnelBack.transform);
+        if (_footerTitle.TryGetComponent<TextMeshProUGUI>(out var titleTmp))
         {
-            var rect = (RectTransform)button.transform;
-            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -4);
-            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, CountryGovernmentTheme.PageBarButtonHeight);
+            titleTmp.fontSize = 30;
+            titleTmp.fontStyle = FontStyles.Bold;
+            titleTmp.color = Theme.Text;
+            titleTmp.alignment = TextAlignmentOptions.MidlineLeft;
         }
+        Theme.AddFooterTitleAccent(_footerTitle, 44f);
         header.gameObject.SetActive(false);
         var background = new GameObject("FooterBackground", typeof(RectTransform), typeof(Image));
         _footerBackground = (RectTransform)background.transform;
         _footerBackground.SetParent(_formation.transform, false); _footerBackground.SetAsFirstSibling();
         var footerImage = _footer.GetComponent<Image>();
         var backgroundImage = background.GetComponent<Image>();
-        backgroundImage.color = footerImage.color; backgroundImage.raycastTarget = false;
+        backgroundImage.color = Theme.Panel; backgroundImage.raycastTarget = false;
         footerImage.enabled = false;
-        _summary.rectTransform.offsetMin = new Vector2(670, 8);
-        _summary.rectTransform.offsetMax = new Vector2(-752, -8);
+        _summary.rectTransform.anchorMin = new Vector2(.30f, 0);
+        _summary.rectTransform.anchorMax = new Vector2(.68f, 1);
+        _summary.rectTransform.offsetMin = new Vector2(0, 6);
+        _summary.rectTransform.offsetMax = new Vector2(0, -6);
+        _summary.alignment = TextAlignmentOptions.Center;
+        _summary.fontSize = 24;
+        _summary.color = Theme.Muted;
         var main = (RectTransform)_formation.transform.Find("Main");
         main.offsetMin = new Vector2(main.offsetMin.x, CountryGovernmentTheme.PageBarHeight + 16);
         main.offsetMax = new Vector2(main.offsetMax.x, -24);
@@ -194,9 +206,9 @@ public sealed class CountryDefensePanel : MonoBehaviour
             : raid ? $"{_data.Regions[_state.Pending.Region].Name}の防衛編成" : "防衛メンバーの登録";
         _count.text = $"防衛メンバー　{_draft.Members.Count} / 26人";
         _personnelBack.gameObject.SetActive(!raid);
-        float backWidth = raid ? 320 : Theme.PageBarBackWidth;
-        Theme.PlacePageItem((RectTransform)_back.transform, 0, Theme.PageBarInset, backWidth);
-        Theme.PlacePageItem(_footerTitle, 0, Theme.PageBarInset + backWidth + 20, 270);
+        float backWidth = raid ? 260 : Theme.PageBarBackWidth;
+        Theme.PlacePageItem((RectTransform)_back.transform, 0, 0, backWidth, Theme.PageBarBackY, Theme.PageBarBackHeight);
+        Theme.PlacePageItem(_footerTitle, 0, backWidth + 24, 240, Theme.PageBarBackY, Theme.PageBarBackHeight);
         _back.GetComponentInChildren<TextMeshProUGUI>().text = raid ? "‹ 襲撃へ戻る" : Theme.CountryReturnText;
         _saveLabel.text = raid ? "この編成で防衛" : "登録する";
         for (int i = 0; i < _tokens.Length; i++)
@@ -227,8 +239,10 @@ public sealed class CountryDefensePanel : MonoBehaviour
         bool valid = _state.Validate(_draft.Members, _draft.Weapons(), out string reason);
         bool canFight = valid && _draft.Members.Count > 0;
         _save.interactable = raid ? canFight : valid;
-        _saveFrame.color = CountryGovernmentTheme.Border;
-        _saveLabel.color = _save.interactable ? CountryGovernmentTheme.Ink : CountryGovernmentTheme.DisabledText;
+        Theme.Colors(_save, _save.interactable ? Theme.Accent : Theme.DisabledFace);
+        _saveFrame.color = _save.interactable ? Theme.Accent : Theme.Border;
+        _saveLabel.color = _save.interactable ? Theme.Ink : CountryGovernmentTheme.DisabledText;
+        _saveLabel.fontStyle = FontStyles.Bold;
         _summary.text = !valid ? reason : raid ? "変更は自動登録" : "登録した編成は次の防衛戦で使う";
         _fight.interactable = canFight;
         if (!raid) return;
