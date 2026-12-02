@@ -10,11 +10,13 @@ public sealed class CombatBattleHudView : MonoBehaviour
 {
     private const string TemporaryControlsName = "TemporaryBattleControls";
     private const string DebugPanelName = "DebugBattlePanel";
-    private const float DebugSidePanelWidth = 260f;
-    private const float DebugSidePanelTopMargin = 24f;
-    private const float DebugSidePanelBottomMargin = 24f;
-    private const float DebugControlsWidth = 460f;
-    private const float DebugControlsHeight = 60f;
+    private const float DebugSidePanelWidth = 256f;
+    private const float DebugSidePanelOuterMargin = 12f;
+    private const float DebugSidePanelTopMargin = 14f;
+    private const float DebugSidePanelBottomMargin = 14f;
+    private const float DebugControlsWidth = 432f;
+    private const float DebugControlsHeight = 56f;
+    private const float DebugStoneWidth = 240f;
     private const float DebugSkillDisplaySeconds = 2.2f;
 
     private sealed class DebugTeamUi
@@ -31,6 +33,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
     {
         public GameObject Root;
         public Image Background;
+        public Image Frame;
         public TMP_Text Weapon;
         public TMP_Text Hp;
         public Image HpFill;
@@ -39,6 +42,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
         public TMP_Text Skills;
         public Character Character;
         public Color IdleColor;
+        public Color IdleRimColor;
         public float SkillHideAt = float.NegativeInfinity;
     }
 
@@ -66,6 +70,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
     private float _nextTeamRefresh;
     private TMP_FontAsset _teamFont;
     private bool _listenersAttached;
+    private bool _safeAreaTracked;
     private bool _isPaused;
     private bool _controlsVisible;
     private RectTransform _rockControls;
@@ -140,6 +145,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
         EnsureTemporaryControls();
         EnsureDebugPanel();
         EnsureRockControls();
+        EnsureSafeAreaTracked();
         SetProductionUiVisible(!UseTeamPanels);
         ConfigureTemporaryControls(UseTeamPanels);
         ApplyDebugPanelVisibility();
@@ -207,6 +213,10 @@ public sealed class CombatBattleHudView : MonoBehaviour
         {
             _pauseButtonText.text = visible ? "再開" : "一時停止";
         }
+        if (_pauseButton != null)
+        {
+            CombatHudTheme.StyleButton(_pauseButton, active: visible);
+        }
     }
 
     internal void ConfigureCountryBattle(TMP_Text fontSource)
@@ -217,14 +227,15 @@ public sealed class CombatBattleHudView : MonoBehaviour
         if (_temporaryControls != null)
         {
             _countryClock = CreateDebugText(_temporaryControls.transform, "CountryBattleClock", string.Empty,
-                fontSource != null ? fontSource.font : _temporarySpeedText?.font, 18f, TextAlignmentOptions.Center, 32f);
+                fontSource != null ? fontSource.font : _temporarySpeedText?.font, 18f, TextAlignmentOptions.Center, 34f);
             if (fontSource != null) _countryClock.fontSharedMaterial = fontSource.fontSharedMaterial;
+            _countryClock.color = CombatHudTheme.TextParchment;
+            _countryClock.fontStyle = FontStyles.Bold;
             _countryClock.transform.SetAsFirstSibling();
         }
         if (_debugAllies != null && UnityEngine.InputSystem.Touchscreen.current != null)
-            _debugAllies.Root.offsetMin = new Vector2(0f, 228f);
-        CountrySafeArea.Track(_debugPanel?.transform as RectTransform);
-        CountrySafeArea.Track(_temporaryControls?.transform as RectTransform);
+            _debugAllies.Root.offsetMin = new Vector2(DebugSidePanelOuterMargin, 228f);
+        EnsureSafeAreaTracked();
     }
 
     internal void SetCountryTimeRemaining(int seconds)
@@ -289,10 +300,12 @@ public sealed class CombatBattleHudView : MonoBehaviour
         controlsRect.pivot = new Vector2(0.5f, 1f);
         controlsRect.anchoredPosition = new Vector2(0f, -150f);
         controlsRect.sizeDelta = new Vector2(620f, 76f);
-        _temporaryControls.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.68f);
+        CombatHudTheme.ApplyRoundedFill(_temporaryControls.GetComponent<Image>(), CombatHudTheme.Surface);
+        CombatHudTheme.EnsureBorderFrame(controlsRect, CombatHudTheme.BorderQuiet);
+        CombatHudTheme.EnsureShadow(_temporaryControls, -2f, 0.35f);
 
         HorizontalLayoutGroup layout = _temporaryControls.GetComponent<HorizontalLayoutGroup>();
-        layout.padding = new RectOffset(8, 8, 8, 8);
+        layout.padding = new RectOffset(8, 8, 7, 7);
         layout.spacing = 8f;
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.childControlWidth = true;
@@ -361,11 +374,11 @@ public sealed class CombatBattleHudView : MonoBehaviour
         root.anchorMax = team == CombatTeam.Ally ? new Vector2(0f, 1f) : new Vector2(1f, 1f);
         root.pivot = team == CombatTeam.Ally ? new Vector2(0f, 0.5f) : new Vector2(1f, 0.5f);
         root.offsetMin = team == CombatTeam.Ally
-            ? new Vector2(0f, DebugSidePanelBottomMargin)
-            : new Vector2(-DebugSidePanelWidth, DebugSidePanelTopMargin);
+            ? new Vector2(DebugSidePanelOuterMargin, DebugSidePanelBottomMargin)
+            : new Vector2(-DebugSidePanelWidth - DebugSidePanelOuterMargin, DebugSidePanelBottomMargin);
         root.offsetMax = team == CombatTeam.Ally
-            ? new Vector2(DebugSidePanelWidth, 0f)
-            : new Vector2(0f, 0f);
+            ? new Vector2(DebugSidePanelWidth + DebugSidePanelOuterMargin, -DebugSidePanelTopMargin)
+            : new Vector2(-DebugSidePanelOuterMargin, -DebugSidePanelTopMargin);
 
         Image rootImage = rootObject.GetComponent<Image>();
         rootImage.color = Color.clear;
@@ -390,15 +403,19 @@ public sealed class CombatBattleHudView : MonoBehaviour
         stoneRect.SetParent(_debugPanel.transform, false);
         stoneRect.anchorMin = stoneRect.anchorMax = new Vector2(0.5f, 1f);
         stoneRect.pivot = new Vector2(team == CombatTeam.Ally ? 1f : 0f, 1f);
-        float stoneOffset = DebugControlsWidth / 2f + DebugSidePanelTopMargin;
+        float stoneOffset = DebugControlsWidth / 2f + 12f;
         stoneRect.anchoredPosition = new Vector2(
             team == CombatTeam.Ally ? -stoneOffset : stoneOffset, -DebugSidePanelTopMargin);
-        stoneRect.sizeDelta = new Vector2(DebugSidePanelWidth, 56f);
-        stoneObject.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.32f);
+        stoneRect.sizeDelta = new Vector2(DebugStoneWidth, DebugControlsHeight);
+        CombatHudTheme.ApplyRoundedFill(
+            stoneObject.GetComponent<Image>(),
+            team == CombatTeam.Ally ? CombatHudTheme.AllySurface : CombatHudTheme.EnemySurface);
+        CombatHudTheme.EnsureBorderFrame(stoneRect, CombatHudTheme.BorderQuiet);
+        CombatHudTheme.EnsureShadow(stoneObject, -2f, 0.35f);
 
         VerticalLayoutGroup stoneLayout = stoneObject.GetComponent<VerticalLayoutGroup>();
-        stoneLayout.padding = new RectOffset(10, 10, 6, 6);
-        stoneLayout.spacing = 2f;
+        stoneLayout.padding = new RectOffset(12, 12, 7, 7);
+        stoneLayout.spacing = 5f;
         stoneLayout.childControlWidth = true;
         stoneLayout.childControlHeight = true;
         stoneLayout.childForceExpandWidth = true;
@@ -411,7 +428,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
             typeof(LayoutElement));
         RectTransform stoneHeaderRect = stoneHeader.GetComponent<RectTransform>();
         stoneHeaderRect.SetParent(stoneRect, false);
-        stoneHeader.GetComponent<LayoutElement>().preferredHeight = 28f;
+        stoneHeader.GetComponent<LayoutElement>().preferredHeight = 24f;
 
         HorizontalLayoutGroup stoneHeaderLayout = stoneHeader.GetComponent<HorizontalLayoutGroup>();
         stoneHeaderLayout.childControlWidth = true;
@@ -426,19 +443,25 @@ public sealed class CombatBattleHudView : MonoBehaviour
             font,
             15f,
             TextAlignmentOptions.Left,
-            28f);
+            24f);
+        teamUi.StoneTitle.color = CombatHudTheme.TextPrimary;
+        teamUi.StoneTitle.fontStyle = FontStyles.Bold;
+
         teamUi.StoneHp = CreateDebugText(
             stoneHeaderRect,
             "Hp",
             "HP -/-",
             font,
-            13f,
+            14f,
             TextAlignmentOptions.Right,
-            28f);
+            24f);
+        teamUi.StoneHp.color = CombatHudTheme.TextSecondary;
+        teamUi.StoneHp.fontStyle = FontStyles.Bold;
+
         CreateDebugBar(stoneRect, "HpBar", 10f, out Image stoneFill);
         stoneFill.color = team == CombatTeam.Ally
-            ? new Color(0.2f, 0.7f, 1f, 1f)
-            : new Color(1f, 0.3f, 0.25f, 1f);
+            ? CombatHudTheme.AllyBar
+            : CombatHudTheme.EnemyBar;
         teamUi.StoneFill = stoneFill;
 
         teamUi.CharacterContent = CreateDebugScroll(root, "CharacterList");
@@ -459,8 +482,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
         RectTransform barRect = barObject.GetComponent<RectTransform>();
         barRect.SetParent(parent, false);
         Image backgroundImage = barObject.GetComponent<Image>();
-        backgroundImage.sprite = CombatWorldHealthBar.GetWhiteSprite();
-        backgroundImage.color = new Color(0f, 0f, 0f, 0.5f);
+        CombatHudTheme.ApplyRoundedFill(backgroundImage, CombatHudTheme.SurfaceRecess, pill: true);
         barObject.GetComponent<LayoutElement>().preferredHeight = height;
 
         GameObject fillObject = new GameObject("Fill", typeof(RectTransform), typeof(Image));
@@ -468,8 +490,8 @@ public sealed class CombatBattleHudView : MonoBehaviour
         fillRect.SetParent(barRect, false);
         fillRect.anchorMin = Vector2.zero;
         fillRect.anchorMax = Vector2.one;
-        fillRect.offsetMin = Vector2.zero;
-        fillRect.offsetMax = Vector2.zero;
+        fillRect.offsetMin = new Vector2(1.5f, 1.5f);
+        fillRect.offsetMax = new Vector2(-1.5f, -1.5f);
         fill = fillObject.GetComponent<Image>();
         fill.sprite = CombatWorldHealthBar.GetWhiteSprite();
         fill.type = Image.Type.Filled;
@@ -541,9 +563,8 @@ public sealed class CombatBattleHudView : MonoBehaviour
         bool isAlly,
         TMP_FontAsset font)
     {
-        Color teamColor = isAlly
-            ? new Color(0.08f, 0.25f, 0.45f, 0.96f)
-            : new Color(0.45f, 0.12f, 0.12f, 0.96f);
+        Color teamColor = isAlly ? CombatHudTheme.AllySurface : CombatHudTheme.EnemySurface;
+        Color rimColor = CombatHudTheme.BorderQuiet;
         GameObject cardObject = new GameObject(
             isAlly ? "AllyCharacter" : "EnemyCharacter",
             typeof(RectTransform),
@@ -554,14 +575,17 @@ public sealed class CombatBattleHudView : MonoBehaviour
         cardRect.SetParent(parent, false);
 
         Image background = cardObject.GetComponent<Image>();
-        background.color = teamColor;
+        CombatHudTheme.ApplyRoundedFill(background, teamColor);
+        Image frame = CombatHudTheme.EnsureBorderFrame(cardRect, rimColor);
+        CombatHudTheme.EnsureShadow(cardObject, -2f, 0.30f);
+
         Button button = cardObject.GetComponent<Button>();
         button.transition = Selectable.Transition.None;
         button.targetGraphic = background;
 
         VerticalLayoutGroup layout = cardObject.GetComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(8, 8, 3, 3);
-        layout.spacing = 2f;
+        layout.padding = new RectOffset(10, 10, 6, 6);
+        layout.spacing = 3f;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
@@ -575,7 +599,9 @@ public sealed class CombatBattleHudView : MonoBehaviour
         {
             Root = cardObject,
             Background = background,
+            Frame = frame,
             IdleColor = teamColor,
+            IdleRimColor = rimColor,
         };
 
         GameObject weaponHpRow = new GameObject(
@@ -595,7 +621,13 @@ public sealed class CombatBattleHudView : MonoBehaviour
         weaponHpLayout.childForceExpandHeight = false;
 
         card.Weapon = CreateDebugText(weaponHpRect, "Weapon", string.Empty, font, nameFontSize, TextAlignmentOptions.Left, nameRowHeight);
+        card.Weapon.color = CombatHudTheme.TextPrimary;
+        card.Weapon.fontStyle = FontStyles.Bold;
+
         card.Hp = CreateDebugText(weaponHpRect, "Hp", string.Empty, font, nameFontSize, TextAlignmentOptions.Right, nameRowHeight);
+        card.Hp.color = CombatHudTheme.TextPrimary;
+        card.Hp.fontStyle = FontStyles.Bold;
+
         if (_countryBattle)
         {
             card.Weapon.textWrappingMode = TextWrappingModes.NoWrap;
@@ -604,8 +636,8 @@ public sealed class CombatBattleHudView : MonoBehaviour
             weaponHpLayout.childForceExpandWidth = false;
         }
 
-        CreateDebugBar(cardRect, "HpBar", 8f, out Image hpFill);
-        hpFill.color = new Color(0.35f, 0.95f, 0.4f, 1f);
+        CreateDebugBar(cardRect, "HpBar", 9f, out Image hpFill);
+        hpFill.color = CombatHudTheme.HpHealthy;
         card.HpFill = hpFill;
         var statusRow = new GameObject("StatusEffectsRow", typeof(RectTransform), typeof(LayoutElement));
         statusRow.transform.SetParent(cardRect, false);
@@ -626,6 +658,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
             _countryBattle ? 20f : 25f,
             TextAlignmentOptions.Left,
             detailHeight);
+        card.Objective.color = CombatHudTheme.TextSecondary;
         card.Objective.textWrappingMode = TextWrappingModes.NoWrap;
         card.Objective.overflowMode = TextOverflowModes.Ellipsis;
         card.Skills = CreateDebugText(
@@ -636,6 +669,8 @@ public sealed class CombatBattleHudView : MonoBehaviour
             _countryBattle ? 20f : 25f,
             TextAlignmentOptions.Left,
             detailHeight);
+        card.Skills.color = CombatHudTheme.TextParchment;
+        card.Skills.fontStyle = FontStyles.Bold;
         card.Skills.textWrappingMode = TextWrappingModes.Normal;
         card.Skills.overflowMode = TextOverflowModes.Ellipsis;
 
@@ -847,8 +882,10 @@ public sealed class CombatBattleHudView : MonoBehaviour
             }
 
             int maxHp = Mathf.Max(1, character.MaxHP);
+            float hpRatio = Mathf.Clamp01(character.HP / (float)maxHp);
             card.Hp.SetText("{0}", character.HP);
-            card.HpFill.fillAmount = Mathf.Clamp01(character.HP / (float)maxHp);
+            card.HpFill.fillAmount = hpRatio;
+            card.HpFill.color = CombatHudTheme.HpColor(hpRatio);
             card.StatusIcons.Refresh(character);
             if (!_countryBattle || changed)
             {
@@ -927,7 +964,6 @@ public sealed class CombatBattleHudView : MonoBehaviour
             return;
         }
 
-        Color focusColor = new Color(1f, 0.85f, 0.1f, 0.96f);
         for (int i = 0; i < teamUi.Characters.Count; i++)
         {
             DebugCharacterUi card = teamUi.Characters[i];
@@ -936,9 +972,17 @@ public sealed class CombatBattleHudView : MonoBehaviour
                 continue;
             }
 
-            card.Background.color = card.Character != null && card.Character == CombatPartyFocus.Selected
-                ? focusColor
-                : card.IdleColor;
+            bool selected = card.Character != null && card.Character == CombatPartyFocus.Selected;
+            bool defeated = card.Character != null && card.Character.HP <= 0;
+            card.Background.color = selected
+                ? CombatHudTheme.FocusSurface
+                : defeated ? CombatHudTheme.DefeatedSurface : card.IdleColor;
+            if (card.Frame != null)
+            {
+                card.Frame.color = selected
+                    ? CombatHudTheme.FocusBorder
+                    : defeated ? CombatHudTheme.DefeatedBorder : card.IdleRimColor;
+            }
         }
     }
 
@@ -958,10 +1002,10 @@ public sealed class CombatBattleHudView : MonoBehaviour
         _rockControls = CombatBattleMapView.Rect("RockPlacementControls", _debugPanel.transform);
         _rockControls.anchorMin = _rockControls.anchorMax = new Vector2(0.5f, 0);
         _rockControls.pivot = new Vector2(0.5f, 0);
-        _rockControls.anchoredPosition = new Vector2(-212, 24);
-        _rockControls.sizeDelta = new Vector2(680, 64);
+        _rockControls.anchoredPosition = new Vector2(-176, DebugSidePanelBottomMargin);
+        _rockControls.sizeDelta = new Vector2(560, 52);
         var layout = _rockControls.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 12;
+        layout.spacing = 8;
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         for (int i = 0; i < 4; i++)
@@ -970,32 +1014,35 @@ public sealed class CombatBattleHudView : MonoBehaviour
             Button button = CombatBattleMapView.Button(_rockControls, "Rock" + shape,
                 CombatRockShapeGraphic.Label(shape), font, () => RockPlacementRequested?.Invoke(shape));
             RectTransform label = button.transform.Find("Text") as RectTransform;
-            label.offsetMin = new Vector2(48, 0);
+            label.offsetMin = new Vector2(42, 0);
             RectTransform icon = CombatBattleMapView.Rect("Shape", button.transform);
             icon.anchorMin = icon.anchorMax = new Vector2(0, 0.5f);
             icon.pivot = new Vector2(0, 0.5f);
-            icon.anchoredPosition = new Vector2(6, 0);
-            icon.sizeDelta = new Vector2(42, 42);
+            icon.anchoredPosition = new Vector2(8, 0);
+            icon.sizeDelta = new Vector2(32, 32);
             var graphic = icon.gameObject.AddComponent<CombatRockShapeGraphic>();
             graphic.Shape = shape;
             graphic.raycastTarget = false;
-            graphic.color = new Color(0.85f, 0.9f, 1f);
+            graphic.color = CombatHudTheme.TextSecondary;
+            CombatHudTheme.StyleButton(button);
             _rockButtons.Add(button);
         }
         _magicControls = CombatBattleMapView.Rect("PlayerMagicControls", _debugPanel.transform);
         _magicControls.anchorMin = _magicControls.anchorMax = new Vector2(.5f, 0);
         _magicControls.pivot = new Vector2(.5f, 0);
-        _magicControls.anchoredPosition = new Vector2(340, 24);
-        _magicControls.sizeDelta = new Vector2(400, 64);
+        _magicControls.anchoredPosition = new Vector2(280, DebugSidePanelBottomMargin);
+        _magicControls.sizeDelta = new Vector2(332, 52);
         var magicLayout = _magicControls.gameObject.AddComponent<HorizontalLayoutGroup>();
-        magicLayout.spacing = 12; magicLayout.childControlWidth = magicLayout.childControlHeight = true;
+        magicLayout.spacing = 8; magicLayout.childControlWidth = magicLayout.childControlHeight = true;
         magicLayout.childForceExpandWidth = true;
         foreach (CombatPlayerMagicKind kind in Enum.GetValues(typeof(CombatPlayerMagicKind)))
         {
             var magicKind = kind;
-            _magicButtons.Add(CombatBattleMapView.Button(_magicControls, kind.ToString(),
+            Button magicButton = CombatBattleMapView.Button(_magicControls, kind.ToString(),
                 kind == CombatPlayerMagicKind.Area ? "広範囲魔法" : "全員無敵", font,
-                () => PlayerMagicRequested?.Invoke(magicKind)));
+                () => PlayerMagicRequested?.Invoke(magicKind));
+            CombatHudTheme.StyleButton(magicButton);
+            _magicButtons.Add(magicButton);
         }
         _magicView = CombatPlayerMagicView.Create(transform, font);
         _magicCutIn = CombatPlayerMagicCutInView.Create(transform, font);
@@ -1051,14 +1098,26 @@ public sealed class CombatBattleHudView : MonoBehaviour
         if (_magicCutIn != null) _magicCutIn.Clear();
     }
 
-    private static Button CreateButton(Transform parent, string objectName, string labelValue, TMP_FontAsset font)
+    private void EnsureSafeAreaTracked()
+    {
+        if (_safeAreaTracked) return;
+        if (_debugPanel == null || _temporaryControls == null) return;
+        Canvas canvas = GetComponentInParent<Canvas>(true);
+        if (canvas == null) return;
+        CountrySafeArea.Track(_debugPanel.transform as RectTransform);
+        CountrySafeArea.Track(_temporaryControls.transform as RectTransform);
+        _safeAreaTracked = true;
+    }
+
+    private static Button CreateButton(
+        Transform parent,
+        string objectName,
+        string labelValue,
+        TMP_FontAsset font)
     {
         GameObject buttonObject = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(Button));
         RectTransform rect = buttonObject.GetComponent<RectTransform>();
         rect.SetParent(parent, false);
-
-        Image image = buttonObject.GetComponent<Image>();
-        image.color = new Color(0.18f, 0.24f, 0.36f, 1f);
 
         GameObject labelObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
         RectTransform labelRect = labelObject.GetComponent<RectTransform>();
@@ -1077,9 +1136,12 @@ public sealed class CombatBattleHudView : MonoBehaviour
         label.text = labelValue;
         label.fontSize = 28f;
         label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.white;
+        label.color = CombatHudTheme.TextPrimary;
         label.raycastTarget = false;
-        return buttonObject.GetComponent<Button>();
+
+        Button button = buttonObject.GetComponent<Button>();
+        CombatHudTheme.StyleButton(button);
+        return button;
     }
 
     private void AttachListeners()
