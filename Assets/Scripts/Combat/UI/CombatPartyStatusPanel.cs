@@ -329,6 +329,7 @@ public sealed class CombatPartyStatusPanel : MonoBehaviour
         _allyScrollRect.horizontal = true;
         _allyScrollRect.vertical = false;
         _allyScrollRect.movementType = ScrollRect.MovementType.Clamped;
+        _allyScrollRect.scrollSensitivity = UiScroll.Sensitivity;
     }
 
     private static float GetPreferredViewportHeight(RectTransform column)

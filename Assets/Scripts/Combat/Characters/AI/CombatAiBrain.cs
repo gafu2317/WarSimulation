@@ -326,13 +326,41 @@ public sealed class CombatAiBrain : MonoBehaviour
     {
         if (!_executeMovement || !plan.MoveTarget.HasDestination) return false;
 
-        Vector3 destination = plan.MoveTarget.Kind == CombatMoveTargetKind.Character &&
-            plan.MoveTarget.TargetCharacter != null
-                ? plan.MoveTarget.TargetCharacter.transform.position
-                : plan.MoveTarget.Destination;
+        Character targetCharacter = plan.MoveTarget.Kind == CombatMoveTargetKind.Character
+            ? plan.MoveTarget.TargetCharacter
+            : null;
+        Vector3 destination = targetCharacter != null
+            ? targetCharacter.transform.position
+            : plan.MoveTarget.Destination;
         if (IsMoveDestinationBlocked() && HorizontalDistance(destination, _blockedMoveDestination) <= 2f)
         {
             return false;
+        }
+
+        if (targetCharacter != null && targetCharacter.Team != _owner.Team)
+        {
+            const float meleeStopDistance = 1.35f;
+            float distance = HorizontalDistance(_owner.transform.position, destination);
+            if (distance <= meleeStopDistance &&
+                (_owner.Vision == null || _owner.Vision.HasUnobstructedSight(targetCharacter.transform)))
+            {
+                _owner.StopMoving();
+                _owner.FaceHorizontalToward(destination);
+                RegisterRequestedMove(_owner.transform.position);
+                return true;
+            }
+
+            Vector3 approachDirection = _owner.transform.position - destination;
+            approachDirection.y = 0f;
+            if (approachDirection.sqrMagnitude > 0.0001f)
+            {
+                Vector3 standOff = destination + approachDirection.normalized * 1.1f;
+                standOff.y = destination.y;
+                if (CombatAiNavigation.IsReachable(_owner, standOff))
+                {
+                    destination = standOff;
+                }
+            }
         }
 
         bool moved = _owner.MoveToTarget(destination);

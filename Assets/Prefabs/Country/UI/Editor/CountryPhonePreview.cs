@@ -7,8 +7,6 @@ using UnityEngine;
 public static class CountryPhonePreview
 {
     public const int Width = 2532, Height = 1170, ScalePercent = 50;
-    public const string Folder = "Artifacts/CountryUI/MobileNative-v1";
-    public static Vector2Int Size => new(Width, Height);
     private const BindingFlags Flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
 
     [MenuItem("WarSim/Country/Use Phone Simulator", false, 0)]

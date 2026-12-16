@@ -12,6 +12,7 @@ public sealed class CountryExpeditionDraft
     { _members.Clear(); _members.AddRange(members); }
     public bool Contains(int soldier) => _members.Contains(soldier);
     public void Toggle(int soldier) { if (!_members.Remove(soldier)) _members.Add(soldier); }
+    public void Replace(int soldier, int with) { int index = _members.IndexOf(soldier); if (index >= 0 && !_members.Contains(with)) _members[index] = with; }
     public int Weapon(int soldier) => _roster.EquippedWeapon(soldier);
     public int Owner(int weapon) => _roster.WeaponOwner(weapon);
     public int[] Weapons() => _members.Select(_roster.EquippedWeapon).ToArray();

@@ -76,45 +76,52 @@ public sealed class WeaponConfig : ScriptableObject
         ApplyKindDefaults(_kind);
     }
 
+    public static int DefaultPrimaryBonus(WeaponKind kind) => kind switch
+    {
+        WeaponKind.Sword => 12, WeaponKind.Shield => 6, WeaponKind.Wand => 10,
+        WeaponKind.Grimoire => 14, WeaponKind.Bible => 10, WeaponKind.Rosary => 8, _ => 4
+    };
+
+    public static CombatStat ScalingStat(WeaponKind kind) => kind switch
+    {
+        WeaponKind.Wand or WeaponKind.Grimoire => CombatStat.INT,
+        WeaponKind.Bible or WeaponKind.Rosary => CombatStat.FAI,
+        _ => CombatStat.STR
+    };
+
     public void ApplyKindDefaults(WeaponKind kind)
     {
         _kind = kind;
+        _primaryStatBonus = DefaultPrimaryBonus(kind);
         switch (kind)
         {
             case WeaponKind.Sword:
                 _range = 2f;
                 _cooldownSeconds = 0.9f;
-                _primaryStatBonus = 12;
                 break;
             case WeaponKind.Shield:
                 _range = 1.8f;
                 _cooldownSeconds = 1.3f;
-                _primaryStatBonus = 6;
                 break;
             case WeaponKind.Wand:
                 _range = 20f;
                 _cooldownSeconds = 1.4f;
-                _primaryStatBonus = 10;
                 break;
             case WeaponKind.Grimoire:
                 _range = 30f;
                 _cooldownSeconds = 2f;
-                _primaryStatBonus = 14;
                 break;
             case WeaponKind.Bible:
                 _range = 30f;
                 _cooldownSeconds = 1.6f;
-                _primaryStatBonus = 10;
                 break;
             case WeaponKind.Rosary:
                 _range = 15f;
                 _cooldownSeconds = 1.2f;
-                _primaryStatBonus = 8;
                 break;
             default:
                 _range = 1.5f;
                 _cooldownSeconds = 1.2f;
-                _primaryStatBonus = 4;
                 break;
         }
     }

@@ -266,7 +266,7 @@ public class Character : MonoBehaviour
     }
 
     // ステータス設定
-    public void SetCharacterStatus(CharacterData characterData, Country country, SpiritData spirit)
+    public void SetCharacterStatus(CharacterData characterData, SpiritData spirit)
     {
         // TODO: パラメータ計算の実装
         // 簡易的に基礎パラメータを設定
@@ -286,7 +286,7 @@ public class Character : MonoBehaviour
 
     public void SetCharacterDataForBattle(CharacterData characterData)
     {
-        SetCharacterStatus(characterData, null, null);
+        SetCharacterStatus(characterData, null);
     }
 
     public void ApplyInitialWeaponFromConfig()

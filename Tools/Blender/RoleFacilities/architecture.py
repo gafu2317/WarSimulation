@@ -1080,13 +1080,39 @@ def services(m,name,w,d,s):
     else:raise ValueError(name)
 
 
+def bank(m,w,d,s):
+    # The town ground runs up to the walls, so only the rooms stand on a low plinth.
+    m.feature('RoomPlinth')
+    for z,width,depth in ((-d*.13,w*.86,d*.53),(d*.31,w*.57,d*.29)):
+        m.box((0,.115,z),(width+.3,.23,depth+.3),'stone')
+    front=-d*.13-d*.265-.15
+    m.feature('EntranceSteps')
+    m.box((0,.0575,front-.45),(3.6,.115,.9),'stone')
+    m.markers['Entrance']=(0,0,front-.9)
+    room(m,'ExchangeHall',0,-d*.13,w*.86,d*.53,5.5,s,wall='stone',
+         window_height=2.8,spacing=4.5,door_width=2.6,door_height=3.4,roof=False)
+    m.box((0,5.63,-d*.13),(w*.89,.26,d*.56),'trim')
+    m.roof(0,-d*.13,w*.85,d*.52,5.76,1.45,kind='hip')
+    room(m,'SecureVault',0,d*.31,w*.57,d*.29,8.1,s,wall='stone',
+         windows=False,entry=True,door_width=1.8,shape='hip')
+    m.feature('ExchangeCounter')
+    m.box((0,1.06,-d*.05),(6.0,1.5,.8),'wood')
+    m.box((0,1.87,-d*.05),(6.18,.12,1.02),'trim')
+    z=-d*.43
+    m.feature('SignCorbels')
+    for x in (-.65,.65):
+        m.beam((x,4.55,-d*.395),(x,5.45,z),.24,'bronze')
+    m.box((0,5.53,z),(2.1,.2,.8),'trim')
+    coin_balance(m,z,5.63)
+
+
 def build(m,name,w,d,style):
     if style!='CityV2':raise ValueError(style)
     s=2
     if name=='Royal_Castle':
         castle(m,w,d,s)
         return
-    footing(m,w,d)
+    if name!='Bank':footing(m,w,d)
     if name.startswith('WarriorAcademy'):warrior(m,w,d,s,int(name[-1]))
     elif name.startswith('ArcaneAcademy'):arcane(m,w,d,s,int(name[-1]))
     elif name.startswith('SpiritAcademy'):spirit(m,w,d,s,int(name[-1]))
@@ -1096,6 +1122,7 @@ def build(m,name,w,d,style):
     elif name=='Observatory':observatory(m,w,d,s)
     elif name=='Museum':museum(m,w,d,s)
     elif name=='Clinic':clinic(m,w,d,s)
+    elif name=='Bank':bank(m,w,d,s)
     elif name=='Casino':casino(m,w,d,s)
     elif name=='Guardhouse':guard(m,w,d,s)
     elif name=='Blacksmith':blacksmith(m,w,d,s)

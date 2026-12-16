@@ -9,7 +9,8 @@ public sealed class CountryRosterData : ScriptableObject
     public CombatSkillCatalog Skills;
     public CountryGovernmentData Government;
     public CountrySoldierDefinition[] Soldiers = Array.Empty<CountrySoldierDefinition>();
-    public UnityEngine.Vector4[] ForgeWeights = { new(100, 0, 0, 0), new(40, 60, 0, 0), new(20, 30, 50, 0), new(10, 20, 30, 40) };
+    // 行が鍛冶場Lv、列がⅠ・Ⅱ・Ⅲ・Ⅳ・α〜ζの5段階。
+    public float[] ForgeWeights = { 100, 0, 0, 0, 0, 40, 60, 0, 0, 0, 20, 30, 50, 0, 0, 10, 20, 30, 40, 0, 5, 10, 20, 25, 40 };
     public CountryWeaponDefinition[] Weapons = Array.Empty<CountryWeaponDefinition>();
     public CountrySchoolDefinition[] Schools = Array.Empty<CountrySchoolDefinition>();
 
@@ -36,7 +37,7 @@ public sealed class CountryWeaponDefinition
 {
     public string Id, Name;
     public WeaponKind Kind;
-    [Range(0, 4)] public int Tier;
+    [Range(0, 10)] public int Tier;
     [Min(1)] public int MaxDurability = 5;
     public Sprite Image;
     public CountrySoldierStats Bonus;

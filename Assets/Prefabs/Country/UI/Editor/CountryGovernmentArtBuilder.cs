@@ -17,42 +17,20 @@ public static class CountryGovernmentArtBuilder
         Import(Art + "/PewterRim-v1.png", true);
         Save("CountryWorkboard", root => BuildSurface(root, new Vector2(1800, 600), .82f, true));
         Save("CountrySectionPlaque", root => BuildSurface(root, new Vector2(700, 104), 1, true));
-        Save("CountryEffectStrip", root => {
-            BuildSurface(root, new Vector2(700, 152), 1.06f, false);
-            var fold = Fill(root.transform, "Fold");
-            fold.anchorMin = fold.anchorMax = fold.pivot = Vector2.one;
-            fold.anchoredPosition = new Vector2(-2, -2); fold.sizeDelta = new Vector2(24, 24);
-            var graphic = Add<CountryGovernmentFold>(fold.gameObject);
-            graphic.color = new Color32(195, 183, 156, 255); graphic.raycastTarget = false;
-            CountryGovernmentControlsBuilder.Note(root);
-        });
         using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "/CountryGovernment.prefab")) { Apply(scope.prefabContentsRoot); CountryPaletteBuilder.Apply(scope.prefabContentsRoot); }
-        using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "/CountryGovernmentAllocationRow.prefab")) ApplyAllocation(scope.prefabContentsRoot);
     }
 
     public static void Apply(GameObject root)
     {
         var main = root.transform.Find("Window/Shell/Main");
-        var construction = main.Find("Construction/Content");
         var training = main.Find("Training/Content");
         bool legacyTraining = training.GetComponent<CountryTrainingView>() == null;
-        var surfaces = legacyTraining ? new[] { construction, training, main.Find("Budget/Facilities") } : new[] { construction, main.Find("Budget/Facilities") };
-        foreach (var content in surfaces)
+        foreach (var content in legacyTraining ? new[] { training } : new Transform[0])
         {
             var board = Instance(content, "Workboard", "CountryWorkboard");
             board.offsetMin = new Vector2(0, -12); board.offsetMax = new Vector2(0, 12);
             board.SetAsFirstSibling();
         }
-        construction.Find("Right/Surface").gameObject.SetActive(false);
-        var title = construction.Find("Right/Detail/Title");
-        var nameplate = Instance(title, "Plaque", "CountrySectionPlaque"); nameplate.SetAsFirstSibling();
-        nameplate.anchorMin = nameplate.anchorMax = nameplate.pivot = Vector2.up;
-        nameplate.sizeDelta = new Vector2(584, 112); nameplate.anchoredPosition = new Vector2(-16, 0);
-        var name = (RectTransform)title.Find("Name");
-        name.offsetMin = new Vector2(116, -4); name.offsetMax = new Vector2(-300, -4);
-        ((RectTransform)title.Find("Symbol")).anchoredPosition = new Vector2(0, -8);
-        ((RectTransform)title.Find("Level")).anchoredPosition = new Vector2(0, -4);
-        ApplyStrip(construction.Find("Right/Detail/Effect"));
         if (legacyTraining)
         {
             var schoolPlaque = Instance(training.Find("Right"), "SchoolPlaque", "CountrySectionPlaque");
@@ -62,7 +40,7 @@ public static class CountryGovernmentArtBuilder
             var school = (RectTransform)training.Find("Right/School");
             school.offsetMin = new Vector2(52, school.offsetMin.y);
         }
-        foreach (var content in legacyTraining ? new[] { construction, training } : new[] { construction })
+        foreach (var content in legacyTraining ? new[] { training } : new Transform[0])
         {
             var divider = Fill(content, "ColumnDivider");
             divider.anchorMin = new Vector2(.25f, 0); divider.anchorMax = new Vector2(.25f, 1);
@@ -70,21 +48,6 @@ public static class CountryGovernmentArtBuilder
             var graphic = Add<CountryGovernmentPlate>(divider.gameObject);
             graphic.Configure(0); graphic.color = CountryGovernmentTheme.Line; graphic.raycastTarget = false;
         }
-    }
-
-    public static void ApplyAllocation(GameObject root) => ApplyStrip(root.transform.Find("Effect/Details"));
-
-    private static void ApplyStrip(Transform buttonRoot)
-    {
-        var strip = Instance(buttonRoot, "Art", "CountryEffectStrip"); strip.SetAsFirstSibling();
-        var oldSurface = buttonRoot.Find("Surface"); oldSurface.gameObject.SetActive(false);
-        var button = buttonRoot.GetComponent<UnityEngine.UI.Button>();
-        button.targetGraphic = strip.Find("Surface").GetComponent<CountryGovernmentPlate>();
-        var colors = button.colors;
-        colors.normalColor = Color.white; colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f);
-        colors.pressedColor = new Color(.72f, .72f, .72f); colors.selectedColor = Color.white;
-        colors.disabledColor = CountryGovernmentTheme.DisabledFace; button.colors = colors;
-        CountryButtonFeedbackBuilder.Configure(button);
     }
 
     private static void BuildSurface(GameObject root, Vector2 size, float brightness, bool metal)

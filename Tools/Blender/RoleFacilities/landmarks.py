@@ -226,3 +226,19 @@ def entertainment(m,name,w,d):
             m.box((0,y-.40,z),(1.5,.62,.42),'wood')
             m.beam((-1.22,y+1.85,z),(1.22,y+1.85,z),.24,'gold')
             for i in range(7):m.beam(((i-3)*.20,y-.15,z-.14),((i-3)*.29,y+1.74,z-.14),.035,'ivory')
+
+
+def coin_balance(m,z,base):
+    m.landmark('CoinBalance')
+    m.cylinder((0,base+.16,z),.66,.32,'bronze',n=16)
+    m.cylinder((0,base+1.95,z),.16,3.3,'gold',n=16)
+    top=base+3.45
+    m.beam((-2.95,top,z),(2.95,top,z),.23,'gold')
+    m.ellipsoid((0,top+.12,z),(.33,.38,.33),'bronze',n=16,rings=8)
+    for x in (-2.8,2.8):
+        for angle in (0,math.tau/3,2*math.tau/3):
+            m.beam((x,top,z),(x+.83*math.cos(angle),top-1.56,z+.83*math.sin(angle)),.065,'bronze')
+        m.cylinder((x,top-1.63,z),.88,.14,'bronze',n=24)
+        for i in range(3):
+            m.cylinder((x,top-1.5+i*.14,z),.53,.13,'gold',n=24)
+    m.markers['Sign']=(0,top,z)

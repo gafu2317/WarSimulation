@@ -1,0 +1,935 @@
+{
+  "description": "修正後の街見本の納品一覧。この一覧自身を除いたファイルのSHA-256。",
+  "files": [
+    {
+      "path": "Tools/Blender/Town/README.md",
+      "bytes": 7584,
+      "sha256": "c536bb6e2067cd9a0805c0c6e4366ba294ec87202cdbf9275161cca8f131a7fd"
+    },
+    {
+      "path": "Tools/Blender/Town/build_samples.py",
+      "bytes": 3139,
+      "sha256": "482ef2e6f4fa5c76fc2b9a1586d638fdfc1f210cf9a8d1c356ddcda7c7e17d66"
+    },
+    {
+      "path": "Tools/Blender/Town/buildings.py",
+      "bytes": 12829,
+      "sha256": "ad4953173044a7e5c70e754886f4d6970e5469d64158553568cdfa7d02a8640c"
+    },
+    {
+      "path": "Tools/Blender/Town/make_review_sheet.py",
+      "bytes": 1424,
+      "sha256": "d7c6d768b8f7119b95649679a6fdee1fa689560eabc97ff63a0fe05db8189ed2"
+    },
+    {
+      "path": "Tools/Blender/Town/materials.py",
+      "bytes": 2548,
+      "sha256": "46471d8c5dd4c05891e8be7c5b969f13f69acfd4a3c4b3b46b0770377c8bcf39"
+    },
+    {
+      "path": "Tools/Blender/Town/mesh.py",
+      "bytes": 11830,
+      "sha256": "0a6a68cef61ae4554f316c37e21d68a8199eed530bf52aa3038dd061de3feae1"
+    },
+    {
+      "path": "Tools/Blender/Town/parts.py",
+      "bytes": 10002,
+      "sha256": "f4de477281950e0a2b95aefbff9640ab77fd90d546db885114edb3fb43b3c5f5"
+    },
+    {
+      "path": "Tools/Blender/Town/prepare_textures.py",
+      "bytes": 2218,
+      "sha256": "c0a57a7347aea950dcd829c51b428ef512fa1eb618b56628df2f754d904d3802"
+    },
+    {
+      "path": "Tools/Blender/Town/props.py",
+      "bytes": 4582,
+      "sha256": "623b8917fede9b5c8caea5dfd69615c8c3b875aa9ebc0493c8e03777b0d98f8f"
+    },
+    {
+      "path": "Tools/Blender/Town/render_samples.py",
+      "bytes": 8812,
+      "sha256": "c00b450612316ce47a972c10ad846ed06d172ffabecd6879d28e45c5e583551f"
+    },
+    {
+      "path": "Tools/Blender/Town/specs.py",
+      "bytes": 1626,
+      "sha256": "724bca1621f26bfdfb87495d73b2f9540f18927d75e8c815e76f15e6d8bea561"
+    },
+    {
+      "path": "Tools/Blender/Town/validate_town.py",
+      "bytes": 12487,
+      "sha256": "1fbcfc4819e7830df13792a6251706d20db28d2c61dc69255d8180c72cd0b40d"
+    },
+    {
+      "path": "Art/Town/Alley.blend",
+      "bytes": 1172109,
+      "sha256": "538f70dc0cd313833b3b2889cef32227d028828b4d530a27b04df755ff8c8ba7"
+    },
+    {
+      "path": "Art/Town/Barrel.blend",
+      "bytes": 1137695,
+      "sha256": "11ea34e58c314d224c8ebde326d2313e48bd69f4d878b1946f2ab9e4fb4295e8"
+    },
+    {
+      "path": "Art/Town/Bench.blend",
+      "bytes": 2159962,
+      "sha256": "bd8b8ae33d1743c3cc193b36d0d428c5c24df9952ad152ce6a3cba664f536a31"
+    },
+    {
+      "path": "Art/Town/Crate.blend",
+      "bytes": 1135347,
+      "sha256": "33f651e8549efadf78823135cb11ed6bd026924d0e7682c65c3dcdfdecebce79"
+    },
+    {
+      "path": "Art/Town/Curb.blend",
+      "bytes": 1121773,
+      "sha256": "c0bd87ff03e27cb181d2270c524e7f885f0aa085f8fe6e651efffe78cc8689af"
+    },
+    {
+      "path": "Art/Town/FruitStall.blend",
+      "bytes": 3105886,
+      "sha256": "febb98a0734000678c050ce92b6c4739e46749c37eeef412aa3704c7b1c69ce2"
+    },
+    {
+      "path": "Art/Town/HouseMedium.blend",
+      "bytes": 4462712,
+      "sha256": "30d18420b16e89ea257da7d12f8a65176532e86d5d7186434ff413a36c3142b7"
+    },
+    {
+      "path": "Art/Town/HouseMediumB.blend",
+      "bytes": 4179121,
+      "sha256": "b3a189b31bfb3fe58379eb2f22a6dfdb21803a357682227d906f5b95ce005392"
+    },
+    {
+      "path": "Art/Town/HouseSmall.blend",
+      "bytes": 4452447,
+      "sha256": "db0e82991eafbd88f98a8ddf55f5a135a85878da73be30651a938b0322bbf9b3"
+    },
+    {
+      "path": "Art/Town/HouseSmallB.blend",
+      "bytes": 4241625,
+      "sha256": "6e3cf76c2f7cf0c1cb62b4d358aafd634dd8cb8f72f82f8db8d9bc3018d1ade2"
+    },
+    {
+      "path": "Art/Town/MainStreet.blend",
+      "bytes": 1220533,
+      "sha256": "8517671fd43a51bc334a51518ce319d74c869b9b458593ba0ae2e290fac02ed4"
+    },
+    {
+      "path": "Art/Town/Observatory.blend",
+      "bytes": 3616879,
+      "sha256": "32c1691f24c358c858c8a04240508e599be7c352cac711a5a28acefc85ac5441"
+    },
+    {
+      "path": "Art/Town/StreetLamp.blend",
+      "bytes": 105511,
+      "sha256": "ff2d0f45d9ff668e7cee3c4968e4739c2b54a9f9f81f3ab3f81f2558f7196b5f"
+    },
+    {
+      "path": "Art/Town/StreetTree.blend",
+      "bytes": 3978866,
+      "sha256": "695710ddb210e946c17d0915353242f1084dd6e16b5c88df6500b3e9c94d26b2"
+    },
+    {
+      "path": "Art/Town/Tavern.blend",
+      "bytes": 6594600,
+      "sha256": "6823c638a246d865e3f842d9c223f743285078fb80ccb7ec32f15b195a58b939"
+    },
+    {
+      "path": "Art/Town/Textures/AlleyPavers.png",
+      "bytes": 1081838,
+      "sha256": "9af242c7661d3e4343b02607d6fdbee79171dff69c0059f2cbb292dae1d6738f"
+    },
+    {
+      "path": "Art/Town/Textures/AlleyPavers.prompt.txt",
+      "bytes": 1137,
+      "sha256": "962bdfde95b0a71990df27b351252dd9ca29225634e0e6ebe4cc37480ee82e3e"
+    },
+    {
+      "path": "Art/Town/Textures/AlleyPaversSource.png",
+      "bytes": 1639496,
+      "sha256": "8c77f716a34c2e4a30b0e7f0b56f6cce8f06e62ec79a3b3ad32728da35dfca4f"
+    },
+    {
+      "path": "Art/Town/Textures/BlueGrayRoof.png",
+      "bytes": 909520,
+      "sha256": "85712454cbee3162d0d8eff8e5e8c8de98cbb63734382c51ae06acb0a0ff6494"
+    },
+    {
+      "path": "Art/Town/Textures/BlueGrayRoof.prompt.txt",
+      "bytes": 891,
+      "sha256": "28b482e07301d04759940c8c9f9f01fb80633d2f958f0b3c5979800012ebbbb0"
+    },
+    {
+      "path": "Art/Town/Textures/BlueGrayRoofSource.png",
+      "bytes": 1519780,
+      "sha256": "c66c106fb99cc42dc6b8330b2837f85da15480ae0d4c702522236bfb39c7bec2"
+    },
+    {
+      "path": "Art/Town/Textures/BrownRoof.png",
+      "bytes": 1108602,
+      "sha256": "d42c7fd9ef716a51ae02cbfcf6ce29c203770e2a1b2739201bf1208e437ac493"
+    },
+    {
+      "path": "Art/Town/Textures/BrownRoof.prompt.txt",
+      "bytes": 957,
+      "sha256": "c3a861b8396adb5dfc1d69330d733ac60d37456ef4e7a5f026a777afc7c083dc"
+    },
+    {
+      "path": "Art/Town/Textures/BrownRoofSource.png",
+      "bytes": 1763263,
+      "sha256": "0fc72a60ed9166a612d4a41e7010cc811fe3d4ca9ad13f9757378dc64b5e7737"
+    },
+    {
+      "path": "Art/Town/Textures/ClayRoof.png",
+      "bytes": 1041521,
+      "sha256": "3aa7d503675ea82f862fa3d2f4f8811c0199c3e3a93e1500d8ba0bc3edfd2f7a"
+    },
+    {
+      "path": "Art/Town/Textures/ClayRoof.prompt.txt",
+      "bytes": 1026,
+      "sha256": "fe14cadf80d79fa93f3154be19cd7ce563b6b351936684ea9c2bd3d6616b6bfe"
+    },
+    {
+      "path": "Art/Town/Textures/ClayRoofSource.png",
+      "bytes": 1657994,
+      "sha256": "3ca2d09fd77f44360bf6161bc1913629eabeec2e0f06803b685b3208271aa696"
+    },
+    {
+      "path": "Art/Town/Textures/CreamPlaster.png",
+      "bytes": 1156592,
+      "sha256": "09f2921595daae2643b3b110c27a1cdc3d49655e5f4ece2acaeb5272fb15e480"
+    },
+    {
+      "path": "Art/Town/Textures/CreamPlaster.prompt.txt",
+      "bytes": 932,
+      "sha256": "bbd2908a87297e613096c5276aa32777c9eaa0bb4c80d304055523605c533af0"
+    },
+    {
+      "path": "Art/Town/Textures/CreamPlasterSource.png",
+      "bytes": 1823695,
+      "sha256": "b6260874fc65d2cf6ecfb2bc0966e0b30b31a52a3dd088ed1308776165971b9e"
+    },
+    {
+      "path": "Art/Town/Textures/DarkWood.png",
+      "bytes": 950397,
+      "sha256": "a096180a9ca1f115635799922536503971975a0a174a041da64fb4888afffe88"
+    },
+    {
+      "path": "Art/Town/Textures/DarkWood.prompt.txt",
+      "bytes": 876,
+      "sha256": "c85bb1753a214f65123d70efc0edddfdf5922fdfc8032fa8260e7c1fe4a890b5"
+    },
+    {
+      "path": "Art/Town/Textures/DarkWoodSource.png",
+      "bytes": 1595242,
+      "sha256": "a6763b1f121cc779f6f6a4efe2032a10c70d335ba42e627a7a0df7fc7de18051"
+    },
+    {
+      "path": "Art/Town/Textures/GenerationPrompts.json",
+      "bytes": 15330,
+      "sha256": "f3e854e36a5a0744747240403d30730e1634412ed79fe1188365d40e51ceaf4e"
+    },
+    {
+      "path": "Art/Town/Textures/HoneyCanvas.png",
+      "bytes": 1760005,
+      "sha256": "f5a82dd25c65d3528513804ac9af81997dffaedc0d700b0b6167c76e4bc5c214"
+    },
+    {
+      "path": "Art/Town/Textures/HoneyCanvas.prompt.txt",
+      "bytes": 1094,
+      "sha256": "0e2ff0acf683d648564e36623246269d9380fc06efa88a41ef73b9a10bfd5463"
+    },
+    {
+      "path": "Art/Town/Textures/HoneyCanvasSource.png",
+      "bytes": 3016357,
+      "sha256": "3c98d9a52b48cbc5da5e16559ace10ec3107fd58e25116eddc41e3506399b9ee"
+    },
+    {
+      "path": "Art/Town/Textures/HoneyRoof.png",
+      "bytes": 1224181,
+      "sha256": "565cf90d9d1936ec70048b8ab6d5e12235078ae1d53b1ac1e2898c407c3faba1"
+    },
+    {
+      "path": "Art/Town/Textures/HoneyRoof.prompt.txt",
+      "bytes": 1023,
+      "sha256": "a05b0de2b6767239fa9f9c0aad4146d6894013be01463b157bc661f5bc6cb3c5"
+    },
+    {
+      "path": "Art/Town/Textures/HoneyRoofSource.png",
+      "bytes": 1851585,
+      "sha256": "1e842bf69c09a5b0702a0887bc443e628fd970fa798fdbb223e4d418c8376ad2"
+    },
+    {
+      "path": "Art/Town/Textures/MainPavers.png",
+      "bytes": 1130307,
+      "sha256": "b7cb4f293c97f7a266037ff420d8e2d2ebfa2c9cb68b442dee6f223bd9384c88"
+    },
+    {
+      "path": "Art/Town/Textures/MainPavers.prompt.txt",
+      "bytes": 1221,
+      "sha256": "9b0fae298b9287ae536895d52d3875fc5f77c64a1ed8b944e7a6e3e28efe449f"
+    },
+    {
+      "path": "Art/Town/Textures/MainPaversSource.png",
+      "bytes": 1754063,
+      "sha256": "6145500b69f63b1f95072fc4eff83ac750395938a52aecd1c9702c0c430ebbf2"
+    },
+    {
+      "path": "Art/Town/Textures/MarketCanvas.png",
+      "bytes": 1940631,
+      "sha256": "97997d27773482a9bf329dc315201dee246eed9fc25d2056da57ec0812e05b40"
+    },
+    {
+      "path": "Art/Town/Textures/MarketCanvas.prompt.txt",
+      "bytes": 1034,
+      "sha256": "7179d8f61bc01ca681bbd7521f09ce52ff3e3111604faea84dbfd12f069dd974"
+    },
+    {
+      "path": "Art/Town/Textures/MarketCanvasSource.png",
+      "bytes": 3284010,
+      "sha256": "e49d5eb92011bc91f5f5b8c05c5854164a46e4884fdc2a73ca2ad353a4e33dd2"
+    },
+    {
+      "path": "Art/Town/Textures/NightRoof.png",
+      "bytes": 1089738,
+      "sha256": "cb48eb1ab290f59ea1e81882ae45b314ff2105f9ecfc9460ea2371e381a722cf"
+    },
+    {
+      "path": "Art/Town/Textures/NightRoof.prompt.txt",
+      "bytes": 1038,
+      "sha256": "290becb2020dda02d2388c1ada33ffe6e6711c209dbac69b71051a659b99d6e6"
+    },
+    {
+      "path": "Art/Town/Textures/NightRoofSource.png",
+      "bytes": 1750523,
+      "sha256": "c2846e1e41a93cc79e877b558198647e700af6bee9355e5d3c31d3e1e6b97497"
+    },
+    {
+      "path": "Art/Town/Textures/OchrePlaster.png",
+      "bytes": 1076646,
+      "sha256": "dfd48c46771fbf50d6a96b9506ff0526278615645e31f4604b105ce8c84a31fd"
+    },
+    {
+      "path": "Art/Town/Textures/OchrePlaster.prompt.txt",
+      "bytes": 839,
+      "sha256": "7f7267da5046aef63fe146858346cfa35d58ccd6b49f6da0b41ede8b14e1de59"
+    },
+    {
+      "path": "Art/Town/Textures/OchrePlasterSource.png",
+      "bytes": 1699190,
+      "sha256": "d95c776d8d0d436bce9cee0883ff673a91588a69ef124f565c97105cb38f94a4"
+    },
+    {
+      "path": "Art/Town/Textures/PaleStone.png",
+      "bytes": 1029804,
+      "sha256": "e28bc18a8a671e3b33a40bb8690406f8754395ae85a03e96efd811eb6b30b4dc"
+    },
+    {
+      "path": "Art/Town/Textures/PaleStone.prompt.txt",
+      "bytes": 990,
+      "sha256": "5126ba5dd6e895bfb073569a67e474fee546f190d1e69207a46afecab90f27c5"
+    },
+    {
+      "path": "Art/Town/Textures/PaleStoneSource.png",
+      "bytes": 1685520,
+      "sha256": "925ef06f3aa7edbd13766be8a957788ee856e6fe7d83cadbaa5faf3e152d3808"
+    },
+    {
+      "path": "Art/Town/Textures/ShadeLeaves.png",
+      "bytes": 799896,
+      "sha256": "0176426cd0654e7df47fb32f35a4a59547f5cb6bc04ada51bd616378fc6ade24"
+    },
+    {
+      "path": "Art/Town/Textures/ShadeLeaves.prompt.txt",
+      "bytes": 1058,
+      "sha256": "f87d4ad63890d1372286533ffc84573efae7f14b9163533287d88f4b3d3f0a24"
+    },
+    {
+      "path": "Art/Town/Textures/ShadeLeavesSource.png",
+      "bytes": 1315702,
+      "sha256": "6806a9dc38db36876553ca6a26c5da3b9aaa8da61b27380b64dabc754753fe87"
+    },
+    {
+      "path": "Art/Town/Textures/SoftLeaves.png",
+      "bytes": 991740,
+      "sha256": "11a174f35ab3d1cabfd864604c1abaf6f1af3aabad57e5e240c90383514bb97a"
+    },
+    {
+      "path": "Art/Town/Textures/SoftLeaves.prompt.txt",
+      "bytes": 1088,
+      "sha256": "214cfeb5819cbcac01aab6165ed7d3de4e6d00f9191fd4c91201137e9fcb3439"
+    },
+    {
+      "path": "Art/Town/Textures/SoftLeavesSource.png",
+      "bytes": 1583255,
+      "sha256": "377d3b4c87b0354791ae5b3200d8b235ea7237d93ac7d5efad2d8b4e638d0a35"
+    },
+    {
+      "path": "Art/Town/Textures/TextureProcessing.json",
+      "bytes": 1667,
+      "sha256": "2efb1603603640256edc4145d83c45c32eabd41dec182e5479842b61136971cd"
+    },
+    {
+      "path": "Art/Town/Textures/WarmWood.png",
+      "bytes": 1030296,
+      "sha256": "169c404ddd04b1260a5f3416ce82edbe5a90346fa9010f9b99c0facbd104e742"
+    },
+    {
+      "path": "Art/Town/Textures/WarmWood.prompt.txt",
+      "bytes": 966,
+      "sha256": "fcbb24fd64e81b385c175cda838794070173d927e67444bd23496336ea26b233"
+    },
+    {
+      "path": "Art/Town/Textures/WarmWoodSource.png",
+      "bytes": 1722935,
+      "sha256": "8f493993ed3f8f25e70b244bcf82a7658807d7db8fcf35cc17ab79d5e10f089d"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Alley.fbx",
+      "bytes": 19484,
+      "sha256": "618aa2ca7251cb56a8ddb68a055ce1c27356b52599012c0dd16debf856f4ab8f"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Alley.fbx.meta",
+      "bytes": 2861,
+      "sha256": "fdb3d44daf385509505ab0b9683b2289d6d5a5e2797596edc55ea2ce3384f899"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Barrel.fbx",
+      "bytes": 38716,
+      "sha256": "33b18911bdb476f7b038d7041c27da1a009393f5522cb297630c850a70c33cf1"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Barrel.fbx.meta",
+      "bytes": 2861,
+      "sha256": "40703bb5ef465af77249eb57336d7fd404baa8e0cdde4035162362005291e86b"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Bench.fbx",
+      "bytes": 28988,
+      "sha256": "68df8c323848e3f9efcdad19ab3d1bb1524eee4e1d8732b203efef8fe28c06a4"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Bench.fbx.meta",
+      "bytes": 2861,
+      "sha256": "9294462bee43f3bd25aa97f23cf1bc923778cecefab7b55c66f3a9eb0dfafad4"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Crate.fbx",
+      "bytes": 31068,
+      "sha256": "c4baf49a21ed8ce788a94084f0bd46018bf42917b113a8be56d1c79afb776b87"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Crate.fbx.meta",
+      "bytes": 2861,
+      "sha256": "15c908bad37a4c23cd426f839f54d0b085e9a0a6501dc713c12ff198e4b0039e"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Curb.fbx",
+      "bytes": 20828,
+      "sha256": "aca91846be2db47ee849e445ddadd623bd590a4774cc32eafd7c28cfc41dc445"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Curb.fbx.meta",
+      "bytes": 2861,
+      "sha256": "77fc807f2073e584dddb9e8993cc4128d1a907a65c76ff8c601c52acc028423f"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/FruitStall.fbx",
+      "bytes": 71772,
+      "sha256": "3dcf2ead1c330fe6c555be9748f9aafe15246f2487c1d3110ff3fd462c95fb06"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/FruitStall.fbx.meta",
+      "bytes": 2861,
+      "sha256": "9134e53eba58a465f6a5391473ff4b40f9952c7a2dbcaea5d008748a07ec38e8"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/HouseMedium.fbx",
+      "bytes": 143532,
+      "sha256": "8c3c7183fdce5ab92a8e7bfa9e6463766769ce8901de8306a98abaa8c84a4508"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/HouseMedium.fbx.meta",
+      "bytes": 2861,
+      "sha256": "91053647f2f2ac4c849f917079ed03b36dbcc1a8a460c4bde1786b9e6519d5f3"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/HouseMediumB.fbx",
+      "bytes": 143580,
+      "sha256": "c66e5b827923bcc157086d1d5d9705330473225b971e1ac2124509f8bfb1d73e"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/HouseSmall.fbx",
+      "bytes": 124732,
+      "sha256": "333d70148fcb03653f55d069f3cf65b354e45c0fad445a1af48f8d19d9b8d5c0"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/HouseSmall.fbx.meta",
+      "bytes": 2861,
+      "sha256": "25129d5093d7098b67233d3d6259b9f2e62cd8db48804eefd96ca0d5f667fa8d"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/HouseSmallB.fbx",
+      "bytes": 124796,
+      "sha256": "8130d8e3a37d360e86d19764a9ad508ebab0b7fe72c3adc65a060383e94539e7"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/MainStreet.fbx",
+      "bytes": 19500,
+      "sha256": "b67f7d88856b3bd910f98a1f20609d7d9d2f343102858c171bb38b3ec801740a"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/MainStreet.fbx.meta",
+      "bytes": 2861,
+      "sha256": "c6aaeb3b037e43f5224522e05be0254a8edc1efc7a6ad3bf4d30e68547ced659"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Observatory.fbx",
+      "bytes": 278268,
+      "sha256": "662e9c211346b40bcf12d20fe02951b7338c3905e19a24e6ca9314753c000e80"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Observatory.fbx.meta",
+      "bytes": 2861,
+      "sha256": "2b7ebbfe961b0c582a3b0916cbe7e88dbea201e99d840adf4b9408e1d0234b99"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/StreetLamp.fbx",
+      "bytes": 36412,
+      "sha256": "fbc4046b5e1c23c10e61743cdb7e7d6090dedf102849b71236001340d8ca20d6"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/StreetLamp.fbx.meta",
+      "bytes": 2861,
+      "sha256": "ca19706cc5149542c1f5b18eb95b1c5de3b3107e4e7fd72c8ee978575ed07539"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/StreetTree.fbx",
+      "bytes": 62492,
+      "sha256": "3d83388b7cf2a8dd8ca18d03165e9583223617f302ef272b004636426c11b0d0"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/StreetTree.fbx.meta",
+      "bytes": 2861,
+      "sha256": "cf4f387294351c83bc391409ae13a943c5d1adc1851ec1a348abc82358764a20"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Tavern.fbx",
+      "bytes": 440908,
+      "sha256": "2604fbcc50d464c33c5523c3593416d624234ad491517e3c568063768f482ce8"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Tavern.fbx.meta",
+      "bytes": 2861,
+      "sha256": "975d35abd80a9cb79aee4ac2967bfa3525cf4868acdc2ecc331c6a785490f87c"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/AlleyPavers.png",
+      "bytes": 1081838,
+      "sha256": "9af242c7661d3e4343b02607d6fdbee79171dff69c0059f2cbb292dae1d6738f"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/AlleyPavers.png.meta",
+      "bytes": 3717,
+      "sha256": "3a309f6d7afabaf5c6884cc381fea2b117b5cd9288b56f72591d351b7a99f289"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/BlueGrayRoof.png",
+      "bytes": 909520,
+      "sha256": "85712454cbee3162d0d8eff8e5e8c8de98cbb63734382c51ae06acb0a0ff6494"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/BrownRoof.png",
+      "bytes": 1108602,
+      "sha256": "d42c7fd9ef716a51ae02cbfcf6ce29c203770e2a1b2739201bf1208e437ac493"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/ClayRoof.png",
+      "bytes": 1041521,
+      "sha256": "3aa7d503675ea82f862fa3d2f4f8811c0199c3e3a93e1500d8ba0bc3edfd2f7a"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/ClayRoof.png.meta",
+      "bytes": 3717,
+      "sha256": "c069f558d9fc283de2df9f5f3aeae5b80a14c75a8b8d22b3214a9ef1dd93899c"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/CreamPlaster.png",
+      "bytes": 1156592,
+      "sha256": "09f2921595daae2643b3b110c27a1cdc3d49655e5f4ece2acaeb5272fb15e480"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/CreamPlaster.png.meta",
+      "bytes": 3717,
+      "sha256": "01eef72fc3d37b50a5cf8d20b8499309ea62e228c7572a638ff31a61b3ef6e22"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/DarkWood.png",
+      "bytes": 950397,
+      "sha256": "a096180a9ca1f115635799922536503971975a0a174a041da64fb4888afffe88"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/HoneyCanvas.png",
+      "bytes": 1760005,
+      "sha256": "f5a82dd25c65d3528513804ac9af81997dffaedc0d700b0b6167c76e4bc5c214"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/HoneyRoof.png",
+      "bytes": 1224181,
+      "sha256": "565cf90d9d1936ec70048b8ab6d5e12235078ae1d53b1ac1e2898c407c3faba1"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/HoneyRoof.png.meta",
+      "bytes": 3717,
+      "sha256": "1881d4c8025dde2443dfc456fcd4a6140d555f05f15b3a0ffacb487c97e80735"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/MainPavers.png",
+      "bytes": 1130307,
+      "sha256": "b7cb4f293c97f7a266037ff420d8e2d2ebfa2c9cb68b442dee6f223bd9384c88"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/MainPavers.png.meta",
+      "bytes": 3717,
+      "sha256": "c8fcf6a102a4f539668a2f92faa78496165512c632ab172c12d2d431d2102f5a"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/MarketCanvas.png",
+      "bytes": 1940631,
+      "sha256": "97997d27773482a9bf329dc315201dee246eed9fc25d2056da57ec0812e05b40"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/NightRoof.png",
+      "bytes": 1089738,
+      "sha256": "cb48eb1ab290f59ea1e81882ae45b314ff2105f9ecfc9460ea2371e381a722cf"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/NightRoof.png.meta",
+      "bytes": 3717,
+      "sha256": "b900f15ead026cdf2ecfe3f857544de9ba354986186951d56451cc52e2654894"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/OchrePlaster.png",
+      "bytes": 1076646,
+      "sha256": "dfd48c46771fbf50d6a96b9506ff0526278615645e31f4604b105ce8c84a31fd"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/PaleStone.png",
+      "bytes": 1029804,
+      "sha256": "e28bc18a8a671e3b33a40bb8690406f8754395ae85a03e96efd811eb6b30b4dc"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/PaleStone.png.meta",
+      "bytes": 3717,
+      "sha256": "3d96a1a7e60c44bff9fde14e3319eea53475baec483b16f9d51fc302be6e20fa"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/ShadeLeaves.png",
+      "bytes": 799896,
+      "sha256": "0176426cd0654e7df47fb32f35a4a59547f5cb6bc04ada51bd616378fc6ade24"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/SoftLeaves.png",
+      "bytes": 991740,
+      "sha256": "11a174f35ab3d1cabfd864604c1abaf6f1af3aabad57e5e240c90383514bb97a"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/SoftLeaves.png.meta",
+      "bytes": 3717,
+      "sha256": "cf8bc4025f78fc2e01ee5a5b8703de745446ac7e337d12ea1ebed624b42c02df"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/WarmWood.png",
+      "bytes": 1030296,
+      "sha256": "169c404ddd04b1260a5f3416ce82edbe5a90346fa9010f9b99c0facbd104e742"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures/WarmWood.png.meta",
+      "bytes": 3717,
+      "sha256": "5058a153cb03578591f75e30d7330eec00c463c3555fbdfcb17e48ad2407d49c"
+    },
+    {
+      "path": "Assets/Models/Kingdom/Town/Textures.meta",
+      "bytes": 172,
+      "sha256": "cc689eade19a0af29e9a1d6bb9137c1497b51e5ad77d210ab49afc4626ba1edd"
+    },
+    {
+      "path": "Records/Town/Inspection.md",
+      "bytes": 5137,
+      "sha256": "e9bd2bdbba2c20aae2938daa8ce2d3fc82c1c88614c8ee20b3959da40dd20026"
+    },
+    {
+      "path": "Records/Town/cameras.json",
+      "bytes": 1011,
+      "sha256": "7d95a60eb33bc2577ede1f94f05fbc9cfc702861cde5955655bbaf4cb5ff4d0b"
+    },
+    {
+      "path": "Records/Town/samples.json",
+      "bytes": 22514,
+      "sha256": "c592d7922e1b2b3e71fd60b30b2f6a1c456d60d08ab3233298e9df4e25c63238"
+    },
+    {
+      "path": "Artifacts/TownSamples/Alley/AlleyAngle.png",
+      "bytes": 1082169,
+      "sha256": "ce1e9dc4257c845d1e47c1ecc7bde3f4b0de9c379d0b2f95a813b2ceb004e626"
+    },
+    {
+      "path": "Artifacts/TownSamples/Alley/AlleyFront.png",
+      "bytes": 868173,
+      "sha256": "69c25d7126b8e04165b56e4ecb1ea7cd0cf874d28ae2196b8578c0f024b6e4d8"
+    },
+    {
+      "path": "Artifacts/TownSamples/Alley/AlleyTop.png",
+      "bytes": 1215801,
+      "sha256": "0666a3d2ed2f0ba3f20d24c1814821d961d8032ca879dd6e4f766f778aa5353e"
+    },
+    {
+      "path": "Artifacts/TownSamples/Barrel/BarrelAngle.png",
+      "bytes": 930515,
+      "sha256": "f8ba51c13fd5826aeca533e45d4031b91f0995b59f78b6fba907de3e33dd4902"
+    },
+    {
+      "path": "Artifacts/TownSamples/Barrel/BarrelFront.png",
+      "bytes": 903257,
+      "sha256": "be04c31624f572798bc3245d43c253412adf97c33772744ad592759be708fc80"
+    },
+    {
+      "path": "Artifacts/TownSamples/Barrel/BarrelTop.png",
+      "bytes": 872833,
+      "sha256": "8acdef65042649cc037733dae6e387a7f73f38c6a3c75ae1a03f21eb60c5b577"
+    },
+    {
+      "path": "Artifacts/TownSamples/Bench/BenchAngle.png",
+      "bytes": 936701,
+      "sha256": "0c7af9d15e404805c73df7b8c88c19f0cc36d8f3551fbd3d663009b574a26d70"
+    },
+    {
+      "path": "Artifacts/TownSamples/Bench/BenchFront.png",
+      "bytes": 893933,
+      "sha256": "19723c928ea4e1d9e1de8642a45076185892f158f96af8d903f66052bd444532"
+    },
+    {
+      "path": "Artifacts/TownSamples/Bench/BenchTop.png",
+      "bytes": 853476,
+      "sha256": "2f6fd19efab78e4fa0b9cba89d1afb6cd58364e83675d568b20a892a79983d66"
+    },
+    {
+      "path": "Artifacts/TownSamples/BuildingsReview.png",
+      "bytes": 2744615,
+      "sha256": "1eb7a14bbc71efb86dd24fb32bc4ce1cef4f40f2fed1b19fbb08f9f49ac37831"
+    },
+    {
+      "path": "Artifacts/TownSamples/Crate/CrateAngle.png",
+      "bytes": 939583,
+      "sha256": "c2b54aad4ab2115eec2c309e1faa342abc0082a806491762a35d574eb53a6869"
+    },
+    {
+      "path": "Artifacts/TownSamples/Crate/CrateFront.png",
+      "bytes": 910310,
+      "sha256": "c23d5e71d7bd7728563722008b9b2a5dc33a766aa53de5736e717671719800a1"
+    },
+    {
+      "path": "Artifacts/TownSamples/Crate/CrateTop.png",
+      "bytes": 866659,
+      "sha256": "030f0f17d4aa7c4d56d17ceb988ed87c497118dea9a92b4e5559d1f9343bd888"
+    },
+    {
+      "path": "Artifacts/TownSamples/Curb/CurbAngle.png",
+      "bytes": 887093,
+      "sha256": "f2671844f2f3b98a5b87d7bac146c85c6c9c24d6b08ee989a82980129081f95c"
+    },
+    {
+      "path": "Artifacts/TownSamples/Curb/CurbFront.png",
+      "bytes": 878828,
+      "sha256": "cabb9561f674d003b61cf988a806cb2e0f39f836351b09b7a88f30faced423df"
+    },
+    {
+      "path": "Artifacts/TownSamples/Curb/CurbTop.png",
+      "bytes": 833610,
+      "sha256": "4324a3eed7a1219dd6ff4e112a502a96556498be2fa237b7eb5759d2f5d84b6d"
+    },
+    {
+      "path": "Artifacts/TownSamples/FruitStall/FruitStallAngle.png",
+      "bytes": 1029216,
+      "sha256": "1e82cbfe48c15fdae8b54e30603f98bde8460df9b6cbe75340e77b6c0a6f861c"
+    },
+    {
+      "path": "Artifacts/TownSamples/FruitStall/FruitStallFront.png",
+      "bytes": 935212,
+      "sha256": "1dd66ac2837d7fc3d7606e727385584cbe2a085098d5e6cd410a3ea13f9c3c21"
+    },
+    {
+      "path": "Artifacts/TownSamples/FruitStall/FruitStallTop.png",
+      "bytes": 955637,
+      "sha256": "a1877dbe1c4ad35fe30c9a3bbf3dfcdd6d9b07d4968fdc4268e9f5e4881716ba"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseMedium/HouseMediumAngle.png",
+      "bytes": 1115439,
+      "sha256": "6692672ffae9e2515d08780c6c7438f70d6788eb9d7c1d50ca6a6d2f849f0a8f"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseMedium/HouseMediumFront.png",
+      "bytes": 1022735,
+      "sha256": "4a771448aabb2ec95027e90ce22049791ab12948e09307df5e6bcf60b9e0aa5d"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseMedium/HouseMediumTop.png",
+      "bytes": 1065393,
+      "sha256": "57c02ed508cd11fb988dc9fd856671be1093da8517d9c332291bc7d01d0ee485"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseMediumB/HouseMediumBAngle.png",
+      "bytes": 1067460,
+      "sha256": "118b6b6b60bf4eccaea248142e32d3633796e251f2990dd20fa8b9b0c8015451"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseMediumB/HouseMediumBFront.png",
+      "bytes": 974114,
+      "sha256": "0b002320e9711549d6df3084737cc80e9e790a76766c1b6d05cab5f22b3aa640"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseMediumB/HouseMediumBTop.png",
+      "bytes": 958036,
+      "sha256": "25d93c88965047296dab9048bb22bdc91e8d6e791673f3d621ef12443f77072c"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseSmall/HouseSmallAngle.png",
+      "bytes": 1098302,
+      "sha256": "466fee3a3352a3194b8ea215077b604eeeb1409d6b5620b0687aeeb4b344815b"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseSmall/HouseSmallFront.png",
+      "bytes": 981625,
+      "sha256": "bfeb17b2a6d1049e9e4bb0846b377d499b3275f9751a7083cb223954ca15a752"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseSmall/HouseSmallTop.png",
+      "bytes": 1026025,
+      "sha256": "3d1e91823259a600a84160b671d273896da22cf2ffe647bdc9a533bf1d714f07"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseSmallB/HouseSmallBAngle.png",
+      "bytes": 1048780,
+      "sha256": "d9d0f102d6f25ea8e50dc7b15087a6cbfb760ed8ed09c0501899704fc227cf62"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseSmallB/HouseSmallBFront.png",
+      "bytes": 977412,
+      "sha256": "d13b41eafa62a45d7de505a2923d72c03134f8a17303e3726321afb09823e971"
+    },
+    {
+      "path": "Artifacts/TownSamples/HouseSmallB/HouseSmallBTop.png",
+      "bytes": 936627,
+      "sha256": "56bd2155e72d7af9341cc1745b0ca11abafad84623c06a5079c535d7e850cf8a"
+    },
+    {
+      "path": "Artifacts/TownSamples/MainStreet/MainStreetAngle.png",
+      "bytes": 1040039,
+      "sha256": "264c8f153bac6a3cc6ec9afdac4f922f027751d726dac24d353505302a7dcfc0"
+    },
+    {
+      "path": "Artifacts/TownSamples/MainStreet/MainStreetFront.png",
+      "bytes": 860090,
+      "sha256": "35faff0d9cde25806ca3b64d3c5f356fdef699b6f48e4fed23998d849bc4a0be"
+    },
+    {
+      "path": "Artifacts/TownSamples/MainStreet/MainStreetTop.png",
+      "bytes": 1141084,
+      "sha256": "7f823c5a3bead4d5e4e96800102cc96bf334c5cc83d813983337ac70728370f1"
+    },
+    {
+      "path": "Artifacts/TownSamples/Observatory/ObservatoryAngle.png",
+      "bytes": 1120808,
+      "sha256": "9daf211e1ca3784da6bcff856f8de78057fcf20ca0d2b8960b71d7197036f35c"
+    },
+    {
+      "path": "Artifacts/TownSamples/Observatory/ObservatoryFront.png",
+      "bytes": 1020325,
+      "sha256": "d9564a405af3e0194ce97ca2e474c2a4cee469fcc31185f015f5865a256b73c4"
+    },
+    {
+      "path": "Artifacts/TownSamples/Observatory/ObservatoryTop.png",
+      "bytes": 1071116,
+      "sha256": "d314cab99d2accaab634969c0ecf9257a18a3301b8b3959005d68d7cff1b2cbe"
+    },
+    {
+      "path": "Artifacts/TownSamples/PropsReview.png",
+      "bytes": 1621964,
+      "sha256": "b3c1f0bba67d0f6e57e941614bffc1e17af3284e08f998624ae1b025c0e31932"
+    },
+    {
+      "path": "Artifacts/TownSamples/RoadsReview.png",
+      "bytes": 1182817,
+      "sha256": "e8e03fa643e275037967fd5e1f9131b192efcd48e7b6a8011c55b278fa7f275a"
+    },
+    {
+      "path": "Artifacts/TownSamples/StreetLamp/StreetLampAngle.png",
+      "bytes": 879161,
+      "sha256": "f47864648fd983fd3de0ed13abc5892883102cc1f0bd3c46fc8258e33701e200"
+    },
+    {
+      "path": "Artifacts/TownSamples/StreetLamp/StreetLampFront.png",
+      "bytes": 897616,
+      "sha256": "491d91b7a4d1a59b1592ec5dfaec57d4b877d42c6a0e07997995eb51fb758497"
+    },
+    {
+      "path": "Artifacts/TownSamples/StreetLamp/StreetLampTop.png",
+      "bytes": 864488,
+      "sha256": "e9f8b7bce844e423c019faf8ad0d35736c460ba171e007e6fefe8c59edceeb82"
+    },
+    {
+      "path": "Artifacts/TownSamples/StreetTree/StreetTreeAngle.png",
+      "bytes": 974220,
+      "sha256": "6c906f22d572c9e661e7317d2eceb8ad18efc52d1d6bc397b4d85a44520620d2"
+    },
+    {
+      "path": "Artifacts/TownSamples/StreetTree/StreetTreeFront.png",
+      "bytes": 984508,
+      "sha256": "503f37baff5969c304da75e51bbb668584ae7133930bce8648e70934fced0e1f"
+    },
+    {
+      "path": "Artifacts/TownSamples/StreetTree/StreetTreeTop.png",
+      "bytes": 958775,
+      "sha256": "5cd938c651de3136f8dbf02e7104973832254d96255a4a06c095fd24ddaa8d65"
+    },
+    {
+      "path": "Artifacts/TownSamples/Tavern/TavernAngle.png",
+      "bytes": 1113096,
+      "sha256": "88df73dc8710a2e2c3c87b6f950fdeeaabb831892ba39d4932f2e170227f9891"
+    },
+    {
+      "path": "Artifacts/TownSamples/Tavern/TavernFront.png",
+      "bytes": 991055,
+      "sha256": "d2102857b2ee687daaa3c92cfaf96e83e65d43a72fc33840651611555b549ade"
+    },
+    {
+      "path": "Artifacts/TownSamples/Tavern/TavernTop.png",
+      "bytes": 1082728,
+      "sha256": "8d6995b5e746e30a614d14b3e1f095a35ba123efb5de69e7194154682d2885fb"
+    },
+    {
+      "path": "Artifacts/TownSamples/TownCloseA.png",
+      "bytes": 3637382,
+      "sha256": "511f9fd0fc0c6c41ac49d0f99e74f46fda891df6780746e58da3cfdc36facb6c"
+    },
+    {
+      "path": "Artifacts/TownSamples/TownCloseB.png",
+      "bytes": 3515319,
+      "sha256": "dc92958e93c01416e107bdb0d051e5d929fa4786d85e550ff59be806c5e48ebd"
+    },
+    {
+      "path": "Artifacts/TownSamples/TownCorner.png",
+      "bytes": 2919718,
+      "sha256": "dcd0dcbbb757996920c046aaefcf1b062615780c01fd610dc6f9018cc7a4d011"
+    },
+    {
+      "path": "Artifacts/TownSamples/TownInitial.png",
+      "bytes": 2572660,
+      "sha256": "838630a95235c80c8814da4a5bf4d4ac0d8233e81085af740a5d457e3aa87caa"
+    }
+  ]
+}

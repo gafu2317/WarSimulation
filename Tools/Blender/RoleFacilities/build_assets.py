@@ -55,7 +55,7 @@ def main():
             record=dict(style=style,name=name,label=spec['label'],staged=str(fbx.relative_to(ROOT)),fbx=f'Assets/Models/Kingdom/{style}/Models/{name}.fbx',
                 materials=sorted({key[1] for key in m.parts}),min=[min(v[k] for v in vertices) for k in range(3)],
                 max=[max(v[k] for v in vertices) for k in range(3)],vertices=len(vertices),faces=len(faces),features=sorted(m.features),markers=m.markers,
-                triangles=sum(len(f)-2 for f in faces),mesh_parts=len(m.parts),blend=f'Art/RoleFacilities/{style}_Facilities.blend',
+                triangles=sum(len(f)-2 for f in faces),mesh_parts=len(m.parts),blend='Art/RoleFacilities/'+('_'.join(arguments.only) if arguments.only else style+'_Facilities')+'.blend',
                 coordinateSystem='X right, Y up, Z back',
                 geometryHash=hashlib.sha256(json.dumps([p[0:2] for p in m.parts.values()]).encode()).hexdigest(),
                 fromScratch=True,landmarks=sorted(m.landmarks),sourceInputs=['facility function','plot dimensions','style brief','distance-readable identity'])
@@ -65,10 +65,11 @@ def main():
             for obj in objects:
                 for old in list(obj.users_collection):old.objects.unlink(obj)
                 collection.objects.link(obj)
-            collection.hide_viewport=True;collection.hide_render=True
+            collection.hide_viewport=not arguments.only;collection.hide_render=not arguments.only
             print(f'ROLE {style} {i+1}/{len(specs)} {name} {len(vertices)} vertices {len(m.features)} functional groups',flush=True)
         source=ROOT/'Art/RoleFacilities';source.mkdir(parents=True,exist_ok=True)
-        bpy.ops.wm.save_as_mainfile(filepath=str(source/(style+'_Facilities.blend')))
+        filename = '_'.join(arguments.only) if arguments.only else style+'_Facilities'
+        bpy.ops.wm.save_as_mainfile(filepath=str(source/(filename+'.blend')))
     manifest=report/('generation_'+arguments.style+('.preview' if arguments.only else '')+'.json')
     manifest.write_text(json.dumps({'authoring':'Purpose-built architecture with large equipment, sculptural shop signs and readable silhouettes.',
         'existingModelsRead':False,'existingImagesRead':False,'designHash':hashlib.sha256((HERE/'design.json').read_bytes()).hexdigest(),

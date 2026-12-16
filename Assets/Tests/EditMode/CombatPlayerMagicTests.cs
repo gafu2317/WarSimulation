@@ -219,4 +219,25 @@ public sealed class CombatPlayerMagicTests
         Assert.That(catalog.TryGetDefinition(SkillId.Player_AreaMagic, out _), Is.False);
         Assert.That(CombatSkillFactory.Create(SkillId.Player_AllInvulnerable), Is.Null);
     }
+
+    [Test]
+    public void Modal_HidesEditableParametersAndShowsEffectGuideWhenLocked()
+    {
+        var canvas = Track(new GameObject("Canvas", typeof(RectTransform), typeof(Canvas)));
+        var view = CombatPlayerMagicView.Create(canvas.transform, Font());
+        var map = Map();
+        Assert.That(view.Open(CombatPlayerMagicKind.Area, map, null, editableParameters: false), Is.True);
+        Assert.That(view.transform.Find("Panel/Parameters").gameObject.activeSelf, Is.False);
+        var guide = view.transform.Find("Panel/EffectGuide").GetComponent<TMP_Text>();
+        Assert.That(guide.gameObject.activeSelf, Is.True);
+        Assert.That(guide.text, Does.Contain("効果："));
+        Assert.That(view.TryGetRequest(out var lockedRequest), Is.True);
+        Assert.That(lockedRequest.Radius, Is.EqualTo(CombatPlayerMagicSettings.Default.AreaRadius));
+        Assert.That(lockedRequest.Damage, Is.EqualTo(CombatPlayerMagicSettings.Default.AreaDamage));
+
+        view.Cancel();
+        Assert.That(view.Open(CombatPlayerMagicKind.Area, map, null, editableParameters: true), Is.True);
+        Assert.That(view.transform.Find("Panel/Parameters").gameObject.activeSelf, Is.True);
+        Assert.That(guide.gameObject.activeSelf, Is.False);
+    }
 }

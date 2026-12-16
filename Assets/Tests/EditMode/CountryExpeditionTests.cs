@@ -196,6 +196,21 @@ public sealed class CountryExpeditionTests
         Assert.That(draft.Members, Is.Empty);
     }
     [Test]
+    public void DepartureProblemsListEveryUnmetConditionAtOnce()
+    {
+        Assert.That(_roster.TryEquip(0, -1), Is.True);
+        var draft = new CountryExpeditionDraft(_roster) { Target = -1 };
+        draft.Toggle(0);
+        Assert.That(_state.DepartureProblems(draft.Target, draft.Members, draft.Weapons()),
+            Is.EqualTo(new[] { "行き先：自領に隣接する遠征先を選ぶ", "武器：Soldier0の武器を設定する" }));
+        draft.Target = 1; draft.Toggle(0);
+        Assert.That(_state.DepartureProblems(draft.Target, draft.Members, draft.Weapons()), Is.EqualTo(new[] { "メンバー：1人以上選ぶ" }));
+        Assert.That(_roster.TryEquip(0, 0), Is.True);
+        draft.Toggle(0);
+        Assert.That(_state.DepartureProblems(draft.Target, draft.Members, draft.Weapons()), Is.Empty);
+    }
+
+    [Test]
     public void ReturningOnTrainingStartReleasesTheSoldierBeforeTrainingBegins()
     {
         Advance(new CountryDate(0, 1, 12)); _roster.TryStartTraining(0, new[] { 0 }, out _);
@@ -236,7 +251,7 @@ public sealed class CountryExpeditionTests
     [Test] public void NegativeDayDurationsAreRejected() => Assert.Throws<ArgumentOutOfRangeException>(() => _start.AddDays(-1));
 
     [Test]
-    public void BrokenWeaponStaysWithTheExpeditionUntilReturnAndReportsOnlyOnce()
+    public void BrokenWeaponStaysWithTheExpeditionUntilReturn()
     {
         _data.Weapons[0].MaxDurability = 1;
         _roster = new CountryRoster(_data, _start);
@@ -250,14 +265,10 @@ public sealed class CountryExpeditionTests
         Assert.That(_roster.Soldiers[0].CP, Is.Zero);
         Assert.That(_roster.WeaponOwner(0), Is.Zero);
         Assert.That(_roster.TryEquip(1, 0), Is.False);
-        Assert.That(_roster.TakeBattleNotices().Count, Is.EqualTo(2));
-        Advance(trip.Arrival);
-        Assert.That(_roster.TakeBattleNotices(), Is.Empty);
 
         Advance(trip.Return);
         Assert.That(_roster.WeaponOwner(0), Is.EqualTo(-1));
         Assert.That(_roster.TryEquip(1, 0), Is.False);
-        Assert.That(_roster.TakeBattleNotices(), Is.Empty);
     }
 
 

@@ -16,19 +16,15 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     [SerializeField] private GameObject _window, _logWindow;
     [SerializeField] private CanvasGroup _shell;
     [SerializeField] private CountryWorldMapView _map;
-    [SerializeField] private CountryRosterView _view;
-    [SerializeField] private CountryRosterRow _tokenPrefab;
-    [SerializeField] private RectTransform _members, _logContent;
-    [SerializeField] private GameObject _destinationPage, _formationPage, _route;
-    [SerializeField] private GameObject _emptySlotPrefab;
+    [SerializeField] private CountryFormationView _formation;
+    [SerializeField] private RectTransform _logContent;
+    [SerializeField] private GameObject _destinationPage, _formationPage, _route, _enemy;
     [SerializeField] private CountryExpeditionRow _rowPrefab;
     [SerializeField] private CountryRosterConfirm _confirmation, _logDetails;
-    [SerializeField] private Button _open, _back, _next, _depart, _equipment, _log, _logClose;
-    [SerializeField] private TextMeshProUGUI _dateText, _context, _targetName, _ownerName, _days, _schedule, _targetNotice, _count, _logLabel, _logEmpty;
+    [SerializeField] private Button _open, _back, _next, _depart, _log, _logClose;
+    [SerializeField] private TextMeshProUGUI _dateText, _targetName, _ownerName, _days, _schedule, _targetNotice, _enemyText, _logLabel, _logEmpty;
     [SerializeField] private TextMeshProUGUI _targetStep, _memberStep, _departureStatus;
     private readonly List<CountryExpeditionRow> _logRows = new();
-    private CountryRosterRow[] _tokens;
-    private GameObject[] _emptySlots;
     private CountryRoster _roster;
     private CountryExpeditionState _state;
     private DateManager _date;
@@ -36,30 +32,54 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     private InputAction _escape;
     private GameObject _returnFocus;
     private bool _cameraInput, _comparisonInput;
-    private int _equipmentSoldier = -1;
-    private Vector2 _formationScrollOffsets;
-    private CountryEquipmentPopup _equipmentPopup;
+    private CountryWeaponSheet _weapons;
+    private CountryMemberSheet _picker;
     private RectTransform _pageBand;
     private bool _showingMembers;
+    private bool _autoOpenedSingleLog;
+    private Color _nextLabelColor = Color.white;
+    private string _autoNotice;
+    private float _autoNoticeUntil;
     [SerializeField] private TextMeshProUGUI _hudCount, _departureNotice;
     private float _noticeUntil;
     public bool IsOpen => _window.activeSelf;
     public CountryExpeditionDraft Draft => _draft;
     public CountryExpeditionState State => _state;
     internal CountryWorldMapData WorldData => _data;
-    internal CountryRosterData RosterData => _view.Data;
+    internal CountryRosterData RosterData => _formation.Data;
 
     private void Awake()
     {
+        _departureNotice.raycastTarget = false;
         _open.onClick.AddListener(Open); _back.onClick.AddListener(Back); _depart.onClick.AddListener(ConfirmDeparture);
         if (_hudCount != null && _hudCount.transform.parent.TryGetComponent<Button>(out var hudButton))
             hudButton.onClick.AddListener(OpenActiveFromHud);
         _next.onClick.AddListener(() => ShowPage(true));
-        _equipment.onClick.AddListener(ChooseEquipment); _log.onClick.AddListener(OpenLog); _logClose.onClick.AddListener(CloseLog);
-        _view.SelectionChanged += Refresh; _view.ActionRequested += Choose;
+        if (_next != null && _next.GetComponentInChildren<TMP_Text>(true) is TMP_Text nextLabel)
+            _nextLabelColor = nextLabel.color;
+        _log.onClick.AddListener(OpenLog); _logClose.onClick.AddListener(CloseLog);
+        if (_logWindow != null)
+            CountryPopIn.Attach(_logWindow, _logWindow.transform.Find("Card") as RectTransform,
+                _logWindow.transform.Find("Dim")?.GetComponent<Graphic>(), addTrim: false);
+        if (_logDetails != null) _logDetails.Closed += OnLogDetailsClosed;
+        _formation.AddRequested += () => _picker.Open(_draft.Members, -1, SelectionReason);
+        _formation.PrimaryRequested += soldier => _picker.Open(_draft.Members, soldier, SelectionReason);
+        _formation.SecondaryRequested += soldier => { _draft.Toggle(soldier); Refresh(); };
+        _formation.WeaponRequested += soldier => _weapons.Open(soldier);
+        _formation.AutoRequested += () =>
+        {
+            int changed = CountryCombatPower.AutoEquip(_roster, _draft.Members);
+            UiSoundPlayer.Play(UiSoundKind.Equip);
+            _autoNotice = changed > 0 ? $"おまかせ装備：{changed}人の装備を更新" : "装備はすでに最適です";
+            _autoNoticeUntil = Time.unscaledTime + 2.5f;
+            Refresh();
+        };
+        _formation.Warning = soldier => !_roster.IsUsableWeapon(_roster.EquippedWeapon(soldier));
+        _formation.Status = soldier => _formation.Warning(soldier) ? "武器なし" : "";
         _escape = new InputAction("Close expedition", InputActionType.Button, "<Keyboard>/escape");
         _escape.performed += _ => {
             if (_logDetails.IsOpen) _logDetails.Close(); else if (_confirmation.IsOpen) _confirmation.Close();
+            else if (_weapons.IsOpen) _weapons.Close(); else if (_picker.IsOpen) _picker.Close();
             else if (_logWindow.activeSelf) CloseLog(); else Back();
         };
     }
@@ -68,35 +88,24 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     {
         _date = DateManager.Instance;
         if (_date == null || PlayDataManager.Instance == null) { enabled = false; return; }
-        _state = PlayDataManager.Instance.GetOrCreateExpeditions(_data, _view.Data, CountryDate.From(_date));
+        _state = PlayDataManager.Instance.GetOrCreateExpeditions(_data, _formation.Data, CountryDate.From(_date));
         _roster = PlayDataManager.Instance.Roster;
-        _view.SetMemberSelection(id => _draft != null && _draft.Contains(id), SelectionReason, "遠征メンバー");
-        _view.Initialize(_roster); _map.Initialize(_state, SelectRegion);
-        _view.PlaceMemberControls(_equipment);
+        _formation.Initialize(_roster); _map.Initialize(_state, SelectRegion);
+        _formation.CanAdd = true;
+        _formation.SetActions("⇄ 入れ替え", "外す");
+        _weapons = new CountryWeaponSheet(_formation, _window.transform);
+        _weapons.Equip += (soldier, weapon) => _roster.TryEquip(soldier, weapon);
+        _picker = new CountryMemberSheet(_formation, _window.transform);
+        _picker.Chosen += Choose;
         var band = new GameObject("PageBarBackground", typeof(RectTransform), typeof(Image));
         _pageBand = (RectTransform)band.transform; _pageBand.SetParent(_window.transform, false); _pageBand.SetAsFirstSibling();
-        var bandImage = band.GetComponent<Image>(); bandImage.color = CountryGovernmentTheme.Panel; bandImage.raycastTarget = false;
+        band.GetComponent<Image>().raycastTarget = false;
+        CountryGovernmentTheme.StyleFooter(_pageBand, _back);
+        CountrySafeArea.FitBottomBand(_pageBand, (RectTransform)_shell.transform, CountryGovernmentTheme.PageBarHeight);
+        if (_back.transform.parent.Find("ExpeditionTitle") is Transform title) title.gameObject.SetActive(false);
         CountryGovernmentTheme.NormalizeFooterButton(_back.transform, 0f);
         CountryGovernmentTheme.NormalizeFooterButton(_next.transform);
         CountryGovernmentTheme.NormalizeFooterButton(_depart.transform);
-        _equipmentPopup = new CountryEquipmentPopup(_view, _equipment, _shell, _window.transform, ChooseEquipment);
-        _tokens = new CountryRosterRow[_roster.Soldiers.Count];
-        for (int i = 0; i < _tokens.Length; i++)
-        {
-            int id = i;
-            _tokens[i] = Instantiate(_tokenPrefab, _members); _tokens[i].name = $"Member{i + 1:00}";
-            _tokens[i].SetCaptionVisible(true);
-            _tokens[i].Bind(() => _view.SelectSoldier(id)); _tokens[i].gameObject.SetActive(false);
-        }
-        _emptySlots = new GameObject[26];
-        _view.EnableMemberDrag((RectTransform)_members.parent);
-        for (int i = 0; i < _tokens.Length; i++)
-        {
-            int id = i;
-            _view.BindMemberClicks(_tokens[i], id, memberSlot: true);
-            _tokens[i].EnableDrag(_view.ListViewport, () => { if (_draft != null && _draft.Contains(id) && _equipmentSoldier < 0) { _view.SelectSoldier(id); Choose(); } });
-        }
-        for (int i = 0; i < _emptySlots.Length; i++) _emptySlots[i] = Instantiate(_emptySlotPrefab, _members);
         _state.Changed += StateChanged;
         RefreshHud();
     }
@@ -111,10 +120,9 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         _comparisonInput = _government.Comparison != null && _government.Comparison.InputEnabled;
         if (_government.CameraControls != null) _government.CameraControls.InputEnabled = false;
         if (_government.Comparison != null) _government.Comparison.InputEnabled = false;
-        _draft = new CountryExpeditionDraft(_roster); _equipmentSoldier = -1;
+        _draft = new CountryExpeditionDraft(_roster);
         _departureNotice.transform.parent.gameObject.SetActive(false);
-        _window.SetActive(true); _escape.Enable(); _view.ShowSoldiers();
-        _view.ScrollOffsets = Vector2.zero;
+        _window.SetActive(true); _escape.Enable();
         ShowPage(false);
     }
 
@@ -123,49 +131,20 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         if (!IsOpen) return;
         _draft.Target = region; Refresh();
     }
-    private void ChooseEquipment()
+    private void Choose(int replace, int soldier)
     {
-        int soldier = _view.SelectedSoldier;
-        if (_equipmentSoldier >= 0)
-        {
-            _view.SelectSoldier(_equipmentSoldier);
-            _equipmentSoldier = -1;
-            _view.ShowSoldiers();
-            _equipmentPopup.Close();
-            _view.ScrollOffsets = _formationScrollOffsets;
-            Refresh();
-            return;
-        }
-        if (_roster.Soldiers[soldier].Expedition != null) return;
-        _equipmentSoldier = soldier;
-        _formationScrollOffsets = _view.ScrollOffsets;
-        _view.StopScrolling();
-        _equipmentPopup.Open();
-        _view.ShowWeapons(); Refresh();
-    }
-    private void Choose()
-    {
-        if (_equipmentSoldier >= 0)
-        {
-            int weapon = _view.SelectedWeapon;
-            if (!_roster.IsUsableWeapon(weapon)) return;
-            int owner = _roster.WeaponOwner(weapon);
-            if (owner >= 0 && _roster.Soldiers[owner].Expedition != null) return;
-            if (_roster.TryEquip(_equipmentSoldier, weapon)) ChooseEquipment(); else Refresh();
-            return;
-        }
-        int soldier = _view.SelectedSoldier;
-        if (!_draft.Contains(soldier) && (_draft.Members.Count >= 26 || !_state.CanSelect(soldier, _draft.Target, out _))) return;
-        _draft.Toggle(soldier); Refresh();
+        if (!_state.CanSelect(soldier, _draft.Target, out _)) return;
+        if (replace >= 0) _draft.Replace(replace, soldier);
+        else if (_draft.Members.Count < CountryFormationView.MaxMembers) _draft.Toggle(soldier);
+        _formation.Select(soldier);
+        Refresh();
     }
 
     private void Refresh()
     {
         if (!IsOpen || _draft == null) return;
         _dateText.text = $"{_date.CurrentMonth}月{_date.CurrentDay}日";
-        _context.text = "";
         _logLabel.text = $"遠征中 {_state.Active.Count}隊";
-        _count.text = $"遠征メンバー　{_draft.Members.Count} / 26人";
         _map.Refresh(_draft.Target);
         int target = _draft.Target;
         bool hasTarget = target >= 0, targetReady = _state.CanTarget(target);
@@ -179,9 +158,6 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
             ownerRect.anchoredPosition.y - (hasTarget ? ownerRect.rect.height + 12 : 0));
         if (hasTarget)
         {
-            _context.text = $"遠征先　{_data.Regions[target].Name}";
-            if (targetReady)
-                _context.text += $"　到着 {_state.Today.AddDays(days)}　帰還 {_state.Today.AddDays(days * 2)}";
             _targetName.text = _data.Regions[target].Name;
             _ownerName.text = _data.Nations[_state.Owner(target)].Name;
             _days.text = $"{days}日";
@@ -192,40 +168,21 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
             hasTarget && !ownTerritory ? CountryGovernmentTheme.ErrorInk : CountryGovernmentTheme.PaperMuted;
         _schedule.text = targetReady ? $"出発　{_state.Today}\n到着　{_state.Today.AddDays(days)}\n帰還　{_state.Today.AddDays(days * 2)}" : "";
         _schedule.gameObject.SetActive(targetReady);
-        for (int i = 0; i < _tokens.Length; i++)
-        {
-            bool selected = _draft.Contains(i); _tokens[i].gameObject.SetActive(selected);
-            if (!selected) continue;
-            int weapon = _draft.Weapon(i);
-            _tokens[i].Refresh(_roster.Data.Soldiers[i].Name, _roster.Data.Soldiers[i].Icon, weapon < 0 ? "武器なし" : _roster.Weapon(weapon).Name, _view.SelectedSoldier == i, weapon < 0);
-        }
-        for (int i = 0; i < _emptySlots.Length; i++) _emptySlots[i].SetActive(i < 26 - _draft.Members.Count);
-        _view.PreviewEquipment(_draft);
-        _view.PreviewWeapon(_equipmentSoldier, _view.SelectedWeapon);
-        _equipment.GetComponentInChildren<TextMeshProUGUI>().text = _equipmentSoldier >= 0 ? "‹ 兵士に戻る" : "武器を変更";
-        _equipment.interactable = _equipmentSoldier >= 0 || _roster.Soldiers[_view.SelectedSoldier].Expedition == null;
-        if (_equipmentSoldier >= 0)
-        {
-            int owner = _roster.WeaponOwner(_view.SelectedWeapon);
-            bool available = _roster.IsUsableWeapon(_view.SelectedWeapon) && (owner < 0 || _roster.Soldiers[owner].Expedition == null);
-            _view.SetAction("この武器を装備", available, available ? "選択すると装備を変更する" : "帰還まで持ち出し中");
-        }
-        else
-        {
-            int soldier = _view.SelectedSoldier;
-            bool selected = _draft.Contains(soldier), available = _state.CanSelect(soldier, _draft.Target, out string reason);
-            _view.SetAction(selected ? "メンバーから外す" : "メンバーに加える", selected || available, available ? "出発までメンバーと武器を変更できる" : reason, chooseMember: true);
-        }
+        _enemy.SetActive(targetReady);
+        _enemyText.text = $"人数　{CountryBattle.MaxEnemies}人\n武器　" +
+            string.Join("・", Enumerable.Range(0, CountryBattle.MaxEnemies).Select(i => CountryRoster.WeaponName(CountryBattle.EnemyWeapon(i))));
+        if (_showingMembers) _formation.Show(_draft.Members, targetReady ? _data.Regions[target].EnemyPercent : -1);
         bool valid = _state.ValidateDeparture(_draft.Target, _draft.Members, _draft.Weapons(), out string departureReason);
-        bool membersReady = _draft.Members.Count > 0;
+        if (_next != null && _next.GetComponentInChildren<TMP_Text>(true) is TMP_Text nextLabel)
+            nextLabel.color = targetReady ? _nextLabelColor : CountryGovernmentTheme.DisabledText;
         UpdateStep(_targetStep, "領地選択", !_showingMembers, targetReady);
         UpdateStep(_memberStep, "編成", _showingMembers, valid);
-        bool missingWeapon = _draft.Members.Any(id => _roster.EquippedWeapon(id) < 0);
-        bool canWarn = targetReady && membersReady && missingWeapon && _draft.Members.All(id => _state.CanSelect(id, _draft.Target, out _));
-        _depart.interactable = valid || canWarn;
         _departureStatus.gameObject.SetActive(_showingMembers);
-        _departureStatus.text = valid ? $"{_draft.Members.Count}人で出発" : departureReason;
-        _departureStatus.color = valid ? CountryGovernmentTheme.Text : CountryGovernmentTheme.Error;
+        bool showAutoNotice = Time.unscaledTime < _autoNoticeUntil && !string.IsNullOrEmpty(_autoNotice);
+        _departureStatus.text = showAutoNotice ? _autoNotice
+            : valid ? $"到着 {_state.Today.AddDays(days)}　帰還 {_state.Today.AddDays(days * 2)}" : departureReason;
+        _departureStatus.color = showAutoNotice ? CountryGovernmentTheme.AccentText
+            : valid ? CountryGovernmentTheme.Text : CountryGovernmentTheme.Error;
     }
 
     private static void UpdateStep(TextMeshProUGUI label, string name, bool current, bool ready)
@@ -238,28 +195,16 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     {
         if (!IsOpen || _draft == null || !_shell.interactable) return;
         _showingMembers = formation;
-        _view.StopScrolling();
         _destinationPage.SetActive(!formation);
         _formationPage.SetActive(formation);
         _next.gameObject.SetActive(!formation);
         _depart.gameObject.SetActive(formation);
         _back.GetComponentInChildren<TextMeshProUGUI>().text = formation ? "‹ 領地を選ぶ" : CountryGovernmentTheme.CountryReturnText;
-        float backWidth = formation ? 216 : CountryGovernmentTheme.PageBarBackWidth;
+        float backWidth = formation ? 260 : CountryGovernmentTheme.PageBarBackWidth;
         CountryGovernmentTheme.PlacePageItem((RectTransform)_back.transform, 0, 0,
             backWidth, CountryGovernmentTheme.PageBarBackY, CountryGovernmentTheme.PageBarBackHeight);
-        if (_back.transform.parent.Find("ExpeditionTitle") is RectTransform titleRect)
-        {
-            CountryGovernmentTheme.PlacePageItem(titleRect, 0, backWidth + 24, 180,
-                CountryGovernmentTheme.PageBarBackY, CountryGovernmentTheme.PageBarBackHeight);
-            CountryGovernmentTheme.AddFooterTitleAccent(titleRect, 44f);
-            if (titleRect.TryGetComponent<TextMeshProUGUI>(out var titleTmp))
-            {
-                titleTmp.fontSize = 30;
-                titleTmp.fontStyle = FontStyles.Bold;
-            }
-        }
         Refresh();
-        _back.Select();
+        EventSystem.current?.SetSelectedGameObject(null);
     }
 
     private string SelectionReason(int soldier)
@@ -272,9 +217,8 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     {
         if (!_state.ValidateDeparture(_draft.Target, _draft.Members, _draft.Weapons(), out _))
         {
-            var unarmed = _draft.Members.Where(id => _roster.EquippedWeapon(id) < 0).Select(id => _roster.Data.Soldiers[id].Name).ToArray();
-            if (unarmed.Length > 0) _confirmation.ShowDetails("武器を選ぶ", string.Join("、", unarmed) + "の武器を設定する");
-            else Refresh();
+            var problems = _state.DepartureProblems(_draft.Target, _draft.Members, _draft.Weapons());
+            _confirmation.ShowDetails("出発できない", string.Join("\n", problems.Select(problem => "・" + problem)));
             return;
         }
         int target = _draft.Target; int[] members = _draft.Members.ToArray(), weapons = _draft.Weapons();
@@ -284,12 +228,7 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         string warnings = string.Join("\n", members.Select((id, i) => _roster.BattleWarning(id, weapons[i], _data.BattleCPCost)).Where(text => text.Length > 0));
         if (warnings.Length > 0) body += "\n\n" + warnings;
         _confirmation.Show("遠征に出発", body, "出発する", () => {
-            if (_state.TryDepart(target, members, weapons, out _))
-            {
-                Close();
-                ShowHudNotice($"{_data.Regions[target].Name}へ出発\n到着 {trip.Arrival} ／ 帰還 {trip.Return}");
-            }
-            else Refresh();
+            if (_state.TryDepart(target, members, weapons, out _)) Close(); else Refresh();
         });
     }
 
@@ -317,6 +256,7 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         if (_government.CameraControls != null) _government.CameraControls.InputEnabled = false;
         if (_government.Comparison != null) _government.Comparison.InputEnabled = false;
         _openedLogFromHud = true;
+        _window.SetActive(true); _shell.gameObject.SetActive(false);
         _escape.Enable();
         OpenLog();
     }
@@ -326,20 +266,31 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
         _shell.interactable = _shell.blocksRaycasts = false; _logWindow.SetActive(true);
         _logEmpty.gameObject.SetActive(_state.Active.Count == 0);
         foreach (var row in _logRows) { row.gameObject.SetActive(false); Destroy(row.gameObject); } _logRows.Clear();
+        _autoOpenedSingleLog = _state.Active.Count == 1;
         foreach (var trip in _state.Active)
         {
             var row = Instantiate(_rowPrefab, _logContent); _logRows.Add(row);
-            row.Bind(_state, trip, false, () => _logDetails.ShowDetails("遠征の状況", CountryExpeditionRow.Details(_state, trip, _roster, false)));
+            void Show() => _logDetails.ShowDetails("遠征の状況", CountryExpeditionRow.Details(_state, trip, _roster, false));
+            row.Bind(_state, trip, false, Show);
+            if (_state.Active.Count == 1) Show();
         }
         _logClose.Select();
     }
+    private void OnLogDetailsClosed()
+    {
+        if (!_autoOpenedSingleLog) return;
+        _autoOpenedSingleLog = false;
+        CloseLog();
+    }
     private void CloseLog()
     {
+        _autoOpenedSingleLog = false;
         if (!_logWindow.activeSelf && !_openedLogFromHud) return;
         _logDetails.Close(); _logWindow.SetActive(false); _shell.interactable = _shell.blocksRaycasts = true;
-        if (_openedLogFromHud && !IsOpen)
+        if (_openedLogFromHud)
         {
             _openedLogFromHud = false;
+            _window.SetActive(false); _shell.gameObject.SetActive(true);
             _escape.Disable();
             if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
             if (_government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;
@@ -348,15 +299,14 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     }
     private void Back()
     {
-        if (_equipmentSoldier >= 0) ChooseEquipment();
-        else if (_showingMembers) ShowPage(false);
+        if (_showingMembers) ShowPage(false);
         else Close();
     }
     public void Close()
     {
-        _equipmentPopup?.Close();
+        _weapons?.Close(); _picker?.Close();
         if (!IsOpen) return;
-        _confirmation.Close(); CloseLog(); _window.SetActive(false); _escape.Disable(); _view.PreviewEquipment(null); _draft = null;
+        _confirmation.Close(); CloseLog(); _window.SetActive(false); _escape.Disable(); _draft = null;
         if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
         if (_government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_returnFocus != null && _returnFocus.activeInHierarchy ? _returnFocus : null);
@@ -369,6 +319,11 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     private void StateChanged() { RefreshHud(); if (IsOpen) Refresh(); }
     private void Update()
     {
+        if (!string.IsNullOrEmpty(_autoNotice) && Time.unscaledTime >= _autoNoticeUntil)
+        {
+            _autoNotice = null;
+            if (IsOpen) Refresh();
+        }
         if (IsOpen && _pageBand != null)
             CountrySafeArea.FitBottomBand(_pageBand, (RectTransform)_shell.transform,
                 CountryGovernmentTheme.PageBarHeight);
@@ -378,6 +333,7 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     private void OnDestroy()
     {
         _open?.onClick.RemoveListener(Open); _escape?.Dispose();
+        if (_logDetails != null) _logDetails.Closed -= OnLogDetailsClosed;
         if (_hudCount != null && _hudCount.transform.parent.TryGetComponent<Button>(out var hudButton))
             hudButton.onClick.RemoveListener(OpenActiveFromHud);
         if (_state != null) _state.Changed -= StateChanged;

@@ -6449,6 +6449,88 @@
       "fbx": "Assets/Models/Kingdom/CityV2/Models/Outhouse.fbx",
       "staged": "Artifacts/CityV2Quality20261030/Generated/Support/Outhouse.fbx",
       "coordinateSystem": "Unity X right, Y up, front -Z"
+    },
+    {
+      "style": "CityV2",
+      "name": "Bank",
+      "label": "金融屋",
+      "staged": "Artifacts/RoleFacilityRebuild20261024/Generated/CityV2/Bank.fbx",
+      "fbx": "Assets/Models/Kingdom/CityV2/Models/Bank.fbx",
+      "materials": [
+        "Brass",
+        "Bronze_Fittings",
+        "Carved_Limestone",
+        "Cobble",
+        "Door_Oak",
+        "Fieldstone",
+        "Glazing_Blue",
+        "Iron",
+        "Oak",
+        "Plaster",
+        "Roof_Slate"
+      ],
+      "min": [
+        -10.15,
+        0.0,
+        -8.26215
+      ],
+      "max": [
+        10.15,
+        12.175,
+        8.26215
+      ],
+      "vertices": 15700,
+      "faces": 3790,
+      "features": [
+        "ContinuousFoundation",
+        "ExchangeCounter",
+        "ExchangeHall",
+        "Landmark_CoinBalance",
+        "SecureVault",
+        "SecureVault_Roof",
+        "SignCorbels"
+      ],
+      "markers": {
+        "Entrance": [
+          0,
+          0.23,
+          -8.26215
+        ],
+        "Sign": [
+          0,
+          9.08,
+          -7.105449
+        ]
+      },
+      "triangles": 8120,
+      "mesh_parts": 25,
+      "blend": "Art/RoleFacilities/Bank.blend",
+      "coordinateSystem": "X right, Y up, Z back",
+      "geometryHash": "fa715506ab9ad597134936e0969a38b6007a479cbf8fb649e5da0e6d4e10912c",
+      "fromScratch": true,
+      "landmarks": [
+        "CoinBalance"
+      ],
+      "sourceInputs": [
+        "facility function",
+        "plot dimensions",
+        "style brief",
+        "distance-readable identity"
+      ],
+      "group": "Buildings",
+      "origin": "existing_name",
+      "minimum": [
+        -10.15,
+        0.0,
+        -8.26215
+      ],
+      "maximum": [
+        10.15,
+        12.175,
+        8.26215
+      ],
+      "role_identity": "ContinuousFoundation; ExchangeCounter; ExchangeHall; Landmark_CoinBalance; SecureVault; SecureVault_Roof; SignCorbels",
+      "display_name": "金融屋"
     }
   ]
 }

@@ -71,7 +71,7 @@ public static class CountryTimeBuilder
         tray.raycastTarget = false;
         tray.transform.SetSiblingIndex(3);
 
-        var label = Label(TopFill(date, "CurrentDate", 5, 34, 10, 10), CountryTimeControls.FormatDate(1, 1), 26, Theme.Text);
+        var label = Label(TopFill(date, "CurrentDate", 3, 38, 10, 10), CountryTimeControls.FormatDate(1, 1), 26, Theme.Text);
         label.alignment = TextAlignmentOptions.Center;
 
         const float btnW = 68f, btnH = 46f, btnGap = 4f, btnStartX = 12f, btnTop = 49f;

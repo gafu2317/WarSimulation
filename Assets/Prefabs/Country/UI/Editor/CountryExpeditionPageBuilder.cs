@@ -57,41 +57,15 @@ public static class CountryExpeditionPageBuilder
             GameObjectUtility.RemoveMonoBehavioursWithMissingScript(main.gameObject);
         }
         var formation = Fill(main, "Formation");
-        CountryRosterSelectionBuilder.SetPageInsets(formation);
+        CountryFormationBuilder.SetPageInsets(formation);
         header.SetAsLastSibling();
         map.gameObject.SetActive(true); main.gameObject.SetActive(false);
-        var selection = (RectTransform)formation.Find("Selection");
-        Stretch(selection);
         var fixedMembers = main.Find("FixedMembers");
-        if (hadPageScroll || fixedMembers != null)
-        {
-            foreach (string path in new[] { "Body", "Body/Roster/Right", "Body/Roster/Right/Name",
-                         "Body/Roster/Right/Subtitle", "Body/Roster/Right/Body",
-                         "Body/Roster/Right/Body/Portrait", "Body/Roster/Right/Body/Details" })
-                PrefabUtility.RevertObjectOverride(selection.Find(path), InteractionMode.AutomatedAction);
-            foreach (string path in new[] { "Body/Roster/Left/List", "Body/Roster/Right/Body/Details" })
-            {
-                var scroll = selection.Find(path).GetComponent<ScrollRect>();
-                PrefabUtility.RevertObjectOverride(scroll, InteractionMode.AutomatedAction);
-                PrefabUtility.RevertObjectOverride(scroll.verticalScrollbar.gameObject, InteractionMode.AutomatedAction);
-            }
-        }
-        var context = fixedMembers?.Find("Context") ?? formation.Find("Header/Context") ?? header.Find("Context") ?? shell.Find("Context");
-        if (context != null) context.SetParent(selection, false);
         if (fixedMembers != null) Object.DestroyImmediate(fixedMembers.gameObject);
         var oldHeader = formation.Find("Header");
-        if (oldHeader != null)
-        {
-            var equipment = oldHeader.Find("Equipment");
-            if (equipment != null) equipment.SetParent(formation, false);
-            Object.DestroyImmediate(oldHeader.gameObject);
-        }
-        var contextLabel = Label(TopFill(selection, "Context", 0, 56, 480, 16), "", 28, Theme.Text);
-        contextLabel.alignment = TextAlignmentOptions.MidlineRight;
-        contextLabel.overflowMode = TextOverflowModes.Ellipsis;
-        contextLabel.gameObject.SetActive(true);
+        if (oldHeader != null) Object.DestroyImmediate(oldHeader.gameObject);
         var panel = root.GetComponent<CountryExpeditionPanel>();
-        Set(panel, ("_destinationPage", map.gameObject), ("_formationPage", main.gameObject), ("_context", contextLabel));
+        Set(panel, ("_destinationPage", map.gameObject), ("_formationPage", main.gameObject));
         ApplyControls(panel, header, shell.Find("Footer"));
         CountryExpeditionDetailsBuilder.Apply(root);
     }
@@ -147,7 +121,7 @@ public static class CountryExpeditionPageBuilder
         PageStep(PageItem(header, "StepArrow", .5f, 0, 36), "→");
         var members = PageStep(PageItem(header, "MemberStep", .5f, 104, 184), "編成");
         var notice = Child(header, "DepartureStatus");
-        Theme.PlacePageItem(notice, 1, -footerInset, 620, Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2, Theme.PageBarNoticeHeight);
+        Theme.PlacePageItem(notice, 1, -footerInset, 620, Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2 + 4, Theme.PageBarNoticeHeight + 12);
         var status = Label(notice, "", 24, Theme.Text);
         status.alignment = TextAlignmentOptions.MidlineRight;
         status.overflowMode = TextOverflowModes.Ellipsis;

@@ -1,0 +1,974 @@
+{
+  "unit": "m",
+  "coordinates": "X右・Y上・正面-Z",
+  "pass_validation": true,
+  "unity_validation": "前回版の取り込みは利用者のUnity画像で確認済み。今回修正版はBlender検査とFBX読み戻しまで",
+  "samples": [
+    {
+      "name": "HouseSmall",
+      "kind": "住宅",
+      "lot_m": [
+        8,
+        8
+      ],
+      "dimensions_m": {
+        "width": 7.6,
+        "depth": 7.92,
+        "height": 7.268
+      },
+      "triangles": 4227,
+      "materials": 6,
+      "material_names": [
+        "BlueGlass",
+        "ClayRoof",
+        "CreamPlaster",
+        "PaintedBrass",
+        "PaleStone",
+        "WarmWood"
+      ],
+      "meshes": 6,
+      "ground_m": 0.0,
+      "markers_m": {
+        "Entrance": [
+          0.0,
+          0.0,
+          -3.55
+        ],
+        "Sign": [
+          0.0,
+          5.61,
+          -0.0
+        ]
+      },
+      "landmark_m": null,
+      "textures": [
+        "ClayRoof.png",
+        "CreamPlaster.png",
+        "PaleStone.png",
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "a8982fd5a73aef95392f368006d9fbe390653417feb379179e92f674b4154135",
+      "uv_sha256": "7dcc42c527496d16a8d7e88f266234b554b864076e1e77c17f27f0b782b76018",
+      "structure": {},
+      "variant": {
+        "wall_material": "plaster",
+        "roof_material": "clay"
+      },
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 7.6,
+          "depth": 7.92,
+          "height": 7.268
+        },
+        "triangles": 4227,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "HouseSmallB",
+      "kind": "住宅",
+      "lot_m": [
+        8,
+        8
+      ],
+      "dimensions_m": {
+        "width": 7.6,
+        "depth": 7.92,
+        "height": 7.268
+      },
+      "triangles": 4227,
+      "materials": 6,
+      "material_names": [
+        "BlueGlass",
+        "BlueGrayRoof",
+        "OchrePlaster",
+        "PaintedBrass",
+        "PaleStone",
+        "WarmWood"
+      ],
+      "meshes": 6,
+      "ground_m": 0.0,
+      "markers_m": {
+        "Entrance": [
+          0.0,
+          0.0,
+          -3.55
+        ],
+        "Sign": [
+          0.0,
+          5.61,
+          -0.0
+        ]
+      },
+      "landmark_m": null,
+      "textures": [
+        "BlueGrayRoof.png",
+        "OchrePlaster.png",
+        "PaleStone.png",
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "8c0769f79eb176ac4b28328747fb61689bd10126ba89006b2236138d36c1ee59",
+      "uv_sha256": "f7f4f1509310d072be8fa1c630d9a0a1c76fdfe85e38f7ee82c3c6735c55156f",
+      "structure": {},
+      "variant": {
+        "wall_material": "ochre",
+        "roof_material": "bluegray"
+      },
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 7.6,
+          "depth": 7.92,
+          "height": 7.268
+        },
+        "triangles": 4227,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "HouseMedium",
+      "kind": "住宅",
+      "lot_m": [
+        8,
+        10
+      ],
+      "dimensions_m": {
+        "width": 7.92,
+        "depth": 9.6,
+        "height": 11.48
+      },
+      "triangles": 4855,
+      "materials": 6,
+      "material_names": [
+        "BlueGlass",
+        "BrownRoof",
+        "CreamPlaster",
+        "DarkWood",
+        "PaintedBrass",
+        "PaleStone"
+      ],
+      "meshes": 6,
+      "ground_m": 0.0,
+      "markers_m": {
+        "Entrance": [
+          0.0,
+          0.0,
+          -4.15
+        ],
+        "Sign": [
+          0.0,
+          9.45,
+          -0.0
+        ]
+      },
+      "landmark_m": null,
+      "textures": [
+        "BrownRoof.png",
+        "CreamPlaster.png",
+        "DarkWood.png",
+        "PaleStone.png"
+      ],
+      "geometry_sha256": "b2f3abd9c142c781989a6f645a8e4f51ec3b6cd1fea8d5c596fe34311b64a248",
+      "uv_sha256": "f0b40ec0f027dc6a1d93515fda498d9c36d78ffade860c767200bed87707c203",
+      "structure": {
+        "upper_overhang_m": [
+          0.4,
+          0.4
+        ],
+        "roof_axis": "X"
+      },
+      "variant": {
+        "wall_material": "plaster",
+        "roof_material": "brown"
+      },
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 7.92,
+          "depth": 9.6,
+          "height": 11.48
+        },
+        "triangles": 4855,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "HouseMediumB",
+      "kind": "住宅",
+      "lot_m": [
+        8,
+        10
+      ],
+      "dimensions_m": {
+        "width": 7.92,
+        "depth": 9.6,
+        "height": 11.48
+      },
+      "triangles": 4855,
+      "materials": 6,
+      "material_names": [
+        "BlueGlass",
+        "BlueGrayRoof",
+        "DarkWood",
+        "OchrePlaster",
+        "PaintedBrass",
+        "PaleStone"
+      ],
+      "meshes": 6,
+      "ground_m": 0.0,
+      "markers_m": {
+        "Entrance": [
+          0.0,
+          0.0,
+          -4.15
+        ],
+        "Sign": [
+          0.0,
+          9.45,
+          -0.0
+        ]
+      },
+      "landmark_m": null,
+      "textures": [
+        "BlueGrayRoof.png",
+        "DarkWood.png",
+        "OchrePlaster.png",
+        "PaleStone.png"
+      ],
+      "geometry_sha256": "fdd63ecac50e624c6f38e6737d23dda9f83d2cbd27cdcd05e4ff6c4380c9131e",
+      "uv_sha256": "f78a28b5aa0899931b690fa2bc11b5f08cd5efba155a53f729d80aa25fa832ef",
+      "structure": {
+        "upper_overhang_m": [
+          0.4,
+          0.4
+        ],
+        "roof_axis": "X"
+      },
+      "variant": {
+        "wall_material": "ochre",
+        "roof_material": "bluegray"
+      },
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 7.92,
+          "depth": 9.6,
+          "height": 11.48
+        },
+        "triangles": 4855,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "Tavern",
+      "kind": "施設",
+      "lot_m": [
+        20,
+        20
+      ],
+      "dimensions_m": {
+        "width": 15.6,
+        "depth": 14.76,
+        "height": 12.275
+      },
+      "triangles": 19360,
+      "materials": 6,
+      "material_names": [
+        "BlueGlass",
+        "BrownRoof",
+        "CreamPlaster",
+        "HoneyCanvas",
+        "PaleStone",
+        "WarmWood"
+      ],
+      "meshes": 6,
+      "ground_m": 0.0,
+      "markers_m": {
+        "Entrance": [
+          -1.7,
+          0.0,
+          -0.55
+        ],
+        "Sign": [
+          -0.7,
+          10.45,
+          2.5
+        ]
+      },
+      "landmark_m": {
+        "width": 4.5463,
+        "depth": 3.1926,
+        "height": 3.575
+      },
+      "textures": [
+        "BrownRoof.png",
+        "CreamPlaster.png",
+        "HoneyCanvas.png",
+        "PaleStone.png",
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "0b7a24037ae3fe2a72aeaaa9caf9b57b46ba598776ab5fff4a5a24a260512c3a",
+      "uv_sha256": "edf06ab1b76fce5ecd479f27d087b112d683a0da3be262e93367dfc1b032a94f",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 15.6,
+          "depth": 14.76,
+          "height": 12.275
+        },
+        "triangles": 19360,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "Observatory",
+      "kind": "施設",
+      "lot_m": [
+        20,
+        20
+      ],
+      "dimensions_m": {
+        "width": 13.8182,
+        "depth": 10.995,
+        "height": 12.1006
+      },
+      "triangles": 9608,
+      "materials": 6,
+      "material_names": [
+        "BlueGlass",
+        "CreamPlaster",
+        "NightPaint",
+        "NightRoof",
+        "PaintedBrass",
+        "PaleStone"
+      ],
+      "meshes": 6,
+      "ground_m": 0.0,
+      "markers_m": {
+        "Entrance": [
+          0.0,
+          0.0,
+          -5.9
+        ],
+        "Sign": [
+          0.9813,
+          9.1992,
+          -1.8484
+        ]
+      },
+      "landmark_m": {
+        "width": 5.5778,
+        "depth": 6.6276,
+        "height": 5.7677
+      },
+      "textures": [
+        "CreamPlaster.png",
+        "NightRoof.png",
+        "PaleStone.png"
+      ],
+      "geometry_sha256": "a73ffc91ff78a89ba866f387a7483d9ebb1899866fa9e55c33705e44d6108b6b",
+      "uv_sha256": "46cf4c81d266aef6feaf6799ae20362ac0a73f9604fedb27b9539a2850ed25db",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 13.8182,
+          "depth": 10.995,
+          "height": 12.1006
+        },
+        "triangles": 9608,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "MainStreet",
+      "kind": "道",
+      "lot_m": [
+        12,
+        12
+      ],
+      "dimensions_m": {
+        "width": 12.0,
+        "depth": 12.0,
+        "height": 0.0
+      },
+      "triangles": 2,
+      "materials": 1,
+      "material_names": [
+        "MainPavers"
+      ],
+      "meshes": 1,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "MainPavers.png"
+      ],
+      "geometry_sha256": "ce773e7a653a45f129b3e9125043e7e8a642e60cde4ed8a3a31214a0b15a33ef",
+      "uv_sha256": "24dc523e22d78916da1e2693627e9e9d022868be5eca60293137cd8c8448b788",
+      "structure": {
+        "texture_repeats": [
+          4.0,
+          4.0
+        ]
+      },
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 12.0,
+          "depth": 12.0,
+          "height": 0.0
+        },
+        "triangles": 2,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "Alley",
+      "kind": "道",
+      "lot_m": [
+        4,
+        8
+      ],
+      "dimensions_m": {
+        "width": 4.0,
+        "depth": 8.0,
+        "height": 0.0
+      },
+      "triangles": 2,
+      "materials": 1,
+      "material_names": [
+        "AlleyPavers"
+      ],
+      "meshes": 1,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "AlleyPavers.png"
+      ],
+      "geometry_sha256": "8bc4690cb9704a79fcc8851c0354b6622cffc7270027111d0fe77ca2866a7e16",
+      "uv_sha256": "7f37a77702a11f7e4339c1289f68aea9bc6b4b30c457f203f999059030aa1aca",
+      "structure": {
+        "texture_repeats": [
+          2.0,
+          4.0
+        ]
+      },
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 4.0,
+          "depth": 8.0,
+          "height": 0.0
+        },
+        "triangles": 2,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "Curb",
+      "kind": "縁石",
+      "lot_m": [
+        2,
+        2
+      ],
+      "dimensions_m": {
+        "width": 2.0,
+        "depth": 0.36,
+        "height": 0.22
+      },
+      "triangles": 62,
+      "materials": 1,
+      "material_names": [
+        "PaleStone"
+      ],
+      "meshes": 1,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "PaleStone.png"
+      ],
+      "geometry_sha256": "1efb0af35ee50955a4295cd67d8edb4a04dbe9939215d355c0995412fde9c406",
+      "uv_sha256": "5681d0e514b95035014fae90a7ed08a2081fe3f2bef5125d9a40585d7775626b",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 2.0,
+          "depth": 0.36,
+          "height": 0.22
+        },
+        "triangles": 62,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "StreetLamp",
+      "kind": "小物",
+      "lot_m": [
+        2,
+        2
+      ],
+      "dimensions_m": {
+        "width": 0.8956,
+        "depth": 0.8956,
+        "height": 3.2
+      },
+      "triangles": 662,
+      "materials": 3,
+      "material_names": [
+        "LampCharcoal",
+        "LampOchre",
+        "LanternAmber"
+      ],
+      "meshes": 3,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [],
+      "geometry_sha256": "6bec6b310160432a702079edd11f50010871e84f96ce13339fe31ef4ed36c6ed",
+      "uv_sha256": "64a749805cc729fb169cb56538301ed0dcc26835d3e486ae5825506958a9cdd6",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 0.8956,
+          "depth": 0.8956,
+          "height": 3.2
+        },
+        "triangles": 662,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "Bench",
+      "kind": "小物",
+      "lot_m": [
+        4,
+        2
+      ],
+      "dimensions_m": {
+        "width": 2.1,
+        "depth": 0.66,
+        "height": 1.1
+      },
+      "triangles": 236,
+      "materials": 2,
+      "material_names": [
+        "PaleStone",
+        "WarmWood"
+      ],
+      "meshes": 2,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "PaleStone.png",
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "dcaccfc4cbefcd0bf70273f02207128f94ce282c4dffd7b866fbdf654a3d1fad",
+      "uv_sha256": "704cdf4a71bcc75cfc5224891970a1b09362afd302c1ab61d09e364234d8bc93",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 2.1,
+          "depth": 0.66,
+          "height": 1.1
+        },
+        "triangles": 236,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "Barrel",
+      "kind": "小物",
+      "lot_m": [
+        2,
+        2
+      ],
+      "dimensions_m": {
+        "width": 0.98,
+        "depth": 0.98,
+        "height": 1.0
+      },
+      "triangles": 790,
+      "materials": 2,
+      "material_names": [
+        "PaintedIron",
+        "WarmWood"
+      ],
+      "meshes": 2,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "80a9bedf50345d8c9a958c5027909289606522876a2533a4eecf370749dd93a0",
+      "uv_sha256": "16d1c7e1d34f78e3a8019d0a67cc9d24750a2e375fcc0e3c16b3855bd213807b",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 0.98,
+          "depth": 0.98,
+          "height": 1.0
+        },
+        "triangles": 790,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "Crate",
+      "kind": "小物",
+      "lot_m": [
+        2,
+        2
+      ],
+      "dimensions_m": {
+        "width": 0.8,
+        "depth": 0.8,
+        "height": 0.8
+      },
+      "triangles": 646,
+      "materials": 1,
+      "material_names": [
+        "WarmWood"
+      ],
+      "meshes": 1,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "a9ef40e63dd6302d5f9eaa395ac7f790fdd1c7c0c92c5b502d51f80dfddc77f8",
+      "uv_sha256": "ed754a4b7925fc843abce3019fef3b29350292ab84ee4368a9acbfedbafdc242",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 0.8,
+          "depth": 0.8,
+          "height": 0.8
+        },
+        "triangles": 646,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "FruitStall",
+      "kind": "小物",
+      "lot_m": [
+        4,
+        4
+      ],
+      "dimensions_m": {
+        "width": 3.0,
+        "depth": 3.5193,
+        "height": 2.93
+      },
+      "triangles": 1474,
+      "materials": 5,
+      "material_names": [
+        "AppleRed",
+        "GrapePurple",
+        "MarketCanvas",
+        "PearYellow",
+        "WarmWood"
+      ],
+      "meshes": 5,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "MarketCanvas.png",
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "944092c146ced9f4078a2710b333d46f40957a891d850842c490a73104228a20",
+      "uv_sha256": "a78ae3e94d49dd45bfd2d65fa198567f5a075e0bf9958f2ca95a907f0cc314b2",
+      "structure": {
+        "fruit_canopy_gap_m": 1.2884,
+        "display_tilt_deg": 18
+      },
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 3.0,
+          "depth": 3.5193,
+          "height": 2.93
+        },
+        "triangles": 1474,
+        "markers_match": true,
+        "textures_found": true
+      }
+    },
+    {
+      "name": "StreetTree",
+      "kind": "小物",
+      "lot_m": [
+        4,
+        4
+      ],
+      "dimensions_m": {
+        "width": 3.7,
+        "depth": 2.55,
+        "height": 4.9
+      },
+      "triangles": 1388,
+      "materials": 4,
+      "material_names": [
+        "PaleStone",
+        "ShadeLeaves",
+        "SoftLeaves",
+        "WarmWood"
+      ],
+      "meshes": 4,
+      "ground_m": 0.0,
+      "markers_m": {},
+      "landmark_m": null,
+      "textures": [
+        "PaleStone.png",
+        "ShadeLeaves.png",
+        "SoftLeaves.png",
+        "WarmWood.png"
+      ],
+      "geometry_sha256": "edf51aa88985fa8c7b9938abb3944565ba92ee8ce06c087a4863e63cd340a0ce",
+      "uv_sha256": "a7a9a2c453c57cd662c9cab14ea06417e8d48ddfcf96777fe755f0cb00ce788b",
+      "structure": {},
+      "variant": {},
+      "pass_validation": true,
+      "errors": [],
+      "mesh_qa_pass": true,
+      "fbx_check": {
+        "pass_validation": true,
+        "fbx_version": 7400,
+        "axis_forward": "-Z",
+        "axis_up": "Y",
+        "unit_scale_cm": 100.0,
+        "dimensions_m": {
+          "width": 3.7,
+          "depth": 2.55,
+          "height": 4.9
+        },
+        "triangles": 1388,
+        "markers_match": true,
+        "textures_found": true
+      }
+    }
+  ],
+  "reproducibility": {
+    "verified": true,
+    "matching_models": 15,
+    "method": "同じ入力から再生成し、頂点・面構成とUVのSHA-256を比較"
+  },
+  "texture_repeat_check": [
+    {
+      "name": "CreamPlaster",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "PaleStone",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "WarmWood",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "ClayRoof",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "HoneyRoof",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "NightRoof",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "SoftLeaves",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "MainPavers",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "AlleyPavers",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "BrownRoof",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "BlueGrayRoof",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "OchrePlaster",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "DarkWood",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "MarketCanvas",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "HoneyCanvas",
+      "opposite_edge_difference": 0
+    },
+    {
+      "name": "ShadeLeaves",
+      "opposite_edge_difference": 0
+    }
+  ],
+  "visual_review": {
+    "status": "確認済み・今回修正の採用は承認待ち",
+    "record": "Records/Town/Inspection.md",
+    "individual_images": 45,
+    "overview_images": [
+      "TownInitial.png",
+      "TownCorner.png",
+      "TownCloseA.png",
+      "TownCloseB.png"
+    ],
+    "overview_resolution": [
+      2532,
+      1170
+    ],
+    "elevation_deg": 41,
+    "vertical_fov_deg": 40
+  }
+}

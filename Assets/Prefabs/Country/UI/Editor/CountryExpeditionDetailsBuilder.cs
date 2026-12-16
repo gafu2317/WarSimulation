@@ -60,5 +60,20 @@ public static class CountryExpeditionDetailsBuilder
         route.gameObject.SetActive(false); schedule.gameObject.SetActive(false); owner.gameObject.SetActive(false);
         Set(root.GetComponent<CountryExpeditionPanel>(), ("_route", route.gameObject), ("_targetName", name),
             ("_ownerName", owner), ("_days", days), ("_schedule", schedule), ("_targetNotice", notice));
+        ApplyEnemy(root);
+    }
+
+    // 色の再適用を伴う全体の再構築を避け、敵欄だけを追加できるように分けている。
+    internal static void ApplyEnemy(GameObject root)
+    {
+        var detail = root.transform.Find("Window/Shell/Map/Details");
+        var enemy = TopFill(detail, "Enemy", 584, 168, 32, 32);
+        Image(TopFill(enemy, "Divider", 0, 2), Line);
+        Label(TopFill(enemy, "Caption", 12, 44), "敵", 28, Theme.PaperMuted);
+        var enemyText = Label(TopFill(enemy, "Text", 60, 108), "", 30, Ink);
+        enemyText.alignment = TextAlignmentOptions.TopLeft; enemyText.textWrappingMode = TextWrappingModes.Normal;
+        enemy.gameObject.SetActive(false);
+        Set(root.GetComponent<CountryExpeditionPanel>(), ("_enemy", enemy.gameObject), ("_enemyText", enemyText));
+        detail.Find("ItineraryFrame")?.SetAsLastSibling();
     }
 }

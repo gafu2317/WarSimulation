@@ -37,6 +37,7 @@ namespace WarSimulation.CountryComparison.Editor
             ["Observatory"] = new("Observatory_Midnight", "#293852", "#758CB3"),
             ["Museum"] = new("Museum_Bronze", "#7D7158", "#CCB689"),
             ["Clinic"] = new("Clinic_Sage", "#729376", "#C1D2AF"),
+            ["Bank"] = new("Bank_Forest", "#255748", "#BDA459"),
             ["Casino"] = new("Casino_Aubergine", "#633E6B", "#B18EAC"),
             ["Guardhouse"] = new("Guard_Steel", "#3F586E", "#8FA9BA"),
             ["CrimsonRowhouse"] = new("Nightlife_Mulberry", "#713E55", "#B17D90"),

@@ -24,6 +24,8 @@ public sealed class CombatBattleFlow : MonoBehaviour
     public event Action<CombatBattleState> BattleEnded;
 
     public static bool IsRunning => s_instance != null && s_instance._state == CombatBattleState.Running;
+    public static bool IsEnded => s_instance != null &&
+        (s_instance._state == CombatBattleState.Victory || s_instance._state == CombatBattleState.Defeat);
     public static bool AllowsCombatActions => s_instance == null || s_instance._state == CombatBattleState.Running;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -194,6 +196,11 @@ public sealed class CombatBattleFlow : MonoBehaviour
 
         _state = outcome;
         CombatAudioPlayer.Existing?.StopBattle();
+        CombatAudioSettings.BgmScene resultScene = outcome == CombatBattleState.Victory
+            ? CombatAudioSettings.BgmScene.Victory
+            : CombatAudioSettings.BgmScene.Defeat;
+        if (CombatAudioPlayer.Existing != null) CombatAudioPlayer.Existing.PlaySceneBgm(resultScene);
+        else UiSoundPlayer.Play(outcome == CombatBattleState.Victory ? UiSoundKind.Victory : UiSoundKind.Defeat);
         StopAllCharacters();
         BattleEnded?.Invoke(outcome);
     }

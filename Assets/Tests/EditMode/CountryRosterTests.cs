@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -306,6 +307,18 @@ public sealed class CountryRosterTests
 
 
     [Test]
+    public void GreekTierWeaponsAreForgedOnlyAtLevelFive()
+    {
+        foreach (var weapon in _data.Weapons) weapon.Tier = (int)weapon.Kind <= 3 ? 1 : 5 + (int)weapon.Kind % 2;
+        foreach (var soldier in _data.Soldiers) soldier.InitialWeaponId = null;
+        _roster = new CountryRoster(_data, _start);
+        for (int month = 1; month <= 30; month++)
+            foreach (var name in _roster.Forge(_start.AddMonths(month), 4, 70, 70))
+                Assert.That(_data.Weapons.First(weapon => weapon.Name == name).Tier, Is.EqualTo(1));
+        Assert.That(_roster.HighestTierChance(5, 70, 70), Is.EqualTo(40f / 45f).Within(1e-5f));
+    }
+
+    [Test]
     public void PersonalityIsRolledOncePerRevivalAndMayRepeat()
     {
         var random = new FixedPersonalityRoll();
@@ -331,6 +344,18 @@ public sealed class CountryRosterTests
         _roster.AdvanceTo(_roster.Today.AddMonths(1));
         Assert.That(random.Count, Is.EqualTo(2));
         Assert.That(_roster.Soldiers[0].Personality, Is.EqualTo(personality));
+    }
+
+    [Test]
+    public void ShippedRosterNeverDropsAnyStatBelowOneWithAnyWeapon()
+    {
+        var data = AssetDatabase.LoadAssetAtPath<CountryRosterData>("Assets/Data/Country/CountryRosterExample.asset");
+        foreach (var soldier in data.Soldiers)
+            foreach (var weapon in data.Weapons)
+            {
+                var stats = soldier.InitialStats + weapon.Bonus;
+                Assert.That(new[] { stats.HP, stats.STR, stats.INT, stats.FAI, stats.AGI }, Has.All.GreaterThan(0), $"{soldier.Name} + {weapon.Name}");
+            }
     }
 
     private sealed class FixedPersonalityRoll : System.Random

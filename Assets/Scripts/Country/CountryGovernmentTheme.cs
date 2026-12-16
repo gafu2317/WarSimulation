@@ -9,7 +9,7 @@ public static class CountryGovernmentTheme
     public const float PageBarButtonHeight = 96;
     public const float PageBarNoticeHeight = 28;
     public const float PageBarInset = 12;
-    public const float PageBarBackWidth = 144;
+    public const float PageBarBackWidth = 200;
     public const float PageBarBackHeight = 92;
     public const float PageBarBackY = PageBarHeight - 6 - PageBarBackHeight / 2;
 
@@ -57,6 +57,37 @@ public static class CountryGovernmentTheme
         rect.sizeDelta = new Vector2(4, barHeight);
     }
     public const float PageBarActionWidth = 380;
+    public const float StripLeft = PageBarBackWidth + 48, StripRight = PageBarInset + PageBarActionWidth + 40;
+
+    public static RectTransform FooterStrip(CountryUiKit kit, Transform footer, string name)
+    {
+        var strip = kit.Box(footer, name, Selected, 32).rectTransform;
+        strip.anchorMin = Vector2.zero; strip.anchorMax = new Vector2(1, 0); strip.pivot = new Vector2(.5f, .5f);
+        strip.offsetMin = new Vector2(StripLeft, PageBarHeight / 2 - 32);
+        strip.offsetMax = new Vector2(-StripRight, PageBarHeight / 2 + 32);
+        return strip;
+    }
+
+    public static void StyleFooter(RectTransform band, Button back)
+    {
+        band.anchorMin = Vector2.zero;
+        band.anchorMax = new Vector2(1, 0);
+        band.pivot = new Vector2(.5f, 0);
+        band.offsetMin = Vector2.zero;
+        band.offsetMax = new Vector2(0, PageBarHeight);
+        band.GetComponent<Image>().color = Bar;
+        if (band.Find("TopLine") == null)
+        {
+            var line = new GameObject("TopLine", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+            var rect = line.rectTransform;
+            rect.SetParent(band, false);
+            rect.anchorMin = new Vector2(0, 1); rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(0, -2); rect.offsetMax = Vector2.zero;
+            line.color = Line; line.raycastTarget = false;
+        }
+        var label = back.GetComponentInChildren<TextMeshProUGUI>(true);
+        label.fontStyle = FontStyles.Bold; label.color = Ink;
+    }
 
 
 
@@ -70,6 +101,7 @@ public static class CountryGovernmentTheme
 
     public static readonly Color Background = new Color32(65, 76, 91, 255);
     public static readonly Color Panel = new Color32(82, 96, 113, 255);
+    public static readonly Color Bar = new Color32(46, 55, 68, 255);
     public static readonly Color Face = new Color32(147, 164, 183, 255);
     public static readonly Color Selected = new Color32(89, 106, 126, 255);
     public static readonly Color Text = new Color32(244, 240, 230, 255);
@@ -111,7 +143,7 @@ public static class CountryGovernmentTheme
         colors.highlightedColor = normal == Face || normal == Accent ? Color.Lerp(tint, Color.white, .05f) : tint;
         colors.selectedColor = control is Button ? tint : colors.highlightedColor;
         colors.pressedColor = tint;
-        colors.disabledColor = control is Button ? SurfaceTint(control, DisabledFace) : new Color32(43, 50, 61, 255);
+        colors.disabledColor = control is Button ? SurfaceTint(control, DisabledFace) : control is Slider ? Color.white : new Color32(43, 50, 61, 255);
         colors.fadeDuration = .09f;
         control.colors = colors;
     }

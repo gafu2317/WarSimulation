@@ -69,6 +69,7 @@ public sealed class CombatVision : MonoBehaviour
 {
     private const string VisionObstacleLayerName = "VisionObstacle";
     private const float HorizontalFovDegreesValue = 160f;
+    private const float CloseProximityAwarenessRadius = 2.8f;
     private const float SightCastRadius = 0.3f;
 
     private CombatCharacterSystem _characterSystem;
@@ -399,8 +400,16 @@ public sealed class CombatVision : MonoBehaviour
     public bool HasLineOfSight(Transform target)
     {
         if (target == null) return false;
-        if (!IsWithinFieldOfView(target)) return false;
+        if (!IsWithinCloseAwareness(target) && !IsWithinFieldOfView(target)) return false;
         return HasUnobstructedSight(target);
+    }
+
+    private bool IsWithinCloseAwareness(Transform target)
+    {
+        if (target == null || target.GetComponent<Character>() == null) return false;
+        Vector3 delta = target.position - transform.position;
+        delta.y = 0f;
+        return delta.sqrMagnitude <= CloseProximityAwarenessRadius * CloseProximityAwarenessRadius;
     }
 
     /// <summary>

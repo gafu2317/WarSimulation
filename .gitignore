@@ -114,37 +114,11 @@ __pycache__/
 *.pyo
 /Assets/Scenes/Combat/AutoBattleSearch.unity*
 
-# Inspection outputs are local; retain source, summaries, and importer inputs
+# Inspection outputs are local; retain only importer inputs
 /Artifacts/**
 !/Artifacts/**/
-!/Artifacts/**/*.md
-!/Artifacts/**/*.py
-!/Artifacts/**/*.cs
-!/Artifacts/**/*.blend
-!/Artifacts/CountryUI/.openai/**
-!/Artifacts/CountryUI/assets/**
-!/Artifacts/CountryUI/css/**
-!/Artifacts/CountryUI/js/**
-!/Artifacts/CountryUI/docs/**
-!/Artifacts/CountryUI/tests/**
-!/Artifacts/CountryUI/tools/**
-!/Artifacts/CountryUI/mockups/**/*.html
-!/Artifacts/CountryUI/index.html
-!/Artifacts/CountryUI/build.mjs
 !/Artifacts/RoleFacilityRebuild20261024/generation_CityV2.json
 !/Artifacts/CityV2Quality20261030/Generated/support_generation.json
-!/Artifacts/ItchUpdate*/build.json
-!/Artifacts/ItchUpdate*/release.json
-!/Artifacts/ItchUpdate*/package.json
-!/Artifacts/ItchUpdate*/repackage.json
-!/Artifacts/ItchUpdate*/restoration.json
-/Artifacts/**/[Bb]efore*/
-/Artifacts/**/[Bb]ackup*/
-/Artifacts/**/rollback/
-/Artifacts/**/retired/
-/Artifacts/**/rejected-implementation/
-/Artifacts/**/runtime-only/
-/Artifacts/CountryUI/dist/
 /ArtSource/Exports/
 
 # Local recordings, frame sequences, and visual check images

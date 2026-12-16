@@ -60,7 +60,6 @@ public sealed class SkillVfxPrototypeWindow : EditorWindow
         SkillVfxArt.PreviewLead(Skills[_skill]) + .15f;
 
     [MenuItem("Tools/Combat/Skill VFX Studio")]
-    [MenuItem("Tools/Combat/Skill VFX Comparison")]
     public static void Open() => GetWindow<SkillVfxPrototypeWindow>("スキルVFX");
     private void OnEnable()
     {
@@ -181,7 +180,7 @@ public sealed class SkillVfxPrototypeWindow : EditorWindow
     }
     private void SaveFrame()
     {
-        const string folder = "Captures/VfxArt";
+        const string folder = "Artifacts/VfxArt";
         Directory.CreateDirectory(folder);
         var texture = new Texture2D(960, 540, TextureFormat.RGB24, false);
         RenderTexture previous = RenderTexture.active;

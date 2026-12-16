@@ -39,6 +39,8 @@ def ancestry(socket):
 class Bundle:
     def __init__(self):
         self.materials = {}
+        self.material_list = []
+        self.flat_materials = {}
         self.textures = {}
         self.geometry = []
         self.geometry_keys = {}
@@ -60,7 +62,7 @@ class Bundle:
 
     def material(self,material):
         if material in self.materials:
-            return self.materials[material][0]
+            return self.materials[material]
         shader = next(n for n in material.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         inputs = shader.inputs
         color_chain = list(ancestry(inputs['Base Color']))
@@ -86,15 +88,38 @@ class Bundle:
         elif tone:
             colors['color'] = list(material.diffuse_color)
         elif color_node is None:
-            colors['color'] = list(inputs['Base Color'].default_value)
+            raw = list(inputs['Base Color'].default_value)
+            if 'linear_base_color' in material:
+                raw = [c * 12.92 if c <= 0.0031308 else 1.055 * (max(0.0, c) ** (1.0 / 2.4)) - 0.055 for c in raw[:3]] + [raw[3]]
+            colors['color'] = raw
         else:
             colors['color'] = [1,1,1,1]
+        em_strength = inputs['Emission Strength'].default_value
+        if em_strength > 0 and not inputs['Emission Color'].links:
+            em_color = list(inputs['Emission Color'].default_value)
+            if any(c > 1e-4 for c in em_color[:3]):
+                colors['emissionColor'] = em_color
+            else:
+                em_strength = 0.0
         cutout = any(Path(base).name.startswith(name+'_BaseColor.') for name in CUTOUTS)
         result = dict(name=material.name,base=base,normal=normal,bump=bump,roof=roof,tone=tone,
                       roughness=inputs['Roughness'].default_value,metallic=inputs['Metallic'].default_value,
-                      emission=inputs['Emission Strength'].default_value,opacity=opacity,cutout=cutout,**colors)
-        index = len(self.materials)
-        self.materials[material] = index,result
+                      emission=em_strength,opacity=opacity,cutout=cutout,
+                      ground='town_ground' in material,**colors)
+        if 'linear_base_color' in material and not base and not normal and not roof and not tone and em_strength == 0 and opacity >= .99:
+            flat_key = (tuple(round(c, 4) for c in colors['color']), round(result['roughness'], 3), round(result['metallic'], 3))
+            if flat_key in self.flat_materials:
+                index = self.flat_materials[flat_key]
+                self.materials[material] = index
+                return index
+            index = len(self.material_list)
+            self.flat_materials[flat_key] = index
+            self.material_list.append(result)
+            self.materials[material] = index
+            return index
+        index = len(self.material_list)
+        self.material_list.append(result)
+        self.materials[material] = index
         return index
 
     def mesh(self,parts):
@@ -157,7 +182,7 @@ class Bundle:
                                     position=[0,0,0],scale=[1,1,1],yaw=0))
 
     def save(self,output,plan):
-        data = dict(materials=[value for _,value in self.materials.values()],
+        data = dict(materials=self.material_list,
                     textures=[dict(key=k,size=len(v)) for k,v in self.textures.items()],
                     geometry=[record for record,_ in self.geometry],
                     prototypes=[dict(key=k,**p) for k,p in self.prototypes.items()],
@@ -216,7 +241,8 @@ def export(plan,output):
     for origin,group in direct.items():
         for obj in scene.collection.children[origin].objects:
             name = obj.name.split('.')[0]
-            if name in {'Surrounding meadow','Central river'}:
+            # Paving, lawns and courts are painted into the town soil in Unity; this mesh only serves the Blender checks.
+            if name in {'Surrounding meadow','Central river','Continuous stone streets and courts'}:
                 continue
             if obj.instance_type=='COLLECTION':
                 bundle.instance(obj,name,group,'site')
@@ -227,7 +253,7 @@ def export(plan,output):
     output.parent.mkdir(parents=True,exist_ok=True)
     bundle.save(output,plan)
     print(f'Exported {len(bundle.placements)} placements, {len(bundle.prototypes)} models, '
-          f'{len(bundle.geometry)} meshes and {len(bundle.materials)} materials.')
+          f'{len(bundle.geometry)} meshes and {len(bundle.material_list)} materials.')
 
 
 if __name__ == '__main__':

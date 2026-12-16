@@ -1,21 +1,23 @@
 # 3D素材ガイド
 
-建物・街の小物・書斎の仕様と制作手順をまとめる。
+建物・街の小物・書斎の仕様と制作手順をまとめる。国家シーンの街は新モデル（CityV2）を使い、配置と施設モデルは [城壁都市](../Country/城壁都市.md) で扱う。旧モデル（City）は素材一覧シーンと新旧の比較に使う。街のモデルは道・小物まで全面的に作り直し、CityV2とCityを置き換える。基準は [街モデルの制作指針](街モデルの制作指針.md)。
 
 | 調べたいこと | 文書 |
 | --- | --- |
-| 建物の種類、施設仕様との対応、原本 | [建物モデル一覧](建物モデル一覧.md) |
-| 街素材の書き出し・取り込み、道路・小物・植栽 | [街素材](街素材.md) |
-| 学校3種×Lv1〜5の造形・制作 | [学校](学校.md) |
-| 大型王城の寸法・構造・制作 | [王城](王城.md) |
+| 街のモデルを作り直すときの基準 | [街モデルの制作指針](街モデルの制作指針.md) |
+| 旧モデルの建物の種類、原本 | [建物モデル一覧](建物モデル一覧.md) |
+| 旧モデルの街素材の書き出し・取り込み、道路・小物・植栽 | [街素材](街素材.md) |
+| 旧モデルの学校3種×Lv1〜5 | [学校](学校.md) |
+| 旧モデルの大型王城 | [王城](王城.md) |
 | 書斎・応接室の73部品とUnity取り込み | [書斎](書斎.md) |
 
 ## 素材の置き場
 
-- 編集用原本: `ArtSource/Blender/Kingdom/`、`ArtSource/Blender/GrandStudy/`、`ArtSource/Blender/Environment/`
-- 制作・検証スクリプト: [Tools/Blender](../../Tools/Blender/README.md)
-- Unity用モデル: `Assets/Models/Kingdom/City/`、`Assets/Models/GrandStudy/`
-- Unity用Prefab: `Assets/Prefabs/Kingdom/City/`、`Assets/Prefabs/GrandStudy/`
+- 作り直し中の街の見本: 原本 `Art/Town/`、Unity用 `Assets/Models/Kingdom/Town/`、生成 `Tools/Blender/Town/`、記録 `Records/Town/`
+- 編集用原本: `ArtSource/Blender/Kingdom/`（旧モデル）、`Art/RoleFacilities/`・`Art/CityV2Quality/`・`Art/CountryLayout/`（新モデルと街の配置）、`ArtSource/Blender/GrandStudy/`、`ArtSource/Blender/Environment/`
+- 制作・検証スクリプト: [Tools/Blender](../../Tools/Blender/README.md)、`Tools/World/`
+- Unity用モデル: `Assets/Models/Kingdom/CityV2/`（新）、`Assets/Models/Kingdom/City/`（旧）、`Assets/Models/GrandStudy/`
+- Unity用Prefab: `Assets/Prefabs/Kingdom/CityV2/`（新）、`Assets/Prefabs/Kingdom/City/`（旧）、`Assets/Prefabs/GrandStudy/`
 
 原点・正面・接地・縮尺を維持し、形状を変えたときは原本とUnity出力の両方を更新する。共有素材の変更後は利用先も確認する。
 
@@ -25,7 +27,7 @@
 
 機械が読み書きするJSONは `Records/` にまとめる。素材ごとの説明は上表の文書へ追記し、生成処理は記録だけを更新する。
 
-AIの確認用画像・UI状態ダンプ・MCP応答・差分・シーン退避は `Artifacts/` に出力し、確認後に削除する。これらの一時出力はGit管理しない。過去の検証記録にある出力パスは、制作時のローカル出力先を示す。確認結果と再現手順を既存の文書へ残し、取り込みに使うJSONは保持する。
+AIの確認用画像・UI状態ダンプ・MCP応答・差分・シーン退避は `Artifacts/` に出力し、確認後に削除する。確認結果と再現手順を既存の文書へ残し、取り込みに使うJSONは保持する。
 
 - `Records/City/`・`Catalog/`: 街素材の書き出し、素材一覧シーンの検証。
 - `Records/Schools/`・`Castle/`・`GrandStudy/`: 素材ごとの生成、FBX書き出し、Unity取り込みの記録。学校と書斎はBlender側・Unity側を同じ場所に置く。

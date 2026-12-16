@@ -322,7 +322,7 @@
         "yaw": 0,
         "zone": "Entertainment quarter"
       },
-      "placed": true,
+      "placed": false,
       "identity": "入口を挟む大きな赤い提灯"
     },
     {
@@ -337,7 +337,7 @@
         "yaw": 0,
         "zone": "Entertainment quarter"
       },
-      "placed": true,
+      "placed": false,
       "identity": "二層の回廊と大きな提灯・赤い帳"
     },
     {
@@ -352,7 +352,7 @@
         "yaw": 0,
         "zone": "Entertainment quarter"
       },
-      "placed": true,
+      "placed": false,
       "identity": "各層の正面に吊るした大提灯"
     },
     {
@@ -367,7 +367,7 @@
         "yaw": 0,
         "zone": "Entertainment quarter"
       },
-      "placed": true,
+      "placed": false,
       "identity": "演芸館の竪琴と大きな提灯"
     },
     {
@@ -608,6 +608,21 @@
       },
       "placed": true,
       "identity": "回廊を超える大樹と精霊の灯"
+    },
+    {
+      "name": "Bank",
+      "label": "金融屋",
+      "plot": {
+        "name": "Bank",
+        "x": 26.2,
+        "z": -20.28,
+        "width": 20.3,
+        "depth": 16.5243,
+        "yaw": 0,
+        "zone": "Market quarter"
+      },
+      "placed": true,
+      "identity": "石造の両替店と金庫棟、金貨を載せた天秤"
     }
   ],
   "identityPolicy": "2026-10-30: large identity features and bold building-shape changes are explicitly requested. Signs are allowed; their use and shape must suit each facility."

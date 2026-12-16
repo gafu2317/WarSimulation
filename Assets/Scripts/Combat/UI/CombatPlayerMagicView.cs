@@ -9,7 +9,8 @@ using static CombatBattleMapView;
 public sealed class CombatPlayerMagicView : MonoBehaviour
 {
     private CombatBattleMapView _preview;
-    private TMP_Text _title, _summary;
+    private TMP_Text _title, _summary, _effectGuide;
+    private RectTransform _parameters, _mapArea;
     private TMP_InputField _radius, _damage, _seconds;
     private Button _cast;
     private CombatMagicRangeGraphic _range;
@@ -36,16 +37,32 @@ public sealed class CombatPlayerMagicView : MonoBehaviour
     private void Build(TMP_FontAsset font)
     {
         var panel = Rect("Panel", transform);
-        Stretch(panel, new Vector2(.04f, .04f), new Vector2(.96f, .96f));
+        Stretch(panel, Vector2.zero, Vector2.one);
+        panel.offsetMin = new Vector2(28, 16);
+        panel.offsetMax = new Vector2(-28, -16);
+        CountrySafeArea.Track(panel);
+        var bg = panel.gameObject.AddComponent<Image>();
+        CombatHudTheme.ApplyRoundedFill(bg, CombatHudTheme.Surface);
+        CombatHudTheme.EnsureBorderFrame(panel, CombatHudTheme.BorderQuiet);
+        CombatHudTheme.EnsureShadow(panel.gameObject, -4f, 0.45f);
+
         _title = Label(panel, "Title", "", font, 28);
-        SetTop(_title.rectTransform, 0, 44);
+        _title.color = CombatHudTheme.TextParchment;
+        _title.fontStyle = FontStyles.Bold;
+        SetTop(_title.rectTransform, 14, 42);
+        _title.rectTransform.offsetMin = new Vector2(24, _title.rectTransform.offsetMin.y);
+        _title.rectTransform.offsetMax = new Vector2(-24, _title.rectTransform.offsetMax.y);
         var legend = Label(panel, "Legend", "カメラ前方 ↑　青● 味方　赤● 敵　青■ 自軍魔石　赤■ 敵軍魔石", font, 20);
-        SetTop(legend.rectTransform, 48, 32);
-        var area = Rect("MapArea", panel);
-        Stretch(area, Vector2.zero, Vector2.one);
-        area.offsetMin = new Vector2(0, 154);
-        area.offsetMax = new Vector2(0, -86);
-        _preview = CombatBattleMapView.Create(area);
+        legend.color = CombatHudTheme.TextSecondary;
+        SetTop(legend.rectTransform, 60, 32);
+        legend.rectTransform.offsetMin = new Vector2(24, legend.rectTransform.offsetMin.y);
+        legend.rectTransform.offsetMax = new Vector2(-24, legend.rectTransform.offsetMax.y);
+
+        _mapArea = Rect("MapArea", panel);
+        Stretch(_mapArea, Vector2.zero, Vector2.one);
+        _mapArea.offsetMin = new Vector2(24, 198);
+        _mapArea.offsetMax = new Vector2(-24, -104);
+        _preview = CombatBattleMapView.Create(_mapArea);
         _preview.PointChanged += _ => Refresh();
         _range = Rect("Range", _preview.ImageRect).gameObject.AddComponent<CombatMagicRangeGraphic>();
         _range.raycastTarget = false;
@@ -54,28 +71,42 @@ public sealed class CombatPlayerMagicView : MonoBehaviour
         var dot = _center.gameObject.AddComponent<CombatRockShapeGraphic>();
         dot.Shape = CombatRockShape.Circle; dot.FilledCircle = true; dot.color = Color.white; dot.raycastTarget = false;
 
-        var parameters = Rect("Parameters", panel);
-        Stretch(parameters, Vector2.zero, new Vector2(1, 0));
-        parameters.pivot = new Vector2(.5f, 0);
-        parameters.anchoredPosition = new Vector2(0, 104);
-        parameters.sizeDelta = new Vector2(0, 44);
-        var inputs = parameters.gameObject.AddComponent<HorizontalLayoutGroup>();
+        _parameters = Rect("Parameters", panel);
+        Stretch(_parameters, Vector2.zero, new Vector2(1, 0));
+        _parameters.pivot = new Vector2(.5f, 0);
+        _parameters.offsetMin = new Vector2(24, 140);
+        _parameters.offsetMax = new Vector2(-24, 188);
+        var inputs = _parameters.gameObject.AddComponent<HorizontalLayoutGroup>();
         inputs.spacing = 12; inputs.childControlWidth = inputs.childControlHeight = true;
         inputs.childForceExpandWidth = true;
-        _radius = Input(parameters, "Radius", "半径（m）", font, false);
-        _damage = Input(parameters, "Damage", "ダメージ", font, true);
-        _seconds = Input(parameters, "Seconds", "無敵時間（秒）", font, false);
+        _radius = Input(_parameters, "Radius", "半径（m）", font, false);
+        _damage = Input(_parameters, "Damage", "ダメージ", font, true);
+        _seconds = Input(_parameters, "Seconds", "無敵時間（秒）", font, false);
+
+        _effectGuide = Label(panel, "EffectGuide", "", font, 22);
+        Stretch(_effectGuide.rectTransform, Vector2.zero, new Vector2(1, 0));
+        _effectGuide.rectTransform.pivot = new Vector2(.5f, 0);
+        _effectGuide.rectTransform.offsetMin = new Vector2(24, 144);
+        _effectGuide.rectTransform.offsetMax = new Vector2(-24, 190);
+        _effectGuide.color = CombatHudTheme.TextParchment;
+        _effectGuide.gameObject.SetActive(false);
+
         _summary = Label(panel, "Summary", "", font, 22);
         Stretch(_summary.rectTransform, Vector2.zero, new Vector2(1, 0));
         _summary.rectTransform.pivot = new Vector2(.5f, 0);
-        _summary.rectTransform.anchoredPosition = new Vector2(0, 62);
-        _summary.rectTransform.sizeDelta = new Vector2(0, 36);
+        _summary.rectTransform.offsetMin = new Vector2(24, 96);
+        _summary.rectTransform.offsetMax = new Vector2(-24, 134);
+        _summary.color = CombatHudTheme.TextPrimary;
+
         var actions = Rect("Actions", panel);
         Stretch(actions, Vector2.zero, new Vector2(1, 0));
-        actions.pivot = new Vector2(.5f, 0); actions.sizeDelta = new Vector2(0, 54);
+        actions.pivot = new Vector2(.5f, 0);
+        actions.offsetMin = new Vector2(24, 18);
+        actions.offsetMax = new Vector2(-24, 90);
         var layout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 12; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true;
+        layout.spacing = 14; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true;
         _cast = Button(actions, "Cast", "発動", font, Cast);
+        CombatHudTheme.StyleButton(_cast, active: true);
         Button(actions, "Cancel", "キャンセル", font, Cancel);
     }
 
@@ -86,7 +117,8 @@ public sealed class CombatPlayerMagicView : MonoBehaviour
         layout.spacing = 8; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true;
         Label(row, "Label", title, font, 22);
         var rect = Rect(name, row);
-        rect.gameObject.AddComponent<Image>().color = new Color(.12f, .16f, .26f);
+        CombatHudTheme.ApplyRoundedFill(rect.gameObject.AddComponent<Image>(), CombatHudTheme.SurfaceRecess);
+        CombatHudTheme.EnsureBorderFrame(rect, CombatHudTheme.BorderQuiet);
         var field = rect.gameObject.AddComponent<TMP_InputField>();
         var viewport = Rect("TextArea", rect);
         Stretch(viewport, Vector2.zero, Vector2.one);
@@ -102,15 +134,28 @@ public sealed class CombatPlayerMagicView : MonoBehaviour
         return field;
     }
 
-    public bool Open(CombatPlayerMagicKind kind, CombatMapSystem map, CombatCharacterSystem characters, Camera camera = null)
+    public bool Open(
+        CombatPlayerMagicKind kind,
+        CombatMapSystem map,
+        CombatCharacterSystem characters,
+        Camera camera = null,
+        bool editableParameters = true)
     {
         if (map == null || map.CurrentMap == null) return false;
         _kind = kind; _characters = characters;
         var settings = CombatPlayerMagicSettings.Default;
-        _radius.SetTextWithoutNotify((_lastArea?.Radius ?? settings.AreaRadius).ToString(CultureInfo.InvariantCulture));
-        _damage.SetTextWithoutNotify((_lastArea?.Damage ?? settings.AreaDamage).ToString(CultureInfo.InvariantCulture));
-        _seconds.SetTextWithoutNotify((_lastInvulnerable?.Seconds ?? settings.InvulnerableSeconds).ToString(CultureInfo.InvariantCulture));
+        float radiusValue = editableParameters ? (_lastArea?.Radius ?? settings.AreaRadius) : settings.AreaRadius;
+        int damageValue = editableParameters ? (_lastArea?.Damage ?? settings.AreaDamage) : settings.AreaDamage;
+        float secondsValue = editableParameters ? (_lastInvulnerable?.Seconds ?? settings.InvulnerableSeconds) : settings.InvulnerableSeconds;
+        _radius.SetTextWithoutNotify(radiusValue.ToString(CultureInfo.InvariantCulture));
+        _damage.SetTextWithoutNotify(damageValue.ToString(CultureInfo.InvariantCulture));
+        _seconds.SetTextWithoutNotify(secondsValue.ToString(CultureInfo.InvariantCulture));
         bool area = kind == CombatPlayerMagicKind.Area;
+        _parameters.gameObject.SetActive(editableParameters);
+        _effectGuide.gameObject.SetActive(!editableParameters);
+        _effectGuide.text = area
+            ? $"効果：指定範囲の敵に {damageValue} ダメージ（半径 {radiusValue:0.##}m・詠唱 {CombatPlayerMagicSettings.CastSeconds(SkillId.Player_AreaMagic):0.##}秒）"
+            : $"効果：味方全員に {secondsValue:0.##} 秒間の無敵を付与";
         _radius.transform.parent.gameObject.SetActive(area);
         _damage.transform.parent.gameObject.SetActive(area);
         _seconds.transform.parent.gameObject.SetActive(!area);

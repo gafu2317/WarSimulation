@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,14 +10,13 @@ using Theme = CountryGovernmentTheme;
 public sealed class CountryGovernmentPanel : MonoBehaviour
 {
     private const float FooterHeight = Theme.PageBarHeight + Theme.PageBarNoticeHeight;
-    private static readonly string[] PageNames = { "報告", "配分", "建設", "育成" };
+    private static readonly string[] PageNames = { "報告", "予算", "建設", "育成" };
     public enum Page { Income, Budget, Construction, Training }
     [SerializeField] private CountryGovernmentData _data;
     [SerializeField] private GameObject _window;
     [SerializeField] private GameObject[] _pages;
     [SerializeField] private UnityEngine.UI.Button[] _tabs;
     [SerializeField] private TextMeshProUGUI _dateText, _treasuryText, _status;
-    [SerializeField] private TextMeshProUGUI _treasuryCaption, _fundingBasis;
     [SerializeField] private UnityEngine.UI.Button _backButton, _confirmButton;
     [SerializeField] private TextMeshProUGUI _confirmLabel;
     [SerializeField] private UnityEngine.UI.Button _constructionCommand;
@@ -24,47 +24,35 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
     [SerializeField] private UnityEngine.UI.Button _budgetCommand, _trainingCommand;
     [SerializeField] private TextMeshProUGUI _budgetCommandLabel, _trainingCommandLabel;
     [SerializeField] private UnityEngine.UI.Graphic _confirmFrame;
-    [SerializeField] private TextMeshProUGUI _incomeTitle, _incomeState, _taxGain, _woodGain, _oreGain, _taxStock, _woodStock, _oreStock;
-    [SerializeField] private TextMeshProUGUI _taxBudget, _fundingTotal, _cashFlow, _treasuryToggleLabel;
-    [SerializeField] private TextMeshProUGUI _taxBudgetCaption, _cashFlowCaption;
+    [SerializeField] private Sprite[] _resourceIcons;
+    [SerializeField] private Texture2D _reportPaper;
+    [SerializeField] private CountryWorldMapData _world;
+    [SerializeField] private CountryRosterConfirm _details;
     [SerializeField] private UnityEngine.UI.Image _confirmIcon;
     [SerializeField] private Sprite[] _confirmIcons;
-    [SerializeField] private TextMeshProUGUI _budgetTitle, _constructionTitle;
-    [SerializeField] private UnityEngine.UI.Toggle _useTreasury;
-    [SerializeField] private RectTransform _budgetContent, _constructionContent;
-    [SerializeField] private CountryGovernmentAllocationRow _allocationPrefab;
-    [SerializeField] private CountryGovernmentChoice _choicePrefab;
-    [SerializeField] private UnityEngine.UI.ScrollRect _constructionScroll;
+    [SerializeField] private Sprite _lockIcon;
+    [SerializeField] private Sprite _reportSeal;
     [SerializeField] private UnityEngine.UI.Button _upgradeButton, _newButton;
-    [SerializeField] private TextMeshProUGUI _constructionName, _level, _moneyCost, _woodCost, _oreCost, _months, _constructionEffect, _orderCount;
     [SerializeField] private CountryFacilitySymbol _constructionSymbol;
-    [SerializeField] private GameObject _constructionDetail;
-    [SerializeField] private TextMeshProUGUI _constructionEmpty;
-    [SerializeField] private UnityEngine.UI.Button _constructionDetailsButton;
     [SerializeField] private CountryTrainingView _training;
-    [SerializeField] private GameObject _detailModal;
-    [SerializeField] private TextMeshProUGUI _detailTitle, _detailBody;
-    [SerializeField] private UnityEngine.UI.Button _detailClose;
     [SerializeField] private CanvasGroup _shell;
     [SerializeField] private CountryCameraController _cameraControls;
     [SerializeField] private CountryComparisonView _comparison;
     [SerializeField] private CountryFacilityPopup _facilityPopup;
     [SerializeField] private CountryExpeditionPanel _expeditions;
     [SerializeField] private CountryDefensePanel _defense;
-    [SerializeField] private CountryExpeditionReportView _expeditionReport;
     private CountryGovernmentDraft _draft;
-    private CountryGovernmentAllocationRow[] _budgetRows;
-    private CountryGovernmentChoice[] _buildingRows;
+    private CountryReportView _report;
+    private CountryBudgetView _budget;
+    private CountryConstructionView _construction;
     private DateManager _date;
     private PlayDataManager _resources;
     private InputAction _cancel;
-    private GameObject _returnFocus, _detailReturnFocus;
+    private GameObject _returnFocus;
     private Page _page;
     private bool _monthlyFlow;
     private UnityEngine.UI.Button _nextPage;
-    private TextMeshProUGUI _pageHeading;
     private RectTransform _headerBackground;
-    private GameObject[] _headerDetails;
     private string _feedback = "";
     private bool _feedbackError;
     private int _building;
@@ -91,13 +79,10 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         if (_constructionCommand != null) _constructionCommand.onClick.AddListener(ToggleConstruction);
         if (_trainingCommand != null) _trainingCommand.onClick.AddListener(_training.ConfirmStart);
         if (_budgetCommand != null) _budgetCommand.onClick.AddListener(NextPage);
-        _useTreasury.onValueChanged.AddListener(SetTreasury);
         _upgradeButton.onClick.AddListener(() => SetConstructionMode(true));
         _newButton.onClick.AddListener(() => SetConstructionMode(false));
-        _constructionDetailsButton.onClick.AddListener(ConstructionDetails);
-        _detailClose.onClick.AddListener(CloseDetails);
         _cancel = new InputAction("Close government", InputActionType.Button, "<Keyboard>/escape");
-        _cancel.performed += _ => { if (_expeditionReport != null && _expeditionReport.DetailsOpen) _expeditionReport.CloseDetails(); else if (_training.ConfirmationOpen) _training.CloseConfirmation(); else if (_detailModal.activeSelf) CloseDetails(); else Close(); };
+        _cancel.performed += _ => { if (_details.IsOpen) _details.Close(); else if (_training.ConfirmationOpen) _training.CloseConfirmation(); else Close(); };
         _training.Changed += Refresh;
     }
 
@@ -114,7 +99,7 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         _draft = _resources.GetOrCreateGovernmentDraft(_data);
         SetupPages();
         CreateRows();
-        _training.Initialize(_resources.GetOrCreateRoster(_training.Data, CountryDate.From(_date)));
+        _training.Initialize(_resources.GetOrCreateRoster(_training.Data, CountryDate.From(_date)), (RectTransform)_backButton.transform.parent);
         Subscribe();
     }
     private void OnEnable()
@@ -133,22 +118,25 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
 
     private void CreateRows()
     {
-        int count = _data.Facilities.Length;
-        _budgetRows = new CountryGovernmentAllocationRow[count];
-        _buildingRows = new CountryGovernmentChoice[count];
-        for (int i = 0; i < count; i++)
-        {
-            int id = i;
-            var facility = _data.Facilities[i];
-            var row = Instantiate(_allocationPrefab, _budgetContent);
-            row.name = facility.Name;
-            row.Bind(facility, value => { _draft.SetFunding(id, value); Feedback(""); Refresh(); }, () => FundingDetails(id));
-            _budgetRows[i] = row;
-            var choice = Instantiate(_choicePrefab, _constructionContent);
-            choice.name = facility.Name;
-            choice.Bind(facility.Name, () => { _building = id; Feedback(""); Refresh(); });
-            _buildingRows[i] = choice;
-        }
+        var coin = _tabs[0].transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite;
+        var purse = _treasuryText.transform.parent.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite;
+        _budget = _pages[(int)Page.Budget].AddComponent<CountryBudgetView>();
+        var kit = new CountryUiKit(_status.font, _training.View.Rounded);
+        var footer = (RectTransform)_backButton.transform.parent;
+        _budget.Build(kit, _data, footer, coin, _lockIcon, purse, _constructionSymbol.IconOf,
+            (id, value) => { _draft.SetFunding(id, value); Feedback(""); Refresh(); }, () => SetTreasury(!_draft.UseTreasury));
+        _report = _pages[(int)Page.Income].AddComponent<CountryReportView>();
+        _report.Build(kit, _reportPaper, _resourceIcons, _reportSeal);
+        var hammer = _constructionCommand.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite;
+        _construction = _pages[(int)Page.Construction].AddComponent<CountryConstructionView>();
+        _construction.Build(kit, _data, footer, _constructionSymbol.IconOf, _resourceIcons, hammer, id => { _building = id; Feedback(""); Refresh(); },
+            id => { _upgrade = _draft.Level(id) > 0; _building = id; Feedback(""); Refresh(); });
+        var modes = (RectTransform)_upgradeButton.transform.parent;
+        modes.SetParent(_construction.ModeSlot, false);
+        CountryUiKit.Fill(modes);
+        modes.GetComponent<UnityEngine.UI.Graphic>().enabled = false;
+        Place(_upgradeButton.transform, 0, .5f, 4);
+        Place(_newButton.transform, .5f, 1, 4);
     }
 
     private void MonthChanged(int month) => OpenMonthlyReport();
@@ -187,6 +175,7 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         if (!IsOpen)
         {
             _draft = _resources.GetOrCreateGovernmentDraft(_data).Copy();
+            _draft.SetUseTreasury(false);
             _facilityPopup?.Close();
             _returnFocus = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             _cameraInput = _cameraControls != null && _cameraControls.InputEnabled;
@@ -196,21 +185,17 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
             _window.SetActive(true);
             _cancel.Enable();
         }
-        CloseDetails();
-        _expeditionReport?.CloseDetails();
+        _details.Close();
         _page = page;
         Feedback("");
         ResourcesChanged();
-        if (_backButton.gameObject.activeInHierarchy) _backButton.Select();
-        else if (_nextPage.gameObject.activeInHierarchy) _nextPage.Select();
-        else if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
     }
 
     public void Close()
     {
         if (!IsOpen) return;
-        CloseDetails();
-        _expeditionReport?.CloseDetails();
+        _details.Close();
         _training.CloseConfirmation();
         _monthlyFlow = false;
         _window.SetActive(false);
@@ -230,7 +215,7 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         var main = (RectTransform)_pages[0].transform.parent;
         main.offsetMin = new Vector2(main.offsetMin.x, FooterHeight + 16);
         main.offsetMax = new Vector2(main.offsetMax.x, -16);
-        foreach (string path in new[] { "Budget/Facilities/Workboard", "Construction/Content/Workboard" })
+        foreach (string path in new[] { "Construction/Content/Workboard" })
         {
             var board = (RectTransform)main.Find(path);
             if (board == null) continue;
@@ -239,33 +224,14 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         }
 
         var navigation = (RectTransform)_tabs[0].transform.parent;
-        _pageHeading = Instantiate(_tabs[0].GetComponentInChildren<TextMeshProUGUI>(), navigation);
-        _pageHeading.name = "PageHeading";
-        _pageHeading.gameObject.SetActive(true);
-        _pageHeading.fontSize = 32;
-        _pageHeading.color = Theme.Text;
-        _pageHeading.raycastTarget = false;
-        navigation.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>().enabled = false;
-        Place(_pageHeading.transform, 0, 1);
-        foreach (var tab in _tabs) tab.gameObject.SetActive(false);
+        navigation.gameObject.SetActive(false);
         var header = (RectTransform)navigation.parent;
         header.SetParent(footer, false);
         header.anchorMin = Vector2.zero; header.anchorMax = Vector2.one;
         header.offsetMin = header.offsetMax = Vector2.zero;
         header.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>().enabled = false;
 
-        const float headingX = Theme.PageBarBackWidth + 24;
-        _pageHeading.fontSize = 30;
-        _pageHeading.fontStyle = FontStyles.Bold;
-        Theme.PlacePageItem(navigation, 0, headingX, 180, Theme.PageBarBackY + 14, 34);
-        Theme.PlacePageItem(_dateText.rectTransform, 0, headingX, 180, Theme.PageBarBackY - 14, 26);
-        _dateText.fontSize = 21;
-        _dateText.color = Theme.Muted;
-        var accentHolder = new GameObject("TitleAccentHolder", typeof(RectTransform));
-        var accentRect = (RectTransform)accentHolder.transform;
-        accentRect.SetParent(header, false);
-        Theme.PlacePageItem(accentRect, 0, headingX, 4, Theme.PageBarBackY, Theme.PageBarBackHeight);
-        Theme.AddFooterTitleAccent(accentRect, 46f);
+        _dateText.gameObject.SetActive(false);
         SetupPageHeader(main, header);
 
         _nextPage = Instantiate(_backButton, footer);
@@ -287,10 +253,17 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         CenterCommandArt(_constructionCommand?.transform.Find("Surface/RightBrace"), 84);
         CenterCommandArt(_trainingCommand?.transform.Find("Surface/Staff"), Theme.PageBarButtonHeight);
         CenterCommandArt(_budgetCommand?.transform.Find("Surface/Seal"), 60);
-        Theme.PlacePageItem(_status.rectTransform, 1, -Theme.PageBarInset, 620,
-            Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2, Theme.PageBarNoticeHeight);
+        if (_budgetCommand != null)
+        {
+            if (_budgetCommand.transform.Find("Icon") is Transform budgetIcon) budgetIcon.gameObject.SetActive(false);
+            if (_budgetCommandLabel != null)
+            {
+                _budgetCommandLabel.rectTransform.offsetMin = new Vector2(68, 8);
+                _budgetCommandLabel.rectTransform.offsetMax = new Vector2(-68, -8);
+            }
+        }
         _status.alignment = TextAlignmentOptions.MidlineRight;
-        _status.fontSize = 24;
+        _status.fontSize = 30;
         _status.textWrappingMode = TextWrappingModes.NoWrap;
         _status.overflowMode = TextOverflowModes.Ellipsis;
         _status.raycastTarget = false;
@@ -313,127 +286,14 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         _headerBackground = (RectTransform)background.transform;
         _headerBackground.SetParent(_window.transform, false); _headerBackground.SetAsFirstSibling();
         var backgroundImage = background.GetComponent<UnityEngine.UI.Image>();
-        backgroundImage.color = Theme.Panel; backgroundImage.raycastTarget = false;
+        backgroundImage.raycastTarget = false;
+        Theme.StyleFooter(_headerBackground, _backButton);
         headerImage.enabled = false;
         UpdateHeaderBackground();
 
-        var treasury = (RectTransform)_treasuryText.transform.parent;
-        var treasuryIcon = treasury.Find("Icon").GetComponent<UnityEngine.UI.Image>();
-        treasuryIcon.gameObject.SetActive(false);
-        PlaceStack(_treasuryCaption.transform, 0, 1, true);
-        PlaceStack(_treasuryText.transform, 0, 1, false);
-        _treasuryCaption.fontSize = 24;
-        _treasuryCaption.color = Theme.Muted;
-        _treasuryText.fontSize = 36;
-        AddMoneyIcon(_treasuryText, treasuryIcon.sprite, 32);
+        _treasuryText.transform.parent.gameObject.SetActive(false);
 
-        var budget = (RectTransform)main.Find("Budget/Summary");
-        var modes = (RectTransform)main.Find("Construction/Modes");
-        var schools = (RectTransform)_training.transform.Find("Schools");
-        _headerDetails = new[] { budget.gameObject, modes.gameObject, schools.gameObject };
-        foreach (var detail in _headerDetails) detail.transform.SetParent(header, false);
-
-        Theme.PlacePageItem(budget, .5f, 0, 960);
-        budget.GetComponent<UnityEngine.UI.Graphic>().enabled = false;
-        budget.Find("TaxIcon").gameObject.SetActive(false);
-        PlaceStack(_taxBudgetCaption.transform, 0, .23f, true);
-        PlaceStack(_taxBudget.transform, 0, .23f, false);
-        PlaceStack(budget.Find("TotalCaption"), .25f, .48f, true);
-        PlaceStack(_fundingTotal.transform, .25f, .48f, false);
-        _cashFlowCaption.gameObject.SetActive(false);
-        Place(_useTreasury.transform, .76f, 1);
-        var switchLabel = _treasuryToggleLabel;
-        PlaceStack(switchLabel.transform, 0, 1, true);
-        switchLabel.alignment = TextAlignmentOptions.MidlineLeft;
-        switchLabel.margin = Vector4.zero;
-        if (_useTreasury.transform.Find("Box") is RectTransform boxRect)
-        {
-            boxRect.anchorMin = new Vector2(0, .30f);
-            boxRect.anchorMax = new Vector2(0, .30f);
-            boxRect.pivot = new Vector2(0, .5f);
-            boxRect.anchoredPosition = Vector2.zero;
-            boxRect.sizeDelta = new Vector2(124, 40);
-            if (boxRect.TryGetComponent<UnityEngine.UI.Image>(out var boxImg))
-                boxImg.color = Theme.Border;
-            if (boxRect.Find("Thumb") is RectTransform thumbRect)
-                thumbRect.sizeDelta = new Vector2(28, 28);
-            if (boxRect.Find("State") is Transform stateTf && stateTf.TryGetComponent<TextMeshProUGUI>(out var stateTmp))
-                stateTmp.fontSize = 20;
-        }
-        foreach (var label in budget.GetComponentsInChildren<TextMeshProUGUI>(true)) label.fontSize = 24;
-        switchLabel.color = Theme.Muted;
-        if (_useTreasury.transform.Find("Box/State") is Transform sTf && sTf.TryGetComponent<TextMeshProUGUI>(out var sTmp))
-            sTmp.fontSize = 20;
-        _taxBudget.fontSize = _fundingTotal.fontSize = 36;
-        _taxBudgetCaption.color = Theme.Muted;
-        if (budget.Find("TotalCaption") is Transform totalCap && totalCap.TryGetComponent<TextMeshProUGUI>(out var totalCapTmp))
-            totalCapTmp.color = Theme.Muted;
-        var coin = _tabs[0].transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite;
-        AddMoneyIcon(_taxBudget, coin, 32);
-        AddMoneyIcon(_fundingTotal, coin, 32);
-        Theme.PlacePageItem(_cashFlow.rectTransform, 1, 0, 276, Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2, Theme.PageBarNoticeHeight);
-        _cashFlow.alignment = TextAlignmentOptions.Center;
-
-        main.Find("Construction/Guide").gameObject.SetActive(false);
-        modes.GetComponent<UnityEngine.UI.Graphic>().enabled = false;
-        modes.Find("Caption").gameObject.SetActive(false);
-        _orderCount.gameObject.SetActive(false);
-        Theme.PlacePageItem(modes, .5f, 0, 480);
-        Place(_upgradeButton.transform, 0, .5f, 4);
-        Place(_newButton.transform, .5f, 1, 4);
-        Theme.NormalizeFooterButton(_upgradeButton.transform);
-        Theme.NormalizeFooterButton(_newButton.transform);
-        Theme.PlacePageItem(schools, .5f, 0, 810);
-        schools.Find("SchoolName").gameObject.SetActive(false);
-        for (int i = 0; i < 3; i++)
-        {
-            var school = schools.Find($"School{i + 1}");
-            Place(school, i / 3f, (i + 1) / 3f, 4);
-            Theme.NormalizeFooterButton(school);
-            if (school.Find("Icon") is RectTransform icon)
-            {
-                icon.anchorMin = new Vector2(icon.anchorMin.x, .5f);
-                icon.anchorMax = new Vector2(icon.anchorMax.x, .5f);
-                icon.pivot = new Vector2(icon.pivot.x, .5f);
-                icon.sizeDelta = new Vector2(46, 46);
-                icon.anchoredPosition = new Vector2(icon.anchoredPosition.x, 0);
-            }
-            school.Find("Label").GetComponent<TextMeshProUGUI>().fontSize = 28;
-        }
-        var facilities = (RectTransform)main.Find("Budget/Facilities"); facilities.offsetMax = new Vector2(facilities.offsetMax.x, -8);
-        LayoutConstruction((RectTransform)main.Find("Construction/Content"));
         var selection = (RectTransform)_training.transform.Find("Selection"); selection.offsetMax = new Vector2(selection.offsetMax.x, 0);
-        foreach (var detail in _headerDetails) detail.SetActive(false);
-    }
-
-    private static void LayoutConstruction(RectTransform content)
-    {
-        const float split = .28f;
-        content.offsetMax = new Vector2(content.offsetMax.x, -8);
-        var left = (RectTransform)content.Find("Left");
-        var right = (RectTransform)content.Find("Right");
-        var detail = (RectTransform)right.Find("Detail");
-        left.anchorMax = new Vector2(split, 1);
-        left.offsetMin = detail.offsetMin;
-        left.offsetMax = new Vector2(-32, detail.offsetMax.y);
-        right.anchorMin = new Vector2(split, 0);
-        var divider = (RectTransform)content.Find("ColumnDivider");
-        divider.anchorMin = new Vector2(split, 0); divider.anchorMax = new Vector2(split, 1);
-        divider.offsetMin = new Vector2(-1, detail.offsetMin.y); divider.offsetMax = new Vector2(1, detail.offsetMax.y);
-
-        var title = detail.Find("Title");
-        var plaque = (RectTransform)title.Find("Plaque");
-        plaque.anchoredPosition = Vector2.zero;
-        float headingHeight = plaque.rect.height;
-        ((RectTransform)left.Find("Caption")).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, headingHeight);
-        ((RectTransform)left.Find("FacilityList")).offsetMax = new Vector2(0, -headingHeight - 16);
-        var symbol = (RectTransform)title.Find("Symbol");
-        symbol.anchoredPosition = new Vector2(20, (symbol.rect.height - headingHeight) * .5f);
-        var name = (RectTransform)title.Find("Name");
-        name.anchoredPosition = new Vector2(name.anchoredPosition.x, -4);
-        ((RectTransform)title.Find("Level")).anchoredPosition = new Vector2(0, -4);
-        var empty = (RectTransform)right.Find("Empty");
-        empty.offsetMin = detail.offsetMin; empty.offsetMax = detail.offsetMax;
     }
 
     private void LateUpdate()
@@ -453,27 +313,6 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         rect.offsetMin = new Vector2(inset, 0); rect.offsetMax = new Vector2(-inset, 0);
     }
 
-    private static void PlaceStack(Transform child, float left, float right, bool caption)
-    {
-        var rect = (RectTransform)child;
-        rect.anchorMin = new Vector2(left, caption ? .41f : .09f);
-        rect.anchorMax = new Vector2(right, caption ? .91f : .59f);
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-    }
-
-    private static void AddMoneyIcon(TextMeshProUGUI value, Sprite coin, float size = 28)
-    {
-        var iconObject = new GameObject("Coin", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
-        var icon = iconObject.GetComponent<UnityEngine.UI.Image>();
-        icon.transform.SetParent(value.transform, false);
-        icon.sprite = coin; icon.preserveAspect = true; icon.raycastTarget = false;
-        var rect = icon.rectTransform;
-        rect.anchorMin = rect.anchorMax = new Vector2(0, .5f);
-        rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = new Vector2(size / 2, 0); rect.sizeDelta = new Vector2(size, size);
-        value.margin = new Vector4(size + 8, 0, 0, 0);
-    }
-
     private void UpdatePageControls()
     {
         bool report = _page == Page.Income;
@@ -489,37 +328,12 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         Theme.PlacePageItem((RectTransform)_nextPage.transform, 1, -nextInset, nextWidth);
         var command = _page == Page.Construction ? _constructionCommand ?? _confirmButton :
             _page == Page.Training ? _trainingCommand ?? _confirmButton : null;
-        if (command != null)
-        {
-            float inset = Theme.PageBarInset + (_monthlyFlow ? nextWidth + 12 : 0);
-            Theme.PlacePageItem((RectTransform)command.transform, 1, -inset, Theme.PageBarActionWidth);
-        }
-
-        var treasury = (RectTransform)_treasuryText.transform.parent;
-        treasury.gameObject.SetActive(report || budget);
-        if (budget)
-        {
-            Theme.PlacePageItem(treasury, .5f, 110, 220, Theme.PageBarHeight / 2, Theme.PageBarButtonHeight);
-            _treasuryCaption.gameObject.SetActive(true);
-            _treasuryText.fontSize = 36;
-            PlaceStack(_treasuryCaption.transform, 0, 1, true);
-            PlaceStack(_treasuryText.transform, 0, 1, false);
-        }
-        else if (_monthlyFlow && report)
-        {
-            Theme.PlacePageItem(treasury, 1, -Theme.PageBarInset - nextWidth - 24, 174, Theme.PageBarHeight / 2, Theme.PageBarButtonHeight);
-            _treasuryCaption.gameObject.SetActive(true);
-            _treasuryText.fontSize = 32;
-            PlaceStack(_treasuryCaption.transform, 0, 1, true);
-            PlaceStack(_treasuryText.transform, 0, 1, false);
-        }
-        else
-        {
-            Theme.PlacePageItem(treasury, 1, -Theme.PageBarInset, 174, Theme.PageBarHeight / 2, Theme.PageBarButtonHeight);
-            _treasuryCaption.gameObject.SetActive(report);
-            _treasuryText.fontSize = 32;
-            PlaceStack(_treasuryText.transform, 0, 1, false);
-        }
+        float commandInset = Theme.PageBarInset + (_monthlyFlow ? nextWidth + 12 : 0);
+        if (command != null) Theme.PlacePageItem((RectTransform)command.transform, 1, -commandInset, Theme.PageBarActionWidth);
+        float stripRight = command != null ? commandInset + Theme.PageBarActionWidth + 40 : Theme.StripRight;
+        foreach (var strip in new[] { _construction.Plan, _training.Footer })
+            strip.offsetMax = new Vector2(-stripRight, strip.offsetMax.y);
+        Theme.PlacePageItem(_status.rectTransform, 1, -Theme.PageBarInset, 900, Theme.PageBarHeight + Theme.PageBarNoticeHeight / 2 + 4, Theme.PageBarNoticeHeight + 18);
         if (_budgetCommand != null)
         {
             _budgetCommand.gameObject.SetActive(usePaper);
@@ -541,10 +355,38 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
     {
         if (_building < 0) return;
         Feedback("");
-        if (_draft.IsOrdered(_building)) _draft.RemoveConstruction(_building);
-        else _draft.PlanConstruction(_building, _upgrade);
+        int building = _building;
+        bool upgrade = _upgrade;
+        bool ordered = _draft.IsOrdered(building);
+        if (!ordered && !_draft.CanConstruct(building, upgrade)) return;
+        var facility = _data.Facilities[building];
+        if (ordered)
+        {
+            string kind = _draft.Level(building) > 0 ? $"Lv.{_draft.Level(building) + 1}への強化" : "新築";
+            _details.Show($"{facility.Name}の計画を外す", $"{facility.Name}（{kind}）の建設計画を取り消す。", "計画を外す",
+                () => ApplyConstruction(building, upgrade, true));
+            return;
+        }
+        var cost = _draft.Cost(building, upgrade);
+        int level = _draft.Level(building);
+        var finish = PlanningStart.AddMonths(Math.Max(1, cost.Months));
+        string state = (upgrade ? $"Lv.{level} → Lv.{level + 1}" : "新築 → Lv.1") + $"　{finish}完成";
+        string costs = $"費用　金 {CountryResourceDisplay.Format(cost.Money)}　木材 {CountryResourceDisplay.Format(cost.Wood)}　鉱石 {CountryResourceDisplay.Format(cost.Ore)}　工期 {cost.Months}か月";
+        string note = _monthlyFlow ? "月初政務の完了で着工する。" : "確定するとすぐ計画を保存する。";
+        string verb = upgrade ? "強化を計画" : "新築を計画";
+        _details.Show($"{facility.Name}の{(upgrade ? "強化" : "新築")}を計画", $"{state}\n{costs}\n\n{note}", verb,
+            () => ApplyConstruction(building, upgrade, false));
+    }
+
+    private void ApplyConstruction(int building, bool upgrade, bool remove)
+    {
+        if (remove) _draft.RemoveConstruction(building);
+        else _draft.PlanConstruction(building, upgrade);
         if (!_monthlyFlow)
+        {
             _resources.ConfirmGovernment(_draft, CountryDate.From(_date), FundingStart, false, true);
+            _draft.ClearConstruction();
+        }
         Refresh();
     }
 
@@ -559,9 +401,59 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
             UpdateForecast(ResourceStart);
             if (!canFund) { Feedback("配分に必要な資金が不足している", true); return; }
         }
+        if ((_monthlyFlow || _page == Page.Training) && !_training.ValidateDrafts(out string reason)) { Feedback(reason, true); return; }
+        if (_monthlyFlow)
+        {
+            _details.Show("今月の政務を完了", BuildMonthlySummary(), "完了する", () => ApplyComplete(funding, construction));
+            return;
+        }
+        _details.Show($"{MonthLabel(FundingStart)} {FundingStart.Month}月の予算を確定", BuildBudgetSummary(), "決定する",
+            () => ApplyComplete(funding, construction));
+    }
+
+    private void ApplyComplete(bool funding, bool construction)
+    {
         if ((_monthlyFlow || _page == Page.Training) && !_training.CommitDrafts(out string reason)) { Feedback(reason, true); return; }
         _resources.ConfirmGovernment(_draft, CountryDate.From(_date), FundingStart, funding, construction);
         Close();
+    }
+
+    private string BuildBudgetSummary()
+    {
+        var lines = new List<string> {
+            $"使える額　{CountryResourceDisplay.Format(_draft.FundingBasis)}",
+            $"施設へ配分　{CountryResourceDisplay.Format(_draft.FundingTotal)}",
+            _draft.TreasuryUsed > 0
+                ? $"国庫から補填　−{CountryResourceDisplay.Format(_draft.TreasuryUsed)}"
+                : $"国庫へ　+{CountryResourceDisplay.Format(_draft.RemainingTax)}",
+            ""
+        };
+        for (int i = 0; i < _data.Facilities.Length; i++)
+            if (_draft.Level(i) > 0)
+                lines.Add($"{_data.Facilities[i].Name}　{CountryResourceDisplay.Format(_draft.Funding(i))}");
+        return string.Join("\n", lines);
+    }
+
+    private string BuildMonthlySummary()
+    {
+        var lines = new List<string> {
+            $"{MonthLabel(FundingStart)} {FundingStart.Month}月の予算配分　{CountryResourceDisplay.Format(_draft.FundingTotal)}",
+            _draft.TreasuryUsed > 0
+                ? $"国庫から補填　−{CountryResourceDisplay.Format(_draft.TreasuryUsed)}"
+                : $"国庫へ　+{CountryResourceDisplay.Format(_draft.RemainingTax)}"
+        };
+        if (_draft.Orders.Count == 0) lines.Add("建設計画　なし");
+        else
+            foreach (var order in _draft.Orders)
+            {
+                string name = _data.Facilities[order.Key].Name;
+                int level = _draft.Level(order.Key);
+                var finish = PlanningStart.AddMonths(Math.Max(1, order.Value.Months));
+                lines.Add($"建設計画　{name}（{(level > 0 ? $"Lv.{level} → Lv.{level + 1}" : "新築 → Lv.1")}・{finish}完成）");
+            }
+        string training = _training.DraftSummary();
+        if (!string.IsNullOrEmpty(training)) lines.Add($"訓練の確定\n{training}");
+        return string.Join("\n", lines);
     }
 
     private void SetTreasury(bool value)
@@ -578,7 +470,16 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         Feedback("");
         Refresh();
         Canvas.ForceUpdateCanvases();
-        _constructionScroll.verticalNormalizedPosition = 1;
+        _construction.Scroll.verticalNormalizedPosition = 1;
+    }
+
+    private void RefreshReport()
+    {
+        var today = CountryDate.From(_date);
+        var state = _resources.GetOrCreateExpeditions(_world, _training.Data, today);
+        var entries = CountryReportView.Entries(state, _resources.GovernmentReport, _date.ElapsedMonths,
+            trip => () => _details.ShowDetails("遠征の帰還", CountryExpeditionRow.Details(state, trip, _resources.Roster, true)));
+        _report.Refresh(today, _resources.LastIncomeReceipt, _resources.Treasury, _resources.Wood, _resources.Ore, entries);
     }
 
     private void Refresh()
@@ -588,44 +489,11 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         {
             _pages[i].SetActive(i == (int)_page);
         }
-        _pageHeading.text = PageNames[(int)_page];
-        for (int i = 0; i < _headerDetails.Length; i++) _headerDetails[i].SetActive((int)_page == i + 1);
         UpdatePageControls();
-        _dateText.text = _page switch
-        {
-            Page.Budget => $"{FundingStart.Month}月分",
-            Page.Construction => $"{PlanningStart}着工",
-            _ => $"{_date.CurrentMonth}月{_date.CurrentDay}日"
-        };
-        string treasury = CountryResourceDisplay.Format(_page == Page.Income ? _resources.Treasury : _draft.TreasuryForecast);
-        _treasuryText.text = treasury;
-        _treasuryCaption.text = _page == Page.Income ? "国庫" : "計画後国庫";
         var receipt = _resources.LastIncomeReceipt;
-        _incomeTitle.text = "報告書";
-        _incomeState.text = receipt.Recorded ? $"{receipt.Month}月分・受取済み" : "まだ受取はない";
-        _taxGain.text = $"＋{CountryResourceDisplay.Format(receipt.Tax)}"; _woodGain.text = $"＋{CountryResourceDisplay.Format(receipt.Wood)}"; _oreGain.text = $"＋{CountryResourceDisplay.Format(receipt.Ore)}";
-        if (_taxStock != null) _taxStock.text = CountryResourceDisplay.Format(_resources.Treasury);
-        _woodStock.text = CountryResourceDisplay.Format(_resources.Wood); _oreStock.text = CountryResourceDisplay.Format(_resources.Ore);
-        if (_page == Page.Income) _expeditionReport?.Refresh();
-        _budgetTitle.text = $"{MonthLabel(FundingStart)} {FundingStart.Month}月の配分";
-        _constructionTitle.text = $"{MonthLabel(PlanningStart)} {PlanningStart.Month}月の建設";
-        _taxBudgetCaption.text = _monthlyFlow && _date.CurrentDay == 1 && receipt.Recorded ? "税収" : "税収見込";
-        _taxBudget.text = CountryResourceDisplay.Format(_draft.Tax);
-        _fundingTotal.text = CountryResourceDisplay.Format(_draft.FundingTotal);
-        _cashFlow.text = _draft.TreasuryUsed > 0
-            ? $"国庫から {CountryResourceDisplay.Format(_draft.TreasuryUsed)} 補填"
-            : $"国庫へ {CountryResourceDisplay.Format(_draft.RemainingTax)}";
-        _cashFlow.gameObject.SetActive(_draft.TreasuryUsed > 0 || _draft.RemainingTax != _draft.TreasuryForecast);
-        _cashFlow.color = CountryGovernmentTheme.Text;
-        _useTreasury.SetIsOnWithoutNotify(_draft.UseTreasury);
-        _treasuryToggleLabel.text = "国庫も使う";
-        _fundingBasis.text = $"100%の基準：{(_draft.UseTreasury ? "税収＋国庫" : "税収")} {CountryResourceDisplay.Format(_draft.FundingBasis)}　／　金色の区間で調整";
-        for (int i = 0; i < _budgetRows.Length; i++)
-        {
-            bool built = _draft.Level(i) > 0;
-            _budgetRows[i].gameObject.SetActive(built);
-            if (built) _budgetRows[i].Refresh(_draft.Funding(i), _draft.MaximumFunding(i), _draft.FundingBasis, FundingEffect(i));
-        }
+        if (_page == Page.Income) RefreshReport();
+        if (_page == Page.Budget)
+            _budget.Refresh(_draft, $"{MonthLabel(FundingStart)} {FundingStart.Month}月の予算", _monthlyFlow && _date.CurrentDay == 1 && receipt.Recorded ? "税収" : "税収見込", FundingEffect);
         RefreshConstruction();
         _training.Refresh();
         bool ordered = _building >= 0 && _draft.IsOrdered(_building);
@@ -643,7 +511,8 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         if (fallback)
         {
             _confirmFrame.color = Theme.Border;
-            _confirmIcon.sprite = _confirmIcons[(int)_page];
+            _confirmIcon.gameObject.SetActive(_page != Page.Budget);
+            if (_page != Page.Budget) _confirmIcon.sprite = _confirmIcons[(int)_page];
         }
 
         string notice = _feedback;
@@ -655,22 +524,6 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
                 notice = "配分に必要な資金が不足している";
                 error = true;
             }
-            else if (_page == Page.Construction)
-            {
-                if (_building < 0) notice = "施設を選ぶ";
-                else if (!ordered && !canConstruct)
-                {
-                    var cost = _draft.Cost(_building, _upgrade);
-                    string missing = _draft.TreasuryForecast < cost.Money ? $" 国庫 {CountryResourceDisplay.Format(cost.Money - _draft.TreasuryForecast)}" : "";
-                    if (_draft.WoodForecast < cost.Wood) missing += $" 木材 {CountryResourceDisplay.Format(cost.Wood - _draft.WoodForecast)}";
-                    if (_draft.OreForecast < cost.Ore) missing += $" 鉱石 {CountryResourceDisplay.Format(cost.Ore - _draft.OreForecast)}";
-                    notice = "不足：" + missing;
-                    error = true;
-                }
-                else if (_draft.OrderCount > 0) notice = _orderCount.text;
-            }
-            else if (_page == Page.Training)
-                notice = _training.CanStart ? $"{_training.SelectedCount}人・{_training.StartDate}開始" : "訓練対象を選ぶ";
         }
         SetNotice(notice, error);
     }
@@ -687,41 +540,28 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         if (_building < 0 || !_draft.IsCandidate(_building, _upgrade))
         {
             _building = -1;
-            for (int i = 0; i < _buildingRows.Length; i++) if (_draft.IsCandidate(i, _upgrade)) { _building = i; break; }
-        }
-        for (int i = 0; i < _buildingRows.Length; i++)
-        {
-            _buildingRows[i].gameObject.SetActive(_draft.IsCandidate(i, _upgrade));
-            _buildingRows[i].Refresh(_draft.IsOrdered(i) ? "計画済み" : _upgrade ? $"Lv.{_draft.Level(i)}" : "未建設", i == _building);
+            for (int i = 0; i < _data.Facilities.Length; i++) if (_draft.IsCandidate(i, _upgrade)) { _building = i; break; }
         }
         SetSelected(_upgradeButton, _upgrade); SetSelected(_newButton, !_upgrade);
-        _orderCount.text = $"建設計画 {_draft.OrderCount}件";
-        _constructionDetail.SetActive(_building >= 0);
-        _constructionEmpty.gameObject.SetActive(_building < 0);
-        _constructionEmpty.text = _upgrade ? "強化できる施設はない" : "新築できる施設はない";
-        if (_building < 0) return;
-        var facility = _data.Facilities[_building];
-        var cost = _draft.Cost(_building, _upgrade);
-        _constructionName.text = facility.Name;
-        _constructionSymbol.SetFacility(facility.Name);
-        _level.text = _upgrade ? $"Lv.{_draft.Level(_building)} → Lv.{_draft.Level(_building) + 1}" : "新築 Lv.1";
-        _moneyCost.text = CountryResourceDisplay.Format(cost.Money); _woodCost.text = CountryResourceDisplay.Format(cost.Wood); _oreCost.text = CountryResourceDisplay.Format(cost.Ore);
-        _months.text = $"{cost.Months}か月";
-        _constructionEffect.text = ConstructionEffect(facility);
+        var facility = _building < 0 ? null : _data.Facilities[_building];
+        int months = _building < 0 ? 0 : _draft.Cost(_building, _upgrade).Months;
+        _construction.Refresh(_draft, _data, $"{MonthLabel(PlanningStart)} {PlanningStart.Month}月の建設", _upgrade, _building,
+            PlanningStart.AddMonths(months).Month, facility == null ? null : ConstructionChanges(facility), facility?.Role);
     }
 
-    private string ConstructionEffect(CountryGovernmentFacility facility)
+    private CountryConstructionView.Change[] ConstructionChanges(CountryGovernmentFacility facility)
     {
-        if (_upgrade && facility.Name == CountryGovernmentData.SpiritSchool)
-        {
-            int spiritLevel = _draft.Level(_building);
-            int before = CountryGovernmentData.SpiritCPBonus(spiritLevel);
-            int after = CountryGovernmentData.SpiritCPBonus(spiritLevel + 1);
-            return $"全員の最大CP ＋{before} → ＋{after}";
-        }
-        if (!_upgrade || !facility.TrainingSchool) return facility.Role;
+        if (!_upgrade) return null;
         int level = _draft.Level(_building);
-        return $"訓練定員 {Mathf.Min(7, level + 2)}人 → {Mathf.Min(7, level + 3)}人 ／ 習得できる学校Lv {level} → {Mathf.Min(5, level + 1)}";
+        if (facility.Name == CountryGovernmentData.SpiritSchool)
+            return new[] { Change("全員の最大CP", $"+{CountryGovernmentData.SpiritCPBonus(level)}", $"+{CountryGovernmentData.SpiritCPBonus(level + 1)}") };
+        if (!facility.TrainingSchool) return null;
+        return new[] {
+            Change("訓練定員", $"{Mathf.Min(7, level + 2)}人", $"{Mathf.Min(7, level + 3)}人"),
+            Change("習得できる学校Lv", $"{level}", $"{Mathf.Min(5, level + 1)}")
+        };
+
+        static CountryConstructionView.Change Change(string label, string before, string after) => new() { Label = label, Before = before, After = after };
     }
 
     private string FundingEffect(int id)
@@ -733,35 +573,6 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         return $"最高段階の出現率　{chance:P0}";
     }
 
-    private void FundingDetails(int id)
-    {
-        var facility = _data.Facilities[id];
-        string effect = facility.Name == CountryGovernmentData.Blacksmith ? "\n" + FundingEffect(id) : "";
-        string role = facility.Role.Length == 0 ? "" : $"\n\n施設の役割\n{facility.Role}";
-        Details(facility.Name + "の配分", $"{MonthLabel(FundingStart)} {FundingStart}から適用\n最低必要額　{CountryResourceDisplay.Format(facility.Minimum)}\n今回の配分　{CountryResourceDisplay.Format(_draft.Funding(id))}\n追加配分　{CountryResourceDisplay.Format(Math.Max(0, _draft.Funding(id) - facility.Minimum))}{role}{effect}");
-    }
-    private void ConstructionDetails()
-    {
-        if (_building < 0) return;
-        var facility = _data.Facilities[_building]; var cost = _draft.Cost(_building, _upgrade);
-        string effect = ConstructionEffect(facility);
-        string role = effect.Length == 0 ? "" : $"\n\n完成後の役割\n{effect}";
-        Details(facility.Name + "の建設内容", $"{_level.text}\n{MonthLabel(PlanningStart)} {PlanningStart}着工 → {PlanningStart.AddMonths(cost.Months)}完成予定\n費用　{CountryResourceDisplay.Format(cost.Money)} ／ 木材 {CountryResourceDisplay.Format(cost.Wood)} ／ 鉱石 {CountryResourceDisplay.Format(cost.Ore)}\n工期　{cost.Months}か月{role}");
-    }
-    private void Details(string title, string body)
-    {
-        _detailReturnFocus = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-        _detailTitle.text = title; _detailBody.text = body;
-        _shell.interactable = _shell.blocksRaycasts = false;
-        _detailModal.SetActive(true); _detailClose.Select();
-    }
-    public void CloseDetails()
-    {
-        if (!_detailModal.activeSelf) return;
-        _detailModal.SetActive(false);
-        _shell.interactable = _shell.blocksRaycasts = true;
-        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_detailReturnFocus);
-    }
     private void Feedback(string message, bool error = false)
     {
         _feedback = message;
@@ -771,9 +582,9 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
 
     private void SetNotice(string message, bool error)
     {
-        _status.text = message;
+        if (!_status.gameObject.activeSelf && !string.IsNullOrEmpty(message)) _status.gameObject.SetActive(true);
+        if (_status.text != message) _status.text = message;
         _status.color = error ? Theme.Error : Theme.Text;
-        _status.gameObject.SetActive(!string.IsNullOrEmpty(message));
     }
     private static void SetSelected(UnityEngine.UI.Button button, bool selected)
     {

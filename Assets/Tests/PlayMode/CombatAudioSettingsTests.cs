@@ -163,6 +163,43 @@ public sealed class CombatAudioSettingsTests
         }
         yield return null;
     }
+
+    [UnityTest]
+    public IEnumerator AudioSettingsView_HasNoDevNoteAndTracksSafePanelInSafeArea()
+    {
+        var canvasObject = new GameObject("AudioSafeTestCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        var player = CombatAudioPlayer.Instance;
+        var flowObject = new GameObject("AudioSafeTestFlow", typeof(CombatBattleFlow));
+        try
+        {
+            CombatAudioSettingsView.Open(canvasObject.transform);
+            yield return null;
+            var view = canvasObject.GetComponentInChildren<CombatAudioSettingsView>();
+            Assert.That(view, Is.Not.Null);
+            foreach (var label in view.GetComponentsInChildren<TMPro.TMP_Text>(includeInactive: true))
+            {
+                Assert.That(label.text, Does.Not.Contain("今後追加"));
+                Assert.That(label.text, Does.Not.Contain("設定・試聴用"));
+            }
+
+            var safePanel = view.transform.Find("SafePanel") as RectTransform;
+            Assert.That(safePanel, Is.Not.Null);
+            var safeArea = canvasObject.GetComponent<CountrySafeArea>();
+            Assert.That(safeArea, Is.Not.Null);
+            var targets = (CountrySafeArea.Target[])typeof(CountrySafeArea)
+                .GetField("_targets", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .GetValue(safeArea);
+            Assert.That(targets.Any(target => target.Rect == safePanel), Is.True);
+        }
+        finally
+        {
+            Object.Destroy(canvasObject);
+            Object.Destroy(flowObject);
+        }
+        yield return null;
+    }
+
     [UnityTest]
     public IEnumerator ClosingAudioUiAndBattleAfterPlayerDestruction_DoesNotRecreateAudioHost()
     {

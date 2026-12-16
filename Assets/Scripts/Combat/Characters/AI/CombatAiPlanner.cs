@@ -306,11 +306,11 @@ public static partial class CombatAiPlanner
         bool hasHighGroundCandidate = usesHighGround &&
             (context.HighGroundCandidates.Count > 0 || context.HighGroundRegions.Count > 0);
         bool usesTagalongTarget = personality != null && personality.Kind == CombatAiPersonalityKind.Tagalong &&
-            context.MarkedStoneAttacker == null &&
+            ChasedStoneAttacker(context) == null &&
             tagalongLeader.Character != null && tagalongLeader.Objective == state &&
             TryCreateTagalongTarget(context, tagalongLeader, out moveTarget);
         bool usesRevengeTarget = personality != null && personality.Kind == CombatAiPersonalityKind.Avenger &&
-            context.MarkedStoneAttacker == null &&
+            ChasedStoneAttacker(context) == null &&
             revengeTarget.Character != null && state == CombatObjective.AttackEnemy;
         CombatMoveTarget highGroundTarget = CombatMoveTarget.None;
         CombatMoveTarget previousHighGroundTarget = usesHighGround
@@ -368,7 +368,7 @@ public static partial class CombatAiPlanner
                         focusEnemy,
                         focusCommitmentRemainingSeconds,
                         personality != null && personality.Kind == CombatAiPersonalityKind.BattleJunkie,
-                        context.MarkedStoneAttacker,
+                        ChasedStoneAttacker(context),
                         seekHighGround: !usesHighGround,
                         out actionCode);
                     break;
@@ -386,8 +386,8 @@ public static partial class CombatAiPlanner
             : null;
         Character preferredTarget = tauntTarget != null
             ? tauntTarget
-            : state == CombatObjective.AttackEnemy && context.MarkedStoneAttacker != null
-                ? context.MarkedStoneAttacker
+            : state == CombatObjective.AttackEnemy && ChasedStoneAttacker(context) != null
+                ? ChasedStoneAttacker(context)
                 : personality != null && personality.Kind == CombatAiPersonalityKind.Tagalong
                     ? tagalongLeader.IntendedTarget
                     : personality != null && personality.Kind == CombatAiPersonalityKind.Avenger
@@ -1195,11 +1195,16 @@ public static partial class CombatAiPlanner
         return false;
     }
 
+    // 敵魔石の近くから自軍魔石へ戻らない規則を、防衛目的以外の追跡にも適用するため。
+    private static Character ChasedStoneAttacker(CombatAiContext context) =>
+        context != null && (!context.HasOwnStonePosition || CanDefendOwnStone(context)) ? context.MarkedStoneAttacker : null;
+
     private static bool HasMarkedStoneAttacker(CombatAiContext context)
     {
-        if (context == null || context.MarkedStoneAttacker == null) return false;
+        Character attacker = ChasedStoneAttacker(context);
+        if (attacker == null) return false;
 
-        CombatCharacterIntel marked = context.FindEnemyIntel(context.MarkedStoneAttacker);
+        CombatCharacterIntel marked = context.FindEnemyIntel(attacker);
         return marked.Character != null && marked.IsAlive && marked.HasKnownPosition;
     }
 

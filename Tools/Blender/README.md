@@ -18,13 +18,13 @@
 
 | 欲しい素材 | 生成スクリプト |
 |---|---|
+| 作り直し中の街の見本（住宅・酒場・天文台・道・小物） | `Town/`（手順は `Town/README.md`） |
 | 初期デフォルメ版 | `generate_kingdom_buildings.py` |
 | リアル寄りの城・民家・3色の城壁 | `generate_realistic_fantasy_buildings.py` |
 | 酒場・診療所・衛兵所 | `generate_fantasy_town_facilities.py` |
 | カジノ・美術館・闘技場 | `generate_fantasy_culture_facilities.py` |
 | 図書館・広場・天文台 | `generate_fantasy_civic_facilities.py` |
-| 以前の歓楽街の街区案 | `generate_fantasy_entertainment_district.py` |
-| 新しく作った歓楽街の4建物 | `generate_fantasy_nightlife_buildings.py` |
+| 役割の無い4建物（演芸館・中庭館・舞踏館・仮面のサロン） | `generate_fantasy_nightlife_buildings.py` |
 | 道・境界・生活小物34種類 | `generate_fantasy_town_props.py` |
 | 環境素材の比較セット | `generate_environment_models.py` |
 | 自然な樹木・岩のバリエーション | `generate_natural_tree_variants.py` / `generate_natural_rock_variants.py` |

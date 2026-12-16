@@ -1,52 +1,37 @@
+using System;
 using System.Collections.Generic;
-using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class CombatBattleResultView : MonoBehaviour
 {
-    private const string SummaryRootName = "BattleSummary";
-    private const float CardWidth = 720f;
-    private const float CardHeight = 620f;
-    private const float TeamCardScale = 1.2f;
-    private const float PersonalityColumnWidth = 110f;
-    private const float NameColumnWidth = 170f;
-    private const float WeaponColumnWidth = 70f;
-    private const float MetricColumnWidth = 54f;
-    private const float SupportNameColumnWidth = 135f;
-    private const float SupportEffectColumnWidth = 220f;
-    private const float SupportUsageColumnWidth = 160f;
-    private const float SupportDurationColumnWidth = 145f;
+    private const float BannerY = 404f, ButtonY = -474f;
+    private static readonly Vector2 CountryResultSize = new(1920f, 1080f);
+    private static readonly Vector2 TitlePosition = new(0f, 300f), TitleSize = new(1760f, 64f);
+    private static readonly Color Gold = new(1f, .84f, .42f), GoldDeep = new(.86f, .55f, .14f);
+    private static readonly Color Crimson = new(.96f, .55f, .5f);
 
-    private sealed class RowUi
-    {
-        public GameObject Root { get; set; }
-        public List<TMP_Text> Cells { get; } = new List<TMP_Text>();
-    }
-
-    private sealed class TeamUi
-    {
-        public TMP_Text Header { get; set; }
-        public RectTransform Rows { get; set; }
-        public RowUi HeaderRow { get; set; }
-        public RowUi TotalRow { get; set; }
-        public TMP_Text SupportSummaryText { get; set; }
-        public TMP_Text SupportDurationText { get; set; }
-        public RectTransform SupportRows { get; set; }
-    }
-
-    private static readonly Vector2 CountryResultSize = new(1920, 1080);
-    private RectTransform _summaryRoot, _safeViewport, _scaledContent, _countryTitle;
+    private RectTransform _safeViewport, _scaledContent, _titleRect;
     private TMP_FontAsset _font;
     private Material _fontMaterial;
-    private TeamUi _allyUi;
-    private TeamUi _enemyUi;
+    private CombatCountryResultPanel _country;
+    private RectTransform _banner, _bandRoot, _rays, _button;
+    private RectTransform[] _sparks;
+    private readonly List<Graphic> _bands = new(), _flashes = new(), _lines = new();
+    private TextMeshProUGUI _outcome;
+    private TMP_Text _title;
+    private CanvasGroup _buttonGroup;
+    private Image _shade;
+    private float _titleSize, _shownAt = -1f;
+    private bool _victory;
+    private bool _built;
 
     public void EnsureBuilt()
     {
-        if (_summaryRoot != null) return;
+        if (_built) return;
 
         TMP_Text sourceText = GetComponentInChildren<TMP_Text>(includeInactive: true);
         if (sourceText == null)
@@ -57,19 +42,16 @@ public sealed class CombatBattleResultView : MonoBehaviour
 
         _font = sourceText.font;
         _fontMaterial = sourceText.fontSharedMaterial;
-        _summaryRoot = CreateRoot();
-        _allyUi = CreateTeamUi("AlliesCard", "味方", new Vector2(-450f, -20f), new Color(0.08f, 0.16f, 0.26f, 0.96f));
-        _enemyUi = CreateTeamUi("EnemiesCard", "敵", new Vector2(450f, -20f), new Color(0.26f, 0.12f, 0.12f, 0.96f));
+        _titleRect = transform.Find("ResultTitle") as RectTransform;
+        _title = _titleRect != null ? _titleRect.GetComponent<TMP_Text>() : null;
+        if (_title != null) _titleSize = _title.fontSize;
 
-        MoveChild("ResultTitle", new Vector2(0f, 450f));
-        MoveChild("BackToSelectionButton", new Vector2(0f, -490f));
-        _summaryRoot.gameObject.SetActive(false);
-    }
+        _shade = Stretch(new GameObject("ResultShade", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>(), transform)
+            .GetComponent<Image>();
+        _shade.transform.SetAsFirstSibling();
+        _shade.color = Color.clear;
+        _shade.raycastTarget = false;
 
-    public void RespectCountryBattleSafeArea()
-    {
-        EnsureBuilt();
-        if (_summaryRoot == null) return;
         _safeViewport = new GameObject("Safe Content", typeof(RectTransform)).GetComponent<RectTransform>();
         _safeViewport.SetParent(transform, false);
         _safeViewport.anchorMin = Vector2.zero;
@@ -80,620 +62,325 @@ public sealed class CombatBattleResultView : MonoBehaviour
         _scaledContent = new GameObject("Result Content", typeof(RectTransform)).GetComponent<RectTransform>();
         _scaledContent.SetParent(_safeViewport, false);
         _scaledContent.sizeDelta = CountryResultSize;
-        _summaryRoot.SetParent(_scaledContent, false);
-        _countryTitle = transform.Find("ResultTitle") as RectTransform;
-        _countryTitle?.SetParent(_scaledContent, false);
-        transform.Find("BackToSelectionButton")?.SetParent(_scaledContent, false);
+
+        BuildBanner();
+        _country = new CombatCountryResultPanel(_scaledContent, _font, _fontMaterial);
+
+        if (_titleRect != null)
+        {
+            _titleRect.SetParent(_scaledContent, false);
+            _titleRect.anchoredPosition = TitlePosition;
+        }
+
+        _button = transform.Find("BackToSelectionButton") as RectTransform;
+        if (_button != null)
+        {
+            _button.SetParent(_scaledContent, false);
+            _button.anchoredPosition = new Vector2(0f, ButtonY);
+            StyleButton();
+        }
+
+        _banner.gameObject.SetActive(false);
+        _built = true;
+    }
+
+    public void RespectCountryBattleSafeArea()
+    {
+        EnsureBuilt();
     }
 
     internal void SetCountryTitleLayout(bool forMessage)
     {
-        if (_countryTitle == null) return;
-        _countryTitle.anchoredPosition = forMessage ? Vector2.zero : new Vector2(0f, 450f);
-        _countryTitle.sizeDelta = forMessage ? new Vector2(1440f, 220f) : new Vector2(1760f, 100f);
+        if (_titleRect == null) return;
+        _titleRect.anchoredPosition = forMessage ? Vector2.zero : TitlePosition;
+        _titleRect.sizeDelta = forMessage ? new Vector2(1440f, 220f) : TitleSize;
+        if (forMessage) RestoreTitle();
     }
 
     private void LateUpdate()
     {
-        if (_safeViewport == null) return;
-        var size = _safeViewport.rect.size;
+        ApplySafeScale();
+
+        if (_shownAt >= 0f)
+        {
+            float elapsed = Time.unscaledTime - _shownAt;
+            if (elapsed > 0.15f && elapsed < 1.35f && Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
+            {
+                _shownAt = Time.unscaledTime - 2.0f;
+                elapsed = 2.0f;
+            }
+            Animate(elapsed);
+        }
+    }
+
+    private void ApplySafeScale()
+    {
+        if (_safeViewport == null || _scaledContent == null) return;
+
+        Vector2 size = _safeViewport.rect.size;
         float scale = Mathf.Min(1f, size.x / CountryResultSize.x, size.y / CountryResultSize.y);
         if (scale > 0f) _scaledContent.localScale = Vector3.one * scale;
     }
 
-    public void Show(CombatBattleResult result)
+    public void Show(
+        CombatBattleResult result,
+        bool victory,
+        CountryBattle battle = null,
+        Func<WeaponKind, Sprite> resolveWeaponSprite = null)
     {
         EnsureBuilt();
-        if (_summaryRoot == null || result == null) return;
+        if (_country == null) return;
 
-        PopulateTeam(_allyUi, result.Allies);
-        PopulateTeam(_enemyUi, result.Enemies);
-        _summaryRoot.gameObject.SetActive(true);
+        _victory = victory;
+        StyleOutcome();
+        _banner.gameObject.SetActive(true);
+        _country.Show(result, battle, victory, resolveWeaponSprite);
+        if (_title != null)
+        {
+            _title.fontSize = 40f;
+            _titleRect.sizeDelta = TitleSize;
+        }
+
+        if (_buttonGroup != null)
+        {
+            _buttonGroup.alpha = 0f;
+            _buttonGroup.interactable = _buttonGroup.blocksRaycasts = false;
+        }
+        ApplySafeScale();
+        _shownAt = Time.unscaledTime;
+        Animate(0f);
     }
 
     public void Clear()
     {
-        if (_summaryRoot != null)
+        if (!_built) return;
+        _banner.gameObject.SetActive(false);
+        _country?.Hide();
+        _shade.color = Color.clear;
+        _shownAt = -1f;
+        RestoreTitle();
+        if (_button != null)
         {
-            _summaryRoot.gameObject.SetActive(false);
+            _button.localScale = Vector3.one;
+            if (_buttonGroup != null)
+            {
+                _buttonGroup.alpha = 1f;
+                _buttonGroup.interactable = _buttonGroup.blocksRaycasts = true;
+            }
         }
     }
 
-    private RectTransform CreateRoot()
+    private void RestoreTitle()
     {
-        GameObject rootObject = new GameObject(
-            SummaryRootName,
-            typeof(RectTransform),
-            typeof(Image));
-        RectTransform root = rootObject.GetComponent<RectTransform>();
-        root.SetParent(transform, false);
-        root.anchorMin = new Vector2(0.5f, 0.5f);
-        root.anchorMax = new Vector2(0.5f, 0.5f);
-        root.pivot = new Vector2(0.5f, 0.5f);
-        root.anchoredPosition = new Vector2(0f, -10f);
-        root.sizeDelta = new Vector2(1800f, 860f);
-
-        Image image = root.GetComponent<Image>();
-        image.color = new Color(0f, 0f, 0f, 0.22f);
-        image.raycastTarget = false;
-        return root;
+        if (_title == null) return;
+        _title.fontSize = _titleSize;
+        _title.alpha = 1f;
     }
 
-    private TeamUi CreateTeamUi(
-        string objectName,
-        string teamName,
-        Vector2 anchoredPosition,
-        Color cardColor)
+    public static int MvpIndex(IReadOnlyList<CombatBattleCharacterResult> characters)
     {
-        GameObject cardObject = new GameObject(
-            objectName,
-            typeof(RectTransform),
-            typeof(Image),
-            typeof(VerticalLayoutGroup));
-        RectTransform card = cardObject.GetComponent<RectTransform>();
-        card.SetParent(_summaryRoot, false);
-        card.anchorMin = new Vector2(0.5f, 0.5f);
-        card.anchorMax = new Vector2(0.5f, 0.5f);
-        card.pivot = new Vector2(0.5f, 0.5f);
-        card.anchoredPosition = anchoredPosition;
-        card.sizeDelta = new Vector2(CardWidth, CardHeight);
-        card.localScale = Vector3.one * TeamCardScale;
-
-        Image image = cardObject.GetComponent<Image>();
-        image.color = cardColor;
-        image.raycastTarget = false;
-
-        VerticalLayoutGroup layout = cardObject.GetComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(14, 14, 12, 12);
-        layout.spacing = 5f;
-        layout.childAlignment = TextAnchor.UpperCenter;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = false;
-
-        var teamUi = new TeamUi
+        int best = -1, bestScore = 0;
+        for (int i = 0; i < characters.Count; i++)
         {
-            Header = CreateLabel(card, "TeamHeader", teamName, 21f, TextAlignmentOptions.Left, 34f, Color.white),
-        };
-        teamUi.HeaderRow = CreateRow(card, "HeaderRow", isHeader: true, rowColor: new Color(0f, 0f, 0f, 0.18f));
-
-        teamUi.Rows = CreateScrollableRows(card, "Rows", spacing: 3f);
-
-        teamUi.TotalRow = CreateRow(card, "TotalRow", isHeader: false, rowColor: new Color(0f, 0f, 0f, 0.26f));
-        CreateLabel(
-            card,
-            "SupportHeader",
-            "支援・弱体",
-            16f,
-            TextAlignmentOptions.Left,
-            24f,
-            new Color(1f, 1f, 1f, 0.92f));
-        teamUi.SupportSummaryText = CreateLabel(
-            card,
-            "SupportSummary",
-            string.Empty,
-            14f,
-            TextAlignmentOptions.Left,
-            22f,
-            new Color(1f, 1f, 1f, 0.86f));
-        teamUi.SupportSummaryText.richText = true;
-        teamUi.SupportDurationText = CreateLabel(
-            card,
-            "SupportDuration",
-            string.Empty,
-            14f,
-            TextAlignmentOptions.Left,
-            22f,
-            new Color(1f, 1f, 1f, 0.86f));
-        teamUi.SupportDurationText.richText = true;
-
-        RowUi supportHeader = CreateSupportRow(card, "SupportHeaderRow", true, new Color(0f, 0f, 0f, 0.18f));
-        SetSupportRowValues(supportHeader, new[] { "名前", "付与内容", "使用量", "累積効果時間" });
-
-        teamUi.SupportRows = CreateScrollableRows(card, "SupportRows", spacing: 2f);
-        return teamUi;
-    }
-
-    private static RectTransform CreateScrollableRows(
-        Transform parent,
-        string objectName,
-        float spacing)
-    {
-        GameObject scrollObject = new GameObject(
-            objectName,
-            typeof(RectTransform),
-            typeof(ScrollRect),
-            typeof(LayoutElement));
-        RectTransform scrollRectTransform = scrollObject.GetComponent<RectTransform>();
-        scrollRectTransform.SetParent(parent, false);
-        scrollObject.GetComponent<LayoutElement>().flexibleHeight = 1f;
-
-        GameObject viewportObject = new GameObject(
-            "Viewport",
-            typeof(RectTransform),
-            typeof(Image),
-            typeof(RectMask2D));
-        RectTransform viewport = viewportObject.GetComponent<RectTransform>();
-        viewport.SetParent(scrollRectTransform, false);
-        viewport.anchorMin = Vector2.zero;
-        viewport.anchorMax = Vector2.one;
-        viewport.offsetMin = Vector2.zero;
-        viewport.offsetMax = Vector2.zero;
-        Image viewportImage = viewportObject.GetComponent<Image>();
-        viewportImage.color = Color.clear;
-
-        GameObject contentObject = new GameObject(
-            "Content",
-            typeof(RectTransform),
-            typeof(VerticalLayoutGroup),
-            typeof(ContentSizeFitter));
-        RectTransform content = contentObject.GetComponent<RectTransform>();
-        content.SetParent(viewport, false);
-        content.anchorMin = new Vector2(0f, 1f);
-        content.anchorMax = new Vector2(1f, 1f);
-        content.pivot = new Vector2(0.5f, 1f);
-        content.offsetMin = Vector2.zero;
-        content.offsetMax = Vector2.zero;
-
-        VerticalLayoutGroup contentLayout = contentObject.GetComponent<VerticalLayoutGroup>();
-        contentLayout.spacing = spacing;
-        contentLayout.childAlignment = TextAnchor.UpperCenter;
-        contentLayout.childControlWidth = true;
-        contentLayout.childControlHeight = true;
-        contentLayout.childForceExpandWidth = true;
-        contentLayout.childForceExpandHeight = false;
-
-        ContentSizeFitter contentFitter = contentObject.GetComponent<ContentSizeFitter>();
-        contentFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        ScrollRect scroll = scrollObject.GetComponent<ScrollRect>();
-        scroll.viewport = viewport;
-        scroll.content = content;
-        scroll.horizontal = false;
-        scroll.vertical = true;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        return content;
-    }
-
-    private RowUi CreateRow(Transform parent, string objectName, bool isHeader, Color rowColor)
-    {
-        GameObject rowObject = new GameObject(
-            objectName,
-            typeof(RectTransform),
-            typeof(Image),
-            typeof(HorizontalLayoutGroup),
-            typeof(LayoutElement));
-        RectTransform row = rowObject.GetComponent<RectTransform>();
-        row.SetParent(parent, false);
-
-        Image image = rowObject.GetComponent<Image>();
-        image.color = rowColor;
-        image.raycastTarget = false;
-
-        HorizontalLayoutGroup layout = rowObject.GetComponent<HorizontalLayoutGroup>();
-        layout.padding = new RectOffset(6, 6, 3, 3);
-        layout.spacing = 3f;
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = false;
-        layout.childForceExpandHeight = false;
-
-        LayoutElement rowElement = rowObject.GetComponent<LayoutElement>();
-        rowElement.preferredHeight = isHeader ? 38f : 32f;
-
-        var rowUi = new RowUi { Root = rowObject };
-        string[] labels = { "名前", "性格", "武器", "キャラ\n与ダメ", "魔石\n与ダメ", "被ダメ", "回復", "撃破", "死亡" };
-        for (int i = 0; i < labels.Length; i++)
-        {
-            TextAlignmentOptions alignment = i <= 1
-                ? TextAlignmentOptions.Left
-                : (isHeader ? TextAlignmentOptions.Center : TextAlignmentOptions.Right);
-            rowUi.Cells.Add(CreateCell(
-                row,
-                labels[i],
-                alignment,
-                isHeader,
-                i == 0,
-                i == 1,
-                i == 2));
+            var character = characters[i];
+            int score = character.DamageDealt
+                + character.MagicStoneDamage
+                + character.HealingDone
+                + character.DamagePrevented
+                + (character.SupportSummary.BuffActivationCount + character.SupportSummary.DebuffActivationCount) * 25;
+            if (score > bestScore)
+            {
+                best = i;
+                bestScore = score;
+            }
         }
 
-        return rowUi;
+        return best;
     }
 
-    private RowUi CreateSupportRow(Transform parent, string objectName, bool isHeader, Color rowColor)
+    private void Animate(float time)
     {
-        GameObject rowObject = new GameObject(
-            objectName,
-            typeof(RectTransform),
-            typeof(Image),
-            typeof(HorizontalLayoutGroup),
-            typeof(LayoutElement));
-        RectTransform row = rowObject.GetComponent<RectTransform>();
-        row.SetParent(parent, false);
-
-        Image image = rowObject.GetComponent<Image>();
-        image.color = rowColor;
-        image.raycastTarget = false;
-
-        HorizontalLayoutGroup layout = rowObject.GetComponent<HorizontalLayoutGroup>();
-        layout.padding = new RectOffset(6, 6, 2, 2);
-        layout.spacing = 4f;
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = false;
-        layout.childForceExpandHeight = false;
-
-        LayoutElement rowElement = rowObject.GetComponent<LayoutElement>();
-        rowElement.preferredHeight = isHeader ? 25f : 24f;
-
-        var rowUi = new RowUi { Root = rowObject };
-        rowUi.Cells.Add(CreateSupportCell(row, "名前", isHeader, SupportNameColumnWidth, TextAlignmentOptions.Left));
-        rowUi.Cells.Add(CreateSupportCell(row, "付与内容", isHeader, SupportEffectColumnWidth, TextAlignmentOptions.Left));
-        rowUi.Cells.Add(CreateSupportCell(row, "使用量", isHeader, SupportUsageColumnWidth, TextAlignmentOptions.Right));
-        rowUi.Cells.Add(CreateSupportCell(row, "累積効果時間", isHeader, SupportDurationColumnWidth, TextAlignmentOptions.Right));
-        return rowUi;
-    }
-
-    private TMP_Text CreateSupportCell(
-        Transform parent,
-        string textValue,
-        bool isHeader,
-        float width,
-        TextAlignmentOptions alignment)
-    {
-        GameObject cellObject = new GameObject(
-            "Cell",
-            typeof(RectTransform),
-            typeof(TextMeshProUGUI),
-            typeof(LayoutElement));
-        RectTransform cell = cellObject.GetComponent<RectTransform>();
-        cell.SetParent(parent, false);
-
-        LayoutElement element = cellObject.GetComponent<LayoutElement>();
-        element.minWidth = width;
-        element.preferredWidth = width;
-
-        TextMeshProUGUI text = cellObject.GetComponent<TextMeshProUGUI>();
-        text.font = _font;
-        text.fontSharedMaterial = _fontMaterial;
-        text.text = textValue;
-        text.fontSize = isHeader ? 13f : 13.5f;
-        text.alignment = alignment;
-        text.color = Color.white;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.overflowMode = TextOverflowModes.Ellipsis;
-        text.raycastTarget = false;
-        text.richText = true;
-        return text;
-    }
-
-    private TMP_Text CreateCell(
-        Transform parent,
-        string textValue,
-        TextAlignmentOptions alignment,
-        bool isHeader,
-        bool isName,
-        bool isPersonality,
-        bool isWeapon)
-    {
-        GameObject cellObject = new GameObject(
-            "Cell",
-            typeof(RectTransform),
-            typeof(TextMeshProUGUI),
-            typeof(LayoutElement));
-        RectTransform cell = cellObject.GetComponent<RectTransform>();
-        cell.SetParent(parent, false);
-
-        LayoutElement element = cellObject.GetComponent<LayoutElement>();
-        if (isName)
+        _shade.color = _victory
+            ? new Color(0f, 0f, 0f, .52f * Out((time - .08f) / .40f))
+            : new Color(.08f, .02f, .03f, .62f * Out((time - .08f) / .45f));
+        _bandRoot.localScale = new Vector3(1f, Out((time - .22f) / .22f), 1f);
+        float flash = time < .32f ? 0f : Mathf.Clamp01(1f - (time - .32f) / .42f);
+        foreach (var graphic in _flashes) graphic.color = new Color(1f, 1f, 1f, .8f * flash);
+        float pop = Mathf.Clamp01((time - .28f) / .40f);
+        if (_victory)
         {
-            element.preferredWidth = NameColumnWidth;
-            element.flexibleWidth = 1f;
-        }
-        else if (isPersonality)
-        {
-            element.minWidth = PersonalityColumnWidth;
-            element.preferredWidth = PersonalityColumnWidth;
-        }
-        else if (isWeapon)
-        {
-            element.minWidth = WeaponColumnWidth;
-            element.preferredWidth = WeaponColumnWidth;
+            _outcome.rectTransform.localScale = Vector3.one * Mathf.LerpUnclamped(2f, 1f, Back(pop));
+            _outcome.rectTransform.anchoredPosition = Vector2.zero;
+            var rays = _rays.GetComponent<Graphic>();
+            rays.color = new Color(Gold.r, Gold.g, Gold.b, .2f * Mathf.Clamp01((time - .35f) / .6f));
+            _rays.localEulerAngles = new Vector3(0f, 0f, -time * 6f);
+            for (int i = 0; i < _sparks.Length; i++)
+            {
+                float phase = Mathf.Repeat(time * .32f + i * .171f, 1f);
+                var spark = _sparks[i];
+                spark.anchoredPosition = new Vector2(spark.anchoredPosition.x, -40f + phase * 150f);
+                spark.GetComponent<Graphic>().color = new Color(Gold.r, Gold.g, Gold.b, Mathf.Sin(phase * Mathf.PI) * Mathf.Clamp01((time - .45f) / .4f));
+            }
         }
         else
         {
-            element.minWidth = MetricColumnWidth;
-            element.preferredWidth = MetricColumnWidth;
+            float settled = Out(pop);
+            _outcome.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.16f, 1f, settled);
+            _outcome.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Lerp(22f, 0f, settled));
         }
 
-        TextMeshProUGUI text = cellObject.GetComponent<TextMeshProUGUI>();
-        text.font = _font;
-        text.fontSharedMaterial = _fontMaterial;
-        text.text = textValue;
-        text.fontSize = isHeader ? 16f : 17f;
-        text.alignment = alignment;
-        text.color = Color.white;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.overflowMode = isName || isPersonality
-            ? TextOverflowModes.Ellipsis
-            : TextOverflowModes.Overflow;
-        text.raycastTarget = false;
-        return text;
+        _outcome.alpha = Mathf.Clamp01(pop * 3f);
+        if (_title != null) _title.alpha = Mathf.Clamp01((time - .45f) / .30f);
+        _country?.Animate(time);
+        if (_button == null) return;
+        float press = Mathf.Clamp01((time - 1.05f) / .30f);
+        _button.localScale = Vector3.one * Mathf.LerpUnclamped(.75f, 1f, Back(press));
+        if (_buttonGroup != null)
+        {
+            _buttonGroup.alpha = press;
+            bool ready = time >= 1.05f;
+            _buttonGroup.interactable = ready;
+            _buttonGroup.blocksRaycasts = ready;
+        }
     }
 
-    private TMP_Text CreateLabel(
-        Transform parent,
-        string objectName,
-        string textValue,
-        float fontSize,
-        TextAlignmentOptions alignment,
-        float height,
-        Color color)
+    private static float Out(float t)
     {
-        GameObject textObject = new GameObject(
-            objectName,
-            typeof(RectTransform),
-            typeof(TextMeshProUGUI),
-            typeof(LayoutElement));
-        RectTransform rect = textObject.GetComponent<RectTransform>();
+        t = Mathf.Clamp01(t);
+        return 1f - (1f - t) * (1f - t) * (1f - t);
+    }
+
+    private static float Back(float t)
+    {
+        t = Mathf.Clamp01(t) - 1f;
+        return t * t * (2.7f * t + 1.7f) + 1f;
+    }
+
+    private void BuildBanner()
+    {
+        _banner = Node("OutcomeBanner", _scaledContent);
+        _banner.anchoredPosition = new Vector2(0f, BannerY);
+        _banner.sizeDelta = new Vector2(1920f, 180f);
+        _rays = Node("Rays", _banner);
+        _rays.sizeDelta = new Vector2(1500f, 1500f);
+        _rays.gameObject.AddComponent<CountryRaysGraphic>().raycastTarget = false;
+        _bandRoot = Node("Band", _banner);
+        _bandRoot.sizeDelta = new Vector2(1920f, 132f);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            _bands.Add(Half(_bandRoot, "Face", side, 0f, 960f, 132f, 0f));
+            _lines.Add(Half(_bandRoot, "TopLine", side, 66f, 900f, 4f, 0f));
+            _lines.Add(Half(_bandRoot, "BottomLine", side, -66f, 900f, 4f, 0f));
+            _flashes.Add(Half(_bandRoot, "Flash", side, 0f, 760f, 132f, 0f));
+            _lines.Add(Half(_banner, "Rule", side, 0f, 300f, 3f, 230f));
+            var gem = Node("Gem", _banner).gameObject.AddComponent<Image>();
+            gem.rectTransform.anchoredPosition = new Vector2(212f * side, 0f);
+            gem.rectTransform.sizeDelta = new Vector2(20f, 20f);
+            gem.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+            gem.raycastTarget = false;
+            _lines.Add(gem);
+        }
+
+        _sparks = new RectTransform[14];
+        for (int i = 0; i < _sparks.Length; i++)
+        {
+            var spark = Node("Spark", _banner).gameObject.AddComponent<Image>();
+            spark.raycastTarget = false;
+            float size = 8f + (i * 7 % 5) * 3f;
+            spark.rectTransform.sizeDelta = new Vector2(size, size);
+            spark.rectTransform.anchoredPosition = new Vector2(-660f + 1320f * ((i * 0.618f) % 1f), 0f);
+            spark.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+            _sparks[i] = spark.rectTransform;
+        }
+
+        _outcome = Node("Outcome", _banner).gameObject.AddComponent<TextMeshProUGUI>();
+        _outcome.font = _font;
+        _outcome.fontSharedMaterial = _fontMaterial;
+        _outcome.rectTransform.sizeDelta = new Vector2(400f, 170f);
+        _outcome.fontSize = 112f;
+        _outcome.fontStyle = FontStyles.Bold;
+        _outcome.characterSpacing = 24f;
+        _outcome.alignment = TextAlignmentOptions.Center;
+        _outcome.textWrappingMode = TextWrappingModes.NoWrap;
+        _outcome.overflowMode = TextOverflowModes.Overflow;
+        _outcome.enableVertexGradient = true;
+        _outcome.raycastTarget = false;
+    }
+
+    private static Graphic Half(Transform parent, string name, float side, float y, float width, float height, float start)
+    {
+        var half = Node(name, parent);
+        half.pivot = new Vector2(0f, .5f);
+        half.anchoredPosition = new Vector2(start * side, y);
+        half.sizeDelta = new Vector2(width, height);
+        half.localScale = new Vector3(side, 1f, 1f);
+        var graphic = half.gameObject.AddComponent<CountrySlantGraphic>();
+        graphic.raycastTarget = false;
+        graphic.Configure(0f, 0f);
+        return graphic;
+    }
+
+    private void StyleOutcome()
+    {
+        _outcome.text = _victory ? "勝利" : "敗北";
+        var light = _victory ? new Color(1f, .97f, .82f) : new Color(1f, .86f, .84f);
+        var deep = _victory ? GoldDeep : Crimson;
+        _outcome.colorGradient = new VertexGradient(light, light, deep, deep);
+        var face = _victory ? new Color(.3f, .19f, .04f, .94f) : new Color(.24f, .05f, .07f, .94f);
+        foreach (var band in _bands) band.color = face;
+        foreach (var line in _lines) line.color = _victory ? Gold : Crimson;
+        _rays.gameObject.SetActive(_victory);
+        foreach (var spark in _sparks) spark.gameObject.SetActive(_victory);
+    }
+
+    private void StyleButton()
+    {
+        _button.sizeDelta = new Vector2(460f, 92f);
+        _buttonGroup = _button.gameObject.GetComponent<CanvasGroup>() ?? _button.gameObject.AddComponent<CanvasGroup>();
+        var button = _button.GetComponent<Button>();
+        if (button != null)
+        {
+            CombatHudTheme.StyleButton(button, active: true);
+            var colors = button.colors;
+            colors.normalColor = new Color(.94f, .74f, .28f);
+            colors.highlightedColor = new Color(1f, .84f, .42f);
+            colors.pressedColor = new Color(.78f, .58f, .18f);
+            colors.selectedColor = new Color(.98f, .80f, .36f);
+            colors.disabledColor = new Color(.45f, .40f, .30f, .8f);
+            button.colors = colors;
+        }
+        else
+        {
+            var face = _button.GetComponent<Image>();
+            if (face != null) CombatHudTheme.ApplyRoundedFill(face, new Color(.94f, .74f, .28f));
+        }
+
+        CombatHudTheme.EnsureBorderFrame(_button, new Color(1f, .92f, .64f, .9f));
+        CombatHudTheme.EnsureShadow(_button.gameObject, yOffset: -4f, alpha: 0.45f);
+        var label = _button.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            label.fontSize = 36f;
+            label.fontStyle = FontStyles.Bold;
+            label.color = new Color(.20f, .11f, .02f);
+        }
+
+        CountryShine.Attach(_button);
+    }
+
+    private static RectTransform Node(string name, Transform parent)
+    {
+        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
         rect.SetParent(parent, false);
-
-        LayoutElement element = textObject.GetComponent<LayoutElement>();
-        element.preferredHeight = height;
-
-        TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
-        text.font = _font;
-        text.fontSharedMaterial = _fontMaterial;
-        text.text = textValue;
-        text.fontSize = fontSize;
-        text.alignment = alignment;
-        text.color = color;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.overflowMode = TextOverflowModes.Ellipsis;
-        text.raycastTarget = false;
-        return text;
+        return rect;
     }
 
-    private void PopulateTeam(TeamUi teamUi, CombatBattleTeamResult result)
+    private static RectTransform Stretch(RectTransform rect, Transform parent)
     {
-        teamUi.Header.text = string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}    魔石HP {1}/{2}",
-            result.Team == CombatTeam.Ally ? "味方" : "敵",
-            result.MagicStoneHp,
-            result.MagicStoneMaxHp);
-        SetRowValues(teamUi.HeaderRow, new[]
-        {
-            "名前",
-            "性格",
-            "武器",
-            "キャラ\n与ダメ",
-            "魔石\n与ダメ",
-            "被ダメ",
-            "回復",
-            "撃破",
-            "死亡",
-        });
-        SetRowValues(teamUi.TotalRow, new[]
-        {
-            "合計",
-            string.Empty,
-            string.Empty,
-            result.DamageDealt.ToString(CultureInfo.InvariantCulture),
-            result.MagicStoneDamage.ToString(CultureInfo.InvariantCulture),
-            result.DamageTaken.ToString(CultureInfo.InvariantCulture),
-            result.HealingDone.ToString(CultureInfo.InvariantCulture),
-            SumDefeats(result).ToString(CultureInfo.InvariantCulture),
-            SumDeaths(result).ToString(CultureInfo.InvariantCulture),
-        });
-        PopulateSupport(teamUi, result);
-        ClearRows(teamUi.Rows);
-
-        for (int i = 0; i < result.Characters.Count; i++)
-        {
-            CombatBattleCharacterResult character = result.Characters[i];
-            RowUi row = CreateRow(
-                teamUi.Rows,
-                "CharacterRow",
-                isHeader: false,
-                rowColor: i % 2 == 0
-                    ? new Color(0f, 0f, 0f, 0.12f)
-                    : new Color(0f, 0f, 0f, 0.04f));
-            SetRowValues(row, new[]
-            {
-                character.DisplayName,
-                character.PersonalityDisplayName,
-                character.WeaponDisplayName,
-                character.DamageDealt.ToString(CultureInfo.InvariantCulture),
-                character.MagicStoneDamage.ToString(CultureInfo.InvariantCulture),
-                character.DamageTaken.ToString(CultureInfo.InvariantCulture),
-                character.HealingDone.ToString(CultureInfo.InvariantCulture),
-                character.Defeats.ToString(CultureInfo.InvariantCulture),
-                character.Deaths.ToString(CultureInfo.InvariantCulture),
-            });
-        }
-    }
-
-    private void PopulateSupport(TeamUi teamUi, CombatBattleTeamResult result)
-    {
-        CombatBattleSupportSummary summary = result.SupportSummary;
-        teamUi.SupportSummaryText.text = FormatSupportSummary(summary);
-        teamUi.SupportDurationText.text = FormatSupportDurationSummary(summary, result.DamagePrevented);
-        ClearRows(teamUi.SupportRows);
-
-        for (int i = 0; i < result.Characters.Count; i++)
-        {
-            CombatBattleCharacterResult character = result.Characters[i];
-            RowUi row = CreateSupportRow(
-                teamUi.SupportRows,
-                "SupportCharacterRow",
-                false,
-                i % 2 == 0
-                    ? new Color(0f, 0f, 0f, 0.12f)
-                    : new Color(0f, 0f, 0f, 0.04f));
-            SetSupportRowValues(row, new[]
-            {
-                character.DisplayName,
-                FormatEffectNames(character.SupportEffects),
-                FormatUsage(character.SupportSummary),
-                FormatDuration(character.SupportSummary),
-            });
-        }
-    }
-
-    private static string FormatSupportSummary(CombatBattleSupportSummary summary)
-    {
-        return string.Format(
-            CultureInfo.InvariantCulture,
-            "<color=#8FE3A1>↑バフ {0}回 / {1}人</color>    <color=#C59BFF>↓デバフ {2}回 / {3}人</color>",
-            summary.BuffActivationCount,
-            summary.BuffTargetCount,
-            summary.DebuffActivationCount,
-            summary.DebuffTargetCount);
-    }
-
-    private static string FormatSupportDurationSummary(
-        CombatBattleSupportSummary summary,
-        int damagePrevented)
-    {
-        return string.Format(
-            CultureInfo.InvariantCulture,
-            "累積効果時間 <color=#8FE3A1>↑{0:0.0}秒</color> / <color=#C59BFF>↓{1:0.0}秒</color>    無効化D {2}",
-            summary.BuffDurationSeconds,
-            summary.DebuffDurationSeconds,
-            damagePrevented);
-    }
-
-    private static string FormatEffectNames(IReadOnlyList<CombatBattleStatusEffectResult> effects)
-    {
-        if (effects == null || effects.Count == 0) return "—";
-
-        var names = new List<string>(effects.Count);
-        for (int i = 0; i < effects.Count; i++)
-        {
-            CombatBattleStatusEffectResult effect = effects[i];
-            string color = effect.IsBuff ? "#8FE3A1" : "#C59BFF";
-            names.Add(string.Format(
-                CultureInfo.InvariantCulture,
-                "<color={0}>{1}</color>",
-                color,
-                effect.Stat));
-        }
-
-        return string.Join("・", names);
-    }
-
-    private static string FormatUsage(CombatBattleSupportSummary summary)
-    {
-        string buff = string.Format(
-            CultureInfo.InvariantCulture,
-            "<color=#8FE3A1>↑{0}回/{1}人</color>",
-            summary.BuffActivationCount,
-            summary.BuffTargetCount);
-        string debuff = string.Format(
-            CultureInfo.InvariantCulture,
-            "<color=#C59BFF>↓{0}回/{1}人</color>",
-            summary.DebuffActivationCount,
-            summary.DebuffTargetCount);
-        if (summary.BuffActivationCount == 0 && summary.DebuffActivationCount == 0) return "—";
-        if (summary.BuffActivationCount == 0) return debuff;
-        if (summary.DebuffActivationCount == 0) return buff;
-        return buff + " " + debuff;
-    }
-
-    private static string FormatDuration(CombatBattleSupportSummary summary)
-    {
-        string buff = string.Format(
-            CultureInfo.InvariantCulture,
-            "<color=#8FE3A1>↑{0:0.0}秒</color>",
-            summary.BuffDurationSeconds);
-        string debuff = string.Format(
-            CultureInfo.InvariantCulture,
-            "<color=#C59BFF>↓{0:0.0}秒</color>",
-            summary.DebuffDurationSeconds);
-        if (summary.BuffActivationCount == 0 && summary.DebuffActivationCount == 0) return "—";
-        if (summary.BuffActivationCount == 0) return debuff;
-        if (summary.DebuffActivationCount == 0) return buff;
-        return buff + " " + debuff;
-    }
-
-    private static int SumDefeats(CombatBattleTeamResult result)
-    {
-        int defeats = 0;
-        for (int i = 0; i < result.Characters.Count; i++)
-        {
-            defeats += result.Characters[i].Defeats;
-        }
-
-        return defeats;
-    }
-
-    private static int SumDeaths(CombatBattleTeamResult result)
-    {
-        int deaths = 0;
-        for (int i = 0; i < result.Characters.Count; i++)
-        {
-            deaths += result.Characters[i].Deaths;
-        }
-
-        return deaths;
-    }
-
-    private static void SetRowValues(RowUi row, IReadOnlyList<string> values)
-    {
-        for (int i = 0; i < row.Cells.Count && i < values.Count; i++)
-        {
-            row.Cells[i].text = values[i];
-        }
-    }
-
-    private static void SetSupportRowValues(RowUi row, IReadOnlyList<string> values)
-    {
-        for (int i = 0; i < row.Cells.Count && i < values.Count; i++)
-        {
-            row.Cells[i].text = values[i];
-        }
-    }
-
-    private static void ClearRows(Transform rows)
-    {
-        for (int i = rows.childCount - 1; i >= 0; i--)
-        {
-            Object.Destroy(rows.GetChild(i).gameObject);
-        }
-    }
-
-    private void MoveChild(string childName, Vector2 anchoredPosition)
-    {
-        RectTransform child = transform.Find(childName) as RectTransform;
-        if (child != null)
-        {
-            child.anchoredPosition = anchoredPosition;
-        }
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        return rect;
     }
 }

@@ -103,6 +103,8 @@ public sealed class CountryButtonFeedback : MonoBehaviour, IPointerDownHandler, 
     {
         if (_pressed || !_button.IsInteractable() || !isActiveAndEnabled) return;
         _pressed = true;
+        var label = GetComponentInChildren<TMPro.TMP_Text>(true)?.text;
+        UiSoundPlayer.Play(UiSoundPlayer.InferFromButton(name, label));
     }
     private void Release()
     {

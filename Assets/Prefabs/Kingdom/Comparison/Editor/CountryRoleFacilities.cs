@@ -101,13 +101,49 @@ namespace WarSimulation.CountryComparison.Editor
             }
         }
 
+        [MenuItem("WarSim/Country/Role Facilities/Install Bank")]
+        public static void InstallBank()
+        {
+            var entry = Entries().Single(e => e.name == "Bank");
+            InstallModel(entry);
+            AssetDatabase.SaveAssets();
+        }
+
+        static void InstallModel(Entry entry)
+        {
+            File.Copy(entry.staged, entry.fbx, true);
+            AssetDatabase.ImportAsset(entry.fbx, ImportAssetOptions.ForceSynchronousImport);
+            var importer = (ModelImporter)AssetImporter.GetAtPath(entry.fbx);
+            importer.importAnimation = false; importer.importBlendShapes = false;
+            importer.bakeAxisConversion = true; importer.globalScale = 1; importer.useFileScale = true;
+            importer.importNormals = ModelImporterNormals.Import; importer.importTangents = ModelImporterTangents.CalculateMikk;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.SaveAndReimport();
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(entry.fbx);
+            var root = new GameObject(entry.name);
+            try
+            {
+                var geometry = Object.Instantiate(source,root.transform); geometry.name = "Purpose-built facility geometry";
+                foreach (var marker in geometry.GetComponentsInChildren<Transform>(true).Where(t => t.name.EndsWith("_Entrance",StringComparison.Ordinal))) marker.name="Entrance";
+                foreach (var marker in geometry.GetComponentsInChildren<Transform>(true).Where(t => t.name.EndsWith("_Sign",StringComparison.Ordinal))) marker.name="Sign";
+                foreach (var renderer in geometry.GetComponentsInChildren<MeshRenderer>(true))
+                    renderer.sharedMaterials = renderer.sharedMaterials.Select(m => AssetDatabase.LoadAssetAtPath<Material>("Assets/Prefabs/Kingdom/" + entry.style + "/Materials/" + m.name + ".mat")
+                        ?? throw new InvalidOperationException("Missing material: " + m.name)).ToArray();
+                var bounds = CountryComparisonImporter.BoundsOf(root);
+                geometry.transform.localPosition -= new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
+                if (entry.name == "Bank") CountryRoofPalette.Apply(root, entry.name, 0, 0);
+                PrefabUtility.SaveAsPrefabAsset(root,"Assets/Prefabs/Kingdom/" + entry.style + "/Prefabs/" + entry.name + ".prefab");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         static void InstallModels()
         {
             var view = View();
             CityV2MaterialQuality.Apply();
             var specs = Specs().ToDictionary(s => s.name);
             var entries = Entries();
-            if (entries.Length != 40 || entries.Any(e => !File.Exists(e.staged))) throw new InvalidOperationException("All forty generated models must be ready before installation.");
+            if (entries.Length != specs.Count || entries.Any(e => !File.Exists(e.staged))) throw new InvalidOperationException("All generated models must be ready before installation.");
             var existing = new List<(int city, GameObject root, Transform parent, Vector3 center, Vector3 size, Quaternion rotation)>();
             for (var set = 1; set < 2; set++)
                 foreach (var t in view.cities[set].GetComponentsInChildren<Transform>(true).Where(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) && specs.ContainsKey(t.name)))
@@ -120,28 +156,7 @@ namespace WarSimulation.CountryComparison.Editor
             }), Formatting.Indented));
             foreach (var entry in entries)
             {
-                File.Copy(entry.staged, entry.fbx, true);
-                AssetDatabase.ImportAsset(entry.fbx, ImportAssetOptions.ForceSynchronousImport);
-                var importer = (ModelImporter)AssetImporter.GetAtPath(entry.fbx);
-                importer.importAnimation = false; importer.importBlendShapes = false;
-                importer.bakeAxisConversion = true; importer.globalScale = 1; importer.useFileScale = true;
-                importer.importNormals = ModelImporterNormals.Import; importer.importTangents = ModelImporterTangents.CalculateMikk;
-                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
-                importer.SaveAndReimport();
-                var source = AssetDatabase.LoadAssetAtPath<GameObject>(entry.fbx);
-                var root = new GameObject(entry.name);
-                try
-                {
-                    var geometry = Object.Instantiate(source,root.transform); geometry.name = "Purpose-built facility geometry";
-                    foreach (var marker in geometry.GetComponentsInChildren<Transform>(true).Where(t => t.name.EndsWith("_Entrance",StringComparison.Ordinal))) marker.name="Entrance";
-                    foreach (var renderer in geometry.GetComponentsInChildren<MeshRenderer>(true))
-                        renderer.sharedMaterials = renderer.sharedMaterials.Select(m => AssetDatabase.LoadAssetAtPath<Material>("Assets/Prefabs/Kingdom/" + entry.style + "/Materials/" + m.name + ".mat")
-                            ?? throw new InvalidOperationException("Missing material: " + m.name)).ToArray();
-                    var bounds = CountryComparisonImporter.BoundsOf(root);
-                    geometry.transform.localPosition -= new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
-                    PrefabUtility.SaveAsPrefabAsset(root,"Assets/Prefabs/Kingdom/" + entry.style + "/Prefabs/" + entry.name + ".prefab");
-                }
-                finally { Object.DestroyImmediate(root); }
+                InstallModel(entry);
             }
             foreach (var style in new[] { "CityV2" })
             {
@@ -149,7 +164,9 @@ namespace WarSimulation.CountryComparison.Editor
                 var manifest = JObject.Parse(File.ReadAllText(path));
                 foreach (var entry in entries.Where(e => e.style == style))
                 {
-                    var target = manifest["assets"].OfType<JObject>().Single(e => (string)e["name"] == entry.name);
+                    var assets = (JArray)manifest["assets"];
+                    var target = assets.OfType<JObject>().SingleOrDefault(e => (string)e["name"] == entry.name);
+                    if (target == null) assets.Add(target = new JObject());
                     var detailed = JObject.Parse(File.ReadAllText(Report + "/generation_" + style + ".json"))["assets"].OfType<JObject>().Single(e => (string)e["name"] == entry.name);
                     foreach (var property in detailed.Properties()) target[property.Name] = property.Value.DeepClone();
                     target["role_identity"] = string.Join("; ",entry.features);

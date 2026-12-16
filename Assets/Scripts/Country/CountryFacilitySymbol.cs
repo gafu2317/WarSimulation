@@ -8,17 +8,15 @@ public sealed class CountryFacilitySymbol : MaskableGraphic
 {
     [SerializeField] private string _facility;
     [FormerlySerializedAs("_schoolIcons"), SerializeField] private Sprite[] _icons;
-    public Sprite Icon
+    public Sprite Icon => IconOf(_facility);
+    public Sprite IconOf(string facility)
     {
-        get
-        {
-            int index = _facility switch {
-                "戦士学校" => 0, "魔法学校" => 1, "教会" => 2, "精霊使役学校" => 3, "鍛冶場" => 4,
-                "図書館" => 5, "広場" => 6, "酒場" => 7, "天文台" => 8, "闘技場" => 9,
-                "美術館" => 10, "診療所" => 11, "カジノ" => 12, "衛兵所" => 13, "歓楽街" => 14, _ => -1
-            };
-            return _icons != null && index >= 0 && index < _icons.Length ? _icons[index] : null;
-        }
+        int index = facility switch {
+            "戦士学校" => 0, "魔法学校" => 1, "教会" => 2, "精霊使役学校" => 3, "鍛冶場" => 4,
+            "図書館" => 5, "広場" => 6, "酒場" => 7, "天文台" => 8, "闘技場" => 9,
+            "美術館" => 10, "診療所" => 11, "カジノ" => 12, "衛兵所" => 13, "金融屋" => 14, _ => -1
+        };
+        return _icons != null && index >= 0 && index < _icons.Length ? _icons[index] : null;
     }
     public bool HasImage => Icon != null;
     public override Texture mainTexture => Icon != null ? Icon.texture : base.mainTexture;

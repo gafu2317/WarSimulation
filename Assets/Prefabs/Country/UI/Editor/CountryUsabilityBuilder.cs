@@ -16,25 +16,6 @@ public static class CountryUsabilityBuilder
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Update prefab assets in Edit mode.");
         using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "CountryRosterConfirm.prefab")) ApplyConfirmation(scope.prefabContentsRoot);
-        using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "CountryTraining.prefab")) ApplyTraining(scope.prefabContentsRoot);
-        using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "CountryGovernmentAllocationRow.prefab"))
-        {
-            var root = scope.prefabContentsRoot.transform;
-            root.Find("Effect/Details/Caption").GetComponent<TextMeshProUGUI>().text = "施設の役割";
-            TopFill(root.Find("Effect/Details"), "Caption", 8, 40, 24, 136);
-            TopFill(root.Find("Effect/Details"), "EffectText", 48, 80, 24, 136);
-            root.Find("Funding/Maximum").GetComponent<TextMeshProUGUI>().fontSize = 24;
-        }
-        using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "CountryGovernment.prefab"))
-        {
-            var root = scope.prefabContentsRoot;
-            var caption = root.transform.Find("Window/Shell/Header/Treasury/Caption").GetComponent<TextMeshProUGUI>();
-            caption.text = "計画後国庫"; caption.fontSize = 26;
-            Set(root.GetComponent<CountryGovernmentPanel>(), ("_treasuryCaption", caption),
-                ("_fundingBasis", root.transform.Find("Window/Shell/Main/Budget/Guide/Instruction").GetComponent<TextMeshProUGUI>()));
-            var effect = root.transform.Find("Window/Shell/Main/Construction/Content/Right/Detail/Effect");
-            TopFill(effect, "Description", 48, 80, 24, 136);
-        }
         using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "CountryTopBar.prefab")) TintSettings(scope.prefabContentsRoot);
         using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "CountryHud.prefab"))
         { ApplyHud(scope.prefabContentsRoot); TintSettings(scope.prefabContentsRoot); }
@@ -61,18 +42,6 @@ public static class CountryUsabilityBuilder
         body.rectTransform.anchorMin = new Vector2(0, 1); body.rectTransform.anchorMax = Vector2.one;
         body.rectTransform.sizeDelta = Vector2.zero;
         Set(controller, ("_bodyScroll", scroll));
-    }
-
-    internal static void ApplyTraining(GameObject root)
-    {
-        var selection = root.transform.Find("Selection");
-        var members = (RectTransform)selection.Find("Members"); members.anchorMax = new Vector2(.54f, 1);
-        var rect = TopFill(selection, "Learning", 48, 128, 12, 12); rect.anchorMin = new Vector2(.56f, 1);
-        var button = Button(rect, "", Theme.Panel);
-        CountryGovernmentControlsBuilder.Command(button, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Images/Icons/Country/training-v1.png"));
-        var label = button.transform.Find("Label").GetComponent<TextMeshProUGUI>(); label.fontSize = 28;
-        label.text = "学ぶ技と効果 ›";
-        Set(root.GetComponent<CountryTrainingView>(), ("_learning", button), ("_learningLabel", label));
     }
 
     internal static void ApplyHud(GameObject root)

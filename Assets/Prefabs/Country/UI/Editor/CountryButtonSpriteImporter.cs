@@ -8,7 +8,6 @@ internal static class CountryButtonSpriteImporter
 {
     internal static readonly string[] SamplingTextures = {
         "Assets/Images/UI/Country/Controls/GameTab-v1.png",
-        "Assets/Images/UI/Country/Roster/RosterParts-v1.png",
         "Assets/Images/UI/Country/Buttons/CommandMotifParts-v1.png",
         "Assets/Images/UI/Country/Buttons/TrainingPennantParts-v1.png",
         "Assets/Images/UI/Country/Buttons/ConstructionSignParts-v1.png",
@@ -16,6 +15,8 @@ internal static class CountryButtonSpriteImporter
         "Assets/Images/UI/Country/Controls/SchoolEmblems-v1.png",
         "Assets/Images/UI/Country/Controls/FacilityEmblems-v1.png",
         "Assets/Images/UI/Country/Controls/AllocationCoin-v1.png",
+        "Assets/Images/UI/Country/Controls/AllocationLock-v1.png",
+        "Assets/Images/UI/Country/ReportWaxSeal-v1.png",
         "Assets/Images/UI/Country/Expedition/MapSymbols-v1.png"
     };
 

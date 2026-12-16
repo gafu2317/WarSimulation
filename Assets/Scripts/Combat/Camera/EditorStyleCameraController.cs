@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -297,9 +298,10 @@ public class EditorStyleCameraController : MonoBehaviour
         _previousTwoTouchDistance = 0f;
     }
 
-    private void UpdateTouchControls()
+    internal void UpdateTouchControls()
     {
         bool touchAvailable = Touchscreen.current != null && !CombatAudioSettingsView.IsOpen
+            && !CombatBattleFlow.IsEnded
             && (PlayDataManager.Instance?.Battle == null || CombatBattleFlow.IsRunning);
         if (!touchAvailable)
         {
@@ -337,57 +339,81 @@ public class EditorStyleCameraController : MonoBehaviour
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0f;
 
-        CreateTouchStick(new Vector2(144f, 132f));
-        CreateTouchKey("Q", "q", new Vector2(24f, 22f));
-        CreateTouchKey("Shift", "leftShift", new Vector2(108f, 22f), new Vector2(120f, 72f));
-        CreateTouchKey("E", "e", new Vector2(240f, 22f));
+        CreateTouchStick(new Vector2(116f, 116f));
+        CreateTouchKey("Q", "▼ 下降", "q", new Vector2(224f, 32f), new Vector2(104f, 84f));
+        CreateTouchKey("Shift", "高速", "leftShift", new Vector2(338f, 32f), new Vector2(96f, 84f));
+        CreateTouchKey("E", "▲ 上昇", "e", new Vector2(444f, 32f), new Vector2(104f, 84f));
         foreach (var rect in _touchControlRegions) CountrySafeArea.Track(rect);
     }
 
     private void CreateTouchStick(Vector2 position)
     {
+        var baseObject = new GameObject("MoveStickBase", typeof(RectTransform), typeof(CountryCircleGraphic));
+        baseObject.transform.SetParent(_touchControlsRoot.transform, false);
+        RectTransform baseRect = baseObject.GetComponent<RectTransform>();
+        baseRect.anchorMin = Vector2.zero;
+        baseRect.anchorMax = Vector2.zero;
+        baseRect.pivot = new Vector2(0.5f, 0.5f);
+        baseRect.anchoredPosition = position;
+        baseRect.sizeDelta = new Vector2(168f, 168f);
+        _touchControlRegions.Add(baseRect);
+
+        var ringGraphic = baseObject.GetComponent<CountryCircleGraphic>();
+        ringGraphic.color = new Color(0.12f, 0.16f, 0.22f, 0.56f);
+        ringGraphic.raycastTarget = false;
+
+        var innerDisc = new GameObject("InnerRing", typeof(RectTransform), typeof(CountryCircleGraphic));
+        var innerRect = innerDisc.GetComponent<RectTransform>();
+        innerRect.SetParent(baseRect, false);
+        innerRect.anchorMin = new Vector2(0.5f, 0.5f);
+        innerRect.anchorMax = new Vector2(0.5f, 0.5f);
+        innerRect.sizeDelta = new Vector2(152f, 152f);
+        var innerGraphic = innerDisc.GetComponent<CountryCircleGraphic>();
+        innerGraphic.Configure(2.5f, false);
+        innerGraphic.color = new Color(0.82f, 0.87f, 0.94f, 0.42f);
+        innerGraphic.raycastTarget = false;
+
         GameObject stickObject = new GameObject(
             "MoveStick",
             typeof(RectTransform),
             typeof(CanvasRenderer),
-            typeof(RawImage),
+            typeof(CountryCircleGraphic),
             typeof(OnScreenStick));
         stickObject.SetActive(false);
-        stickObject.transform.SetParent(_touchControlsRoot.transform, false);
+        stickObject.transform.SetParent(baseRect, false);
 
         RectTransform rect = stickObject.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.zero;
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(180f, 180f);
-        _touchControlRegions.Add(rect);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(80f, 80f);
 
-        RawImage background = stickObject.GetComponent<RawImage>();
-        background.texture = Texture2D.whiteTexture;
-        background.color = new Color(0.08f, 0.08f, 0.08f, 0.5f);
+        CountryCircleGraphic knob = stickObject.GetComponent<CountryCircleGraphic>();
+        knob.color = new Color(0.86f, 0.90f, 0.96f, 0.72f);
 
         OnScreenStick screenStick = stickObject.GetComponent<OnScreenStick>();
         screenStick.controlPath = "<Gamepad>/leftStick";
-        screenStick.movementRange = 72f;
+        screenStick.movementRange = 54f;
         screenStick.behaviour = OnScreenStick.Behaviour.RelativePositionWithStaticOrigin;
         screenStick.useIsolatedInputActions = true;
         stickObject.SetActive(true);
     }
 
     private void CreateTouchKey(
-        string label,
+        string objectName,
+        string displayLabel,
         string keyPath,
         Vector2 position,
         Vector2 size = default)
     {
-        if (size == default) size = new Vector2(72f, 72f);
+        if (size == default) size = new Vector2(88f, 84f);
 
         GameObject keyObject = new GameObject(
-            label,
+            objectName,
             typeof(RectTransform),
             typeof(CanvasRenderer),
-            typeof(RawImage),
+            typeof(Image),
             typeof(Button),
             typeof(OnScreenButton));
         keyObject.SetActive(false);
@@ -401,36 +427,39 @@ public class EditorStyleCameraController : MonoBehaviour
         rect.sizeDelta = size;
         _touchControlRegions.Add(rect);
 
-        RawImage background = keyObject.GetComponent<RawImage>();
-        background.texture = Texture2D.whiteTexture;
-        background.color = new Color(0.08f, 0.08f, 0.08f, 0.65f);
+        Image background = keyObject.GetComponent<Image>();
+        CombatHudTheme.ApplyRoundedFill(background, CombatHudTheme.Surface);
+        CombatHudTheme.EnsureBorderFrame(rect, CombatHudTheme.BorderQuiet);
 
         Button button = keyObject.GetComponent<Button>();
         button.targetGraphic = background;
-        button.transition = Selectable.Transition.ColorTint;
-        ColorBlock colors = button.colors;
-        colors.normalColor = new Color(1f, 1f, 1f, 0.65f);
-        colors.highlightedColor = Color.white;
-        colors.pressedColor = new Color(0.65f, 0.65f, 0.65f, 0.85f);
-        colors.selectedColor = colors.normalColor;
-        colors.disabledColor = colors.normalColor;
-        button.colors = colors;
+        CombatHudTheme.StyleButton(button);
+        button.GetComponent<UiButtonMotion>()?.SetSoundEnabled(false);
         button.navigation = new Navigation { mode = Navigation.Mode.None };
 
-        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        TMP_FontAsset font = CombatAudioPlayer.Existing?.Settings?.Font
+            ?? FindAnyObjectByType<TMP_Text>(FindObjectsInactive.Include)?.font;
+
+        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
         labelObject.transform.SetParent(keyObject.transform, false);
         RectTransform labelRect = labelObject.GetComponent<RectTransform>();
         labelRect.anchorMin = Vector2.zero;
         labelRect.anchorMax = Vector2.one;
-        labelRect.offsetMin = Vector2.zero;
-        labelRect.offsetMax = Vector2.zero;
+        labelRect.offsetMin = new Vector2(4f, 4f);
+        labelRect.offsetMax = new Vector2(-4f, -4f);
 
-        Text text = labelObject.GetComponent<Text>();
-        text.text = label;
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = label == "Shift" ? 20 : 30;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
+        TextMeshProUGUI text = labelObject.GetComponent<TextMeshProUGUI>();
+        text.font = font;
+        if (font != null) text.fontSharedMaterial = font.material;
+        text.text = displayLabel;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 16f;
+        text.fontSizeMax = 21f;
+        text.fontSize = 21f;
+        text.fontStyle = FontStyles.Bold;
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.color = CombatHudTheme.TextPrimary;
         text.raycastTarget = false;
 
         OnScreenButton screenButton = keyObject.GetComponent<OnScreenButton>();

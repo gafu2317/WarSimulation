@@ -5,17 +5,19 @@ using UnityEngine.UI;
 public sealed class CombatCharacterFocusMarker : MonoBehaviour
 {
     private const string OverlayCanvasName = "CombatFocusMarkerOverlayCanvas";
-    private static readonly Color MarkerColor = new(1f, 0.85f, 0.1f, 0.55f);
-    private const float ScreenSizePixels = 52f;
+    private static readonly Color MarkerColor = CombatHudTheme.FocusBorder;
+    private static readonly Color InnerMarkerColor = new(1f, 0.94f, 0.66f, 0.88f);
+    private static readonly Color GlowColor = new(1f, 0.84f, 0.28f, 0.14f);
+    private const float ScreenSizePixels = 68f;
     private const float HeightOffset = 0.05f;
     private const int OverlaySortingOrder = 100;
 
     private static Canvas s_overlayCanvas;
     private static RectTransform s_overlayCanvasRect;
-    private static Sprite s_whiteSprite;
 
     private Character _character;
     private RectTransform _markerRect;
+    private RectTransform _innerRingRect;
 
     public static void EnsureFor(Character character)
     {
@@ -100,6 +102,14 @@ public sealed class CombatCharacterFocusMarker : MonoBehaviour
         {
             _markerRect.anchoredPosition = localPoint;
         }
+
+        float screenScale = Mathf.Clamp(Screen.height / 1170f, 0.65f, 1.5f);
+        float pulse = 1f + 0.075f * Mathf.Sin(Time.unscaledTime * 4.2f);
+        _markerRect.localScale = Vector3.one * (screenScale * pulse);
+        if (_innerRingRect != null)
+        {
+            _innerRingRect.localEulerAngles = new Vector3(0f, 0f, -Time.unscaledTime * 36f);
+        }
     }
 
     private void Refresh()
@@ -125,7 +135,7 @@ public sealed class CombatCharacterFocusMarker : MonoBehaviour
             return;
         }
 
-        var root = new GameObject("FocusMarker", typeof(RectTransform), typeof(Image));
+        var root = new GameObject("FocusMarker", typeof(RectTransform));
         root.transform.SetParent(s_overlayCanvasRect, worldPositionStays: false);
         _markerRect = root.GetComponent<RectTransform>();
         _markerRect.anchorMin = new Vector2(0.5f, 0.5f);
@@ -134,10 +144,31 @@ public sealed class CombatCharacterFocusMarker : MonoBehaviour
         _markerRect.sizeDelta = new Vector2(ScreenSizePixels, ScreenSizePixels);
         _markerRect.anchoredPosition = Vector2.zero;
 
-        Image image = root.GetComponent<Image>();
-        image.sprite = GetWhiteSprite();
-        image.color = MarkerColor;
-        image.raycastTarget = false;
+        CreateCircleLayer(root.transform, "CenterGlow", 14f, stroke: 0f, dashed: false, GlowColor);
+        CreateCircleLayer(root.transform, "OuterRing", 0f, stroke: 4f, dashed: false, MarkerColor);
+        _innerRingRect = CreateCircleLayer(root.transform, "InnerRing", 9f, stroke: 2.5f, dashed: true, InnerMarkerColor);
+    }
+
+    private static RectTransform CreateCircleLayer(
+        Transform parent,
+        string name,
+        float inset,
+        float stroke,
+        bool dashed,
+        Color color)
+    {
+        var layer = new GameObject(name, typeof(RectTransform), typeof(CountryCircleGraphic));
+        layer.transform.SetParent(parent, worldPositionStays: false);
+        var rect = (RectTransform)layer.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(inset, inset);
+        rect.offsetMax = new Vector2(-inset, -inset);
+        var circle = layer.GetComponent<CountryCircleGraphic>();
+        circle.raycastTarget = false;
+        circle.color = color;
+        circle.Configure(stroke: stroke, dashed: dashed);
+        return rect;
     }
 
     private static void EnsureOverlayCanvas()
@@ -174,21 +205,5 @@ public sealed class CombatCharacterFocusMarker : MonoBehaviour
         s_overlayCanvasRect.anchorMax = Vector2.one;
         s_overlayCanvasRect.offsetMin = Vector2.zero;
         s_overlayCanvasRect.offsetMax = Vector2.zero;
-    }
-
-    private static Sprite GetWhiteSprite()
-    {
-        if (s_whiteSprite != null)
-        {
-            return s_whiteSprite;
-        }
-
-        var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-        texture.SetPixel(0, 0, Color.white);
-        texture.Apply();
-        texture.hideFlags = HideFlags.HideAndDontSave;
-        s_whiteSprite = Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 100f);
-        s_whiteSprite.hideFlags = HideFlags.HideAndDontSave;
-        return s_whiteSprite;
     }
 }

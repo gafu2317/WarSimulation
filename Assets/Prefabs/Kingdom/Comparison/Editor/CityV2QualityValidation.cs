@@ -57,7 +57,7 @@ namespace WarSimulation.CountryComparison.Editor
             var cobble = AssetDatabase.LoadAssetAtPath<Material>(CountryComparisonImporter.PrefabRoot + "/Materials/Cobble.mat");
             if (cobble.shader.name != "WarSimulation/City Surface Tone" || cobble.GetColor("_BaseColor").a > .2f)
                 failures.Add("Paving saturation improvement is missing.");
-            File.WriteAllText(CityV2QualityReview.Report + "/geometry_validation.json", JsonConvert.SerializeObject(new {
+            File.WriteAllText(CityV2SupportInstaller.Report + "/geometry_validation.json", JsonConvert.SerializeObject(new {
                 status = failures.Count == 0 ? "PASS" : "FAIL", utc = DateTime.UtcNow, assets = records.Count, failures, records
             }, Formatting.Indented));
             if (failures.Count > 0) throw new InvalidOperationException(string.Join("\n", failures.Take(16)));

@@ -1,7 +1,7 @@
 # 役割を建築構造と設備で表す施設
 
 2026-10-24の指定に基づく、CityV2の施設の新規設計。
-40資産、街に置く名前付き施設28種類を対象とする。学校は全レベルを作成し、Countryに置くのはLv5だけ。
+当初は40資産を制作し、2026-12-11に金融屋を追加した。学校は全レベルを作成し、Countryに置くのはLv5だけ。
 
 施設の用途から平面・断面・採光・出入口・屋根・専用設備を組む。住宅モデルや住宅の生成処理は使わず、装飾の付加や配色変更だけでは完成としない。
 
@@ -26,9 +26,13 @@
 sh Tools/Blender/run_background.sh --factory-startup --python Tools/Blender/RoleFacilities/build_assets.py -- --style CityV2
 ```
 
-UnityのCountryをEditモードで開き、`WarSim > Country > Role Facilities`の`Capture Before`、`Install Rebuilt Facilities`、`Validate Rebuilt Facilities`、`Capture After`を使う。インポート対象は生成済みの40モデルだけで、元のGUIDを維持する。比較の配置、住宅、川、城壁、旧モデルの第1国は維持する。
+UnityのCountryをEditモードで開き、`WarSim > Country > Role Facilities`の`Capture Before`、`Install Rebuilt Facilities`、`Validate Rebuilt Facilities`、`Capture After`を使う。インポート対象は生成済みのモデルだけで、元のGUIDを維持する。比較の配置、住宅、川、城壁、旧モデルの第1国は維持する。
 
 用途の異なる施設へ同じ看板を貼る以前のレシピは、この設計の代替として使わない。CityV2の旧一括生成処理を使った場合も、施設はこの手順で生成し直してから取り込む。
+
+金融屋だけの再生成は上のコマンドに `--only Bank` を加える。単体原本は `Art/RoleFacilities/Bank.blend`。続けて `WarSim > Country > Role Facilities > Install Bank` でFBX・Prefab・屋根材を取り込み、現行配置を書き出し直す。
+
+街の地面は建物の足元まで続くため、施設は敷地全体を覆う床を持たない。`build` の敷地基礎 `footing` は金融屋に使わず、`bank` が部屋ごとの低い基壇と入口の段を作る（外寸18.48 × 15.80m）。教会は原本 `ConceptModels/Church.blend` から `ContinuousFoundation_*` を外して身廊・翼・後陣の下に基壇 `BuildingPlinth_Fieldstone` を置き、入口の段を地面の高さへ下げた（街での外寸20.90 × 29.12m）。入口の目印 `Church_Entrance` は、ベンチと花壇の前庭の奥にある入口の段 `CongregationEntrance_Carved_Limestone` の前端に置く。原本の寸法を変えたら `Tools/World/town_model_footprints.json` を測り直す。
 
 ## 識別の根拠
 
@@ -38,13 +42,13 @@ UnityのCountryをEditモードで開き、`WarSim > Country > Role Facilities`�
 
 天文台と採光屋根には`Architectural_Glass`を使用し、窓ガラスは格子が二重に重ならない専用材へ分離する。窓枠・柱・彫刻は`Carved_Limestone`、金具は`Bronze_Fittings`を使い、石積み画像や屋根用の配色を流用しない。円筒の壁と傾斜屋根は向きに合ったUVを持つ。
 
-美術館・城・戦士学校の屋根と棟の接合、図書館の採光窓と内部梁、教会の高窓、浴場のドームの露出、天文台の観測床と望遠鏡を見直した。荷扱い・鍛冶場・露店の構造には木の支柱と方杖を使用する。歓楽街の上階へ続く階段、床の開口、手すりも生成する。
+美術館・城・戦士学校の屋根と棟の接合、図書館の採光窓と内部梁、教会の高窓、浴場のドームの露出、天文台の観測床と望遠鏡を見直した。荷扱い・鍛冶場・露店の構造には木の支柱と方杖を使用する。役割の無い4棟（演芸館・中庭館・舞踏館・仮面のサロン）の上階へ続く階段、床の開口、手すりも生成する。
 
-全141種類の同一視点による変更前後、建物・学校の背面、現在の街の近景は`Artifacts/CityV2Quality20261030/`で確認する。画像はUnityの実物を撮影したもの。再取り込み時にも`CityV2MaterialQuality`が石畳の彩度、切石、金具、ガラスの設定を適用する。
+再取り込み時には`CityV2MaterialQuality`が石畳の彩度、切石、金具、ガラスの設定を適用する。
 
 ## 2026-11-17のコンセプトからの制作（Unity反映済み）
 
-国家の15種類の役割施設を対象に、歓楽街4棟を含む17棟を新作した。既存の教会を加えた18棟を `Art/RoleFacilities/ConceptModels/` に個別のBlender原本として保存した。街の全景を確認した後、各棟の幅・奥行き・高さを制作時の0.8倍へ調整し、Countryシーンへ反映した。舞踏館と仮面のサロンは、歓楽街の回廊館と灯楼の外観を置き換えた。
+当時の15種類の役割施設を対象に、のちに役割を外した4棟を含む17棟を新作した。既存の教会を加えた18棟を `Art/RoleFacilities/ConceptModels/` に個別のBlender原本として保存した。街の全景を確認した後、各棟の幅・奥行き・高さを制作時の0.8倍へ調整し、Countryシーンへ反映した。舞踏館と仮面のサロンは、以前の回廊館と灯楼の外観を置き換えた。2026-12-11にこの4棟を街から外した。
 
 | 施設 | 原本 | 2026-11-17反映時の幅 × 奥行 × 高さ（m） |
 |---|---|---:|
@@ -62,10 +66,10 @@ UnityのCountryをEditモードで開き、`WarSim > Country > Role Facilities`�
 | 鍛冶場 | `Blacksmith.blend` | 26.56 × 21.65 × 19.32 |
 | 酒場 | `Tavern.blend` | 26.77 × 22.62 × 17.74 |
 | カジノ | `Casino.blend` | 25.12 × 25.26 × 19.22 |
-| 歓楽街・演芸館 | `CrimsonRowhouse.blend` | 26.62 × 21.67 × 19.42 |
-| 歓楽街・中庭館 | `VeiledCourtyard.blend` | 27.58 × 25.30 × 17.46 |
-| 歓楽街・舞踏館 | `Ballroom.blend` | 27.98 × 23.80 × 19.62 |
-| 歓楽街・仮面のサロン | `MasqueradeSalon.blend` | 25.69 × 20.89 × 17.70 |
+| 演芸館 | `CrimsonRowhouse.blend` | 26.62 × 21.67 × 19.42 |
+| 中庭館 | `VeiledCourtyard.blend` | 27.58 × 25.30 × 17.46 |
+| 舞踏館 | `Ballroom.blend` | 27.98 × 23.80 × 19.62 |
+| 仮面のサロン | `MasqueradeSalon.blend` | 25.69 × 20.89 × 17.70 |
 
 壁、屋根、床、設備、目印を別メッシュとして編集できる。寸法は頂点に反映し、配置スケールは1とした。石目、瓦、木目、絵、カードの模様、寄木床の装飾はテクスチャで表現し、各原本に埋め込んである。プレビュー用の背景と地面は描画時に追加する。各施設の敷地内の床や中庭の舗装は原本に含む。
 

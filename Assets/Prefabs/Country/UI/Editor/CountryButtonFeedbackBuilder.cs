@@ -12,8 +12,6 @@ public static class CountryButtonFeedbackBuilder
         var face = button.targetGraphic.rectTransform;
         var contents = button.name == "ModeButton"
             ? new[] { (RectTransform)button.transform.Find("Icon") }
-            : button.GetComponent<CountryRosterRow>() != null
-            ? new[] { "Portrait", "Name", "State" }.Select(name => (RectTransform)button.transform.Find(name)).ToArray()
             : button.GetComponentsInChildren<UnityEngine.UI.Graphic>(true)
             .Where(graphic => graphic is TMP_Text || graphic is CountryFacilitySymbol || graphic.name == "Icon")
             .Select(graphic => graphic.rectTransform).ToArray();

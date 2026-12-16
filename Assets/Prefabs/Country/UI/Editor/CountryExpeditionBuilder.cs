@@ -21,8 +21,6 @@ public static class CountryExpeditionBuilder
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode before updating expedition prefabs.");
         ImportArt();
         var data = BuildData();
-        CountryRosterSelectionBuilder.Ensure();
-        SavePrefab("CountryTraining", CountryRosterSelectionBuilder.ApplyTraining);
         SavePrefab("CountryExpeditionRow", root => BuildRow(root, data));
         SavePrefab("CountryExpedition", root => BuildWindow(root, data));
         using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "CountryGovernment.prefab")) ApplyReport(scope.prefabContentsRoot, data);
@@ -48,6 +46,7 @@ public static class CountryExpeditionBuilder
             if (!font.TryAddCharacters(glyphs, out string missing)) throw new InvalidOperationException("Missing expedition glyphs: " + missing);
             EditorUtility.SetDirty(font); AssetDatabase.SaveAssetIfDirty(font);
         }
+        CountryFormationBuilder.Build();
         Debug.Log("Expedition prefabs and monthly report connected. The open scene was not saved or reloaded.");
     }
 
@@ -113,14 +112,7 @@ public static class CountryExpeditionBuilder
         var mapPage = (RectTransform)(shell.Find("Map") ?? pageContent.Find("Map")) ?? Fill(shell, "Map");
         var map = BuildMap(mapPage, data);
         var formation = Fill(pageContent, "Formation");
-        var equipmentRect = (RectTransform)formation.Find("Header/Equipment");
-        if (equipmentRect != null) equipmentRect.SetParent(formation, false);
-        var equipment = Button(Right(formation, "Equipment", 0, 0, 400, 112), "武器を変更", Theme.Face);
-        var selection = CountryRosterSelectionBuilder.Place(formation);
-        var count = selection.Find("Capacity").GetComponent<TextMeshProUGUI>();
-        var members = (RectTransform)selection.Find("Members/Viewport/Content");
-        var view = selection.Find("Body/Roster").GetComponent<CountryRosterView>();
-        foreach (string oldName in new[] { "Count", "Members", "Body" })
+        foreach (string oldName in new[] { "Count", "Members", "Body", "Selection", "Equipment", "Header" })
         { var old = formation.Find(oldName); if (old != null) Object.DestroyImmediate(old.gameObject); }
         var oldCount = shell.Find("MemberCount"); if (oldCount != null) Object.DestroyImmediate(oldCount.gameObject);
         var confirm = Confirmation(window, "Confirm", group);
@@ -134,11 +126,9 @@ public static class CountryExpeditionBuilder
         var closeLog = Button(Right(logCard, "Close", 40, 744, 280, 112), "閉じる", Theme.Face);
         var logDetails = Confirmation(logWindow, "Details", logGroup);
         Set(panel, ("_data", data), ("_window", window.gameObject), ("_shell", group),
-            ("_map", map), ("_view", view), ("_dateText", date),
-            ("_emptySlotPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "CountryTrainingEmptySlot.prefab")), ("_members", members), ("_count", count), ("_equipment", equipment), ("_confirmation", confirm),
+            ("_map", map), ("_dateText", date), ("_confirmation", confirm),
             ("_log", log), ("_logLabel", log.GetComponentInChildren<TextMeshProUGUI>()), ("_logEmpty", logEmpty), ("_logWindow", logWindow.gameObject), ("_logContent", logScroll.content), ("_logClose", closeLog), ("_logDetails", logDetails),
-            ("_rowPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "CountryExpeditionRow.prefab").GetComponent<CountryExpeditionRow>()),
-            ("_tokenPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "CountrySoldierToken.prefab").GetComponent<CountryRosterRow>()));
+            ("_rowPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "CountryExpeditionRow.prefab").GetComponent<CountryExpeditionRow>()));
         CountryExpeditionPageBuilder.Apply(root);
         logWindow.gameObject.SetActive(false); window.gameObject.SetActive(false);
     }
@@ -220,29 +210,11 @@ public static class CountryExpeditionBuilder
 
     internal static void ApplyReport(GameObject root, CountryWorldMapData data)
     {
-        var shell = root.transform.Find("Window/Shell"); var page = shell.Find("Main/Income");
+        var shell = root.transform.Find("Window/Shell");
         shell.Find("Header/Navigation/Income/TabLabel").GetComponent<TextMeshProUGUI>().text = "報告";
-        TopFill(page, "Title", 16, 72, 48, 48).GetComponent<TextMeshProUGUI>().fontSize = 44;
-        TopFill(page, "State", 88, 48, 48, 48);
-        var resources = TopFill(page, "Resources", 160, 224, 48, 48);
-        foreach (Transform item in resources)
-        {
-            Top(item, "Icon", 24, 28, 80, 80);
-            TopFill(item, "Caption", 8, 56, 128, 20).GetComponent<TextMeshProUGUI>().fontSize = 30;
-            TopFill(item, "Gain", 64, 96, 128, 20).GetComponent<TextMeshProUGUI>().fontSize = 56;
-            var stock = BottomFill(item, "Stock", 56); stock.offsetMin = new Vector2(24, 12); stock.offsetMax = new Vector2(-24, 68);
-            stock.GetComponent<TextMeshProUGUI>().fontSize = 26;
-            item.Find("Divider").gameObject.SetActive(false);
-        }
-        Label(TopFill(page, "ReturnTitle", 408, 56, 48, 48), "遠征の帰還", 32, Theme.Accent);
-        var list = Scroll(Fill(page, "Returns", new Vector2(48, 16), new Vector2(-48, -480)));
-        var empty = Label(TopFill(page, "NoReturns", 496, 80, 72, 72), "帰還した部隊はない", 30, Theme.Muted);
         var details = Confirmation(root.transform.Find("Window"), "ExpeditionDetails", shell.GetComponent<CanvasGroup>());
-        var report = Add<CountryExpeditionReportView>(page.gameObject);
-        Set(report, ("_data", data), ("_rosterData", AssetDatabase.LoadAssetAtPath<CountryRosterData>("Assets/Data/Country/CountryRosterExample.asset")), ("_content", list.content), ("_empty", empty), ("_details", details),
-            ("_rowPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "CountryExpeditionRow.prefab").GetComponent<CountryExpeditionRow>()));
-        Set(root.GetComponent<CountryGovernmentPanel>(), ("_expeditionReport", report));
-        CountryMonthlyReportBuilder.Apply(root);
+        Set(root.GetComponent<CountryGovernmentPanel>(), ("_world", data), ("_details", details),
+            ("_reportPaper", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Images/UI/Country/ReportPaper-v1.png")));
         foreach (var button in root.GetComponentsInChildren<Button>(true)) CountryButtonFeedbackBuilder.Configure(button);
     }
 

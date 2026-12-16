@@ -24,7 +24,7 @@ public static class CountryMinimapBuilder
         public float riverZ, riverWidth;
         public Point[] wallOutline;
         public Road[] roads, accessPaths, frontages, secondaryAccessPaths, amenityPaths;
-        public Plot[] buildings, squares, greens;
+        public Plot[] buildings, squares;
     }
 
     [MenuItem("WarSim/Country/Set Up Minimap")]
@@ -132,7 +132,6 @@ public static class CountryMinimapBuilder
         foreach (var square in plan.squares)
             if (square.points is { Length: >= 3 }) Polygon(square.points.Select(p => p.Position).ToArray(), court);
             else Rectangle(square, 0, court);
-        foreach (var green in plan.greens) Rectangle(green, 0, new Color32(77, 94, 70, 255));
         Segment(new Vector2(bounds.xMin, plan.riverZ), new Vector2(bounds.xMax, plan.riverZ), plan.riverWidth, new Color32(70, 117, 130, 255));
         void DrawRoad(Road road, Color32 color)
         {

@@ -189,10 +189,10 @@ MonoBehaviour:
   DefenseBattleCPCost: 15
   RaidMinDays: 20
   RaidMaxDays: 30
-  DefenseEnemyStartPercent: 85
-  EnemyMonthlyGrowthPercent: 5
-  EnemyGrowthMonths: 24
-  EnemySkillIntervalMonths: 3
+  DefenseBasePower: 9350
+  DefenseMinPercent: 85
+  DefenseMaxPercent: 200
+  DefenseSkillLevel: 2
   BattleTimeLimitSeconds: 300
   Nations:
   - Name: "\u30A2\u30EB\u30C8\u30EA\u30A2\u738B\u56FD"
@@ -233,6 +233,8 @@ MonoBehaviour:
     - {x: 0.12531249, y: 0.745}
     - {x: 0.135, y: 0.7612501}
     - {x: 0.1471875, y: 0.776875}
+    EnemyPercent: 124
+    EnemySkillLevel: 1
   - Id: region-01
     Name: "\u767D\u5CF0\u9818"
     InitialOwner: 1
@@ -257,6 +259,8 @@ MonoBehaviour:
     - {x: 0.4544271, y: 0.87362856}
     - {x: 0.4218598, y: 0.73994464}
     - {x: 0.31108966, y: 0.7590365}
+    EnemyPercent: 118
+    EnemySkillLevel: 1
   - Id: region-02
     Name: "\u5317\u68EE\u9818"
     InitialOwner: 1
@@ -277,6 +281,8 @@ MonoBehaviour:
     - {x: 0.6422007, y: 0.6393344}
     - {x: 0.5255853, y: 0.6326608}
     - {x: 0.48324522, y: 0.67852104}
+    EnemyPercent: 109
+    EnemySkillLevel: 0
   - Id: region-03
     Name: "\u6771\u51A0\u9818"
     InitialOwner: 2
@@ -304,6 +310,8 @@ MonoBehaviour:
     - {x: 0.8982885, y: 0.71227086}
     - {x: 0.8408101, y: 0.6945758}
     - {x: 0.68769073, y: 0.7457078}
+    EnemyPercent: 145
+    EnemySkillLevel: 3
   - Id: region-04
     Name: "\u897F\u4E18\u9818"
     InitialOwner: 1
@@ -315,6 +323,8 @@ MonoBehaviour:
     - {x: 0.3687827, y: 0.52528864}
     - {x: 0.26238367, y: 0.44802955}
     - {x: 0.19558164, y: 0.5025117}
+    EnemyPercent: 106
+    EnemySkillLevel: 0
   - Id: region-05
     Name: "\u738B\u90FD\u9818"
     InitialOwner: 0
@@ -328,6 +338,8 @@ MonoBehaviour:
     - {x: 0.5183057, y: 0.50168943}
     - {x: 0.5110984, y: 0.4935436}
     - {x: 0.45147198, y: 0.47791728}
+    EnemyPercent: 100
+    EnemySkillLevel: 0
   - Id: region-06
     Name: "\u6771\u4E18\u9818"
     InitialOwner: 2
@@ -338,6 +350,8 @@ MonoBehaviour:
     - {x: 0.64220065, y: 0.6393343}
     - {x: 0.6891473, y: 0.5629055}
     - {x: 0.6525222, y: 0.5049006}
+    EnemyPercent: 100
+    EnemySkillLevel: 0
   - Id: region-07
     Name: "\u7425\u73C0\u9818"
     InitialOwner: 2
@@ -360,6 +374,8 @@ MonoBehaviour:
     - {x: 0.8199028, y: 0.4889212}
     - {x: 0.76093626, y: 0.5651857}
     - {x: 0.8408101, y: 0.69457585}
+    EnemyPercent: 145
+    EnemySkillLevel: 3
   - Id: region-08
     Name: "\u897F\u68EE\u9818"
     InitialOwner: 1
@@ -381,6 +397,8 @@ MonoBehaviour:
     - {x: 0.26238367, y: 0.44802958}
     - {x: 0.27014396, y: 0.37523332}
     - {x: 0.24158183, y: 0.33927006}
+    EnemyPercent: 133
+    EnemySkillLevel: 2
   - Id: region-09
     Name: "\u7FE0\u91CE\u9818"
     InitialOwner: 3
@@ -392,6 +410,8 @@ MonoBehaviour:
     - {x: 0.45147195, y: 0.47791725}
     - {x: 0.41552272, y: 0.36416546}
     - {x: 0.38397032, y: 0.34757993}
+    EnemyPercent: 103
+    EnemySkillLevel: 0
   - Id: region-10
     Name: "\u6771\u68EE\u9818"
     InitialOwner: 2
@@ -403,6 +423,8 @@ MonoBehaviour:
     - {x: 0.6853986, y: 0.39917603}
     - {x: 0.6755179, y: 0.38205978}
     - {x: 0.56848687, y: 0.37181392}
+    EnemyPercent: 112
+    EnemySkillLevel: 0
   - Id: region-11
     Name: "\u6CB3\u53E3\u9818"
     InitialOwner: 2
@@ -414,6 +436,8 @@ MonoBehaviour:
     - {x: 0.67551786, y: 0.38205978}
     - {x: 0.6853986, y: 0.3991761}
     - {x: 0.787916, y: 0.4227647}
+    EnemyPercent: 142
+    EnemySkillLevel: 2
   - Id: region-12
     Name: "\u5357\u68EE\u9818"
     InitialOwner: 3
@@ -436,6 +460,8 @@ MonoBehaviour:
     - {x: 0.13640626, y: 0.29320315}
     - {x: 0.13409685, y: 0.2992583}
     - {x: 0.24158181, y: 0.33927003}
+    EnemyPercent: 145
+    EnemySkillLevel: 3
   - Id: region-13
     Name: "\u5357\u4E18\u9818"
     InitialOwner: 3
@@ -454,6 +480,8 @@ MonoBehaviour:
     - {x: 0.38397032, y: 0.3475799}
     - {x: 0.41552272, y: 0.36416543}
     - {x: 0.525841, y: 0.30991068}
+    EnemyPercent: 127
+    EnemySkillLevel: 1
   - Id: region-14
     Name: "\u5DDD\u8FBA\u9818"
     InitialOwner: 3
@@ -471,6 +499,8 @@ MonoBehaviour:
     - {x: 0.5684869, y: 0.37181398}
     - {x: 0.67551786, y: 0.3820598}
     - {x: 0.69583917, y: 0.29461494}
+    EnemyPercent: 130
+    EnemySkillLevel: 2
   - Id: region-15
     Name: "\u5357\u7AEF\u9818"
     InitialOwner: 3
@@ -489,6 +519,8 @@ MonoBehaviour:
     - {x: 0.7712888, y: 0.13844614}
     - {x: 0.73444194, y: 0.27663022}
     - {x: 0.8599551, y: 0.31498903}
+    EnemyPercent: 160
+    EnemySkillLevel: 4
   - Id: region-16
     Name: "\u897F\u5317\u9818"
     InitialOwner: 1
@@ -499,6 +531,8 @@ MonoBehaviour:
     - {x: 0.42185977, y: 0.73994464}
     - {x: 0.46322098, y: 0.6831831}
     - {x: 0.3589392, y: 0.59308845}
+    EnemyPercent: 100
+    EnemySkillLevel: 0
   - Id: region-17
     Name: "\u9AD8\u68EE\u9818"
     InitialOwner: 1
@@ -519,6 +553,8 @@ MonoBehaviour:
     - {x: 0.48324525, y: 0.67852104}
     - {x: 0.46322098, y: 0.68318313}
     - {x: 0.4218598, y: 0.7399446}
+    EnemyPercent: 112
+    EnemySkillLevel: 0
   - Id: region-18
     Name: "\u897F\u6D5C\u9818"
     InitialOwner: 1
@@ -544,6 +580,8 @@ MonoBehaviour:
     - {x: 0.13611566, y: 0.6952694}
     - {x: 0.24022016, y: 0.6511452}
     - {x: 0.19558164, y: 0.5025117}
+    EnemyPercent: 127
+    EnemySkillLevel: 1
   - Id: region-19
     Name: "\u6771\u9AD8\u9818"
     InitialOwner: 2
@@ -554,6 +592,8 @@ MonoBehaviour:
     - {x: 0.6876908, y: 0.7457078}
     - {x: 0.8408101, y: 0.6945758}
     - {x: 0.76093626, y: 0.56518567}
+    EnemyPercent: 124
+    EnemySkillLevel: 1
   - Id: region-20
     Name: "\u4E2D\u6CB3\u9818"
     InitialOwner: 2
@@ -565,6 +605,8 @@ MonoBehaviour:
     - {x: 0.76093626, y: 0.56518567}
     - {x: 0.8199028, y: 0.48892117}
     - {x: 0.787916, y: 0.4227647}
+    EnemyPercent: 127
+    EnemySkillLevel: 1
   - Id: region-21
     Name: "\u6771\u6D5C\u9818"
     InitialOwner: 2
@@ -588,6 +630,8 @@ MonoBehaviour:
     - {x: 0.8599551, y: 0.31498903}
     - {x: 0.787916, y: 0.42276472}
     - {x: 0.8199028, y: 0.4889212}
+    EnemyPercent: 154
+    EnemySkillLevel: 3
   - Id: region-22
     Name: "\u5357\u8C37\u9818"
     InitialOwner: 3
@@ -601,6 +645,8 @@ MonoBehaviour:
     - {x: 0.24158181, y: 0.33927003}
     - {x: 0.27014396, y: 0.37523332}
     - {x: 0.38397032, y: 0.34757993}
+    EnemyPercent: 130
+    EnemySkillLevel: 2
   - Id: region-23
     Name: "\u5357\u592E\u9818"
     InitialOwner: 3
@@ -611,6 +657,8 @@ MonoBehaviour:
     - {x: 0.5110984, y: 0.4935436}
     - {x: 0.5684869, y: 0.37181395}
     - {x: 0.52584106, y: 0.30991068}
+    EnemyPercent: 109
+    EnemySkillLevel: 0
   - Id: region-24
     Name: "\u5357\u6D5C\u9818"
     InitialOwner: 3
@@ -630,3 +678,5 @@ MonoBehaviour:
     - {x: 0.6259214, y: 0.2336544}
     - {x: 0.6958392, y: 0.29461497}
     - {x: 0.73444194, y: 0.27663022}
+    EnemyPercent: 151
+    EnemySkillLevel: 3

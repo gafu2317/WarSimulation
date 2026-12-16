@@ -1,13 +1,22 @@
 using UnityEngine;
 
 [RequireComponent(typeof(CanvasRenderer))]
-public sealed class CountryCircleGraphic : UnityEngine.UI.MaskableGraphic
+public sealed class CountryCircleGraphic : UnityEngine.UI.MaskableGraphic, ICanvasRaycastFilter
 {
     [SerializeField, Min(0)] private float _stroke;
     [SerializeField] private bool _dashed;
 
     public void Configure(float stroke = 0, bool dashed = false)
     { _stroke = stroke; _dashed = dashed; SetVerticesDirty(); }
+
+    public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+    {
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, screenPoint, eventCamera, out var local))
+            return false;
+        var rect = GetPixelAdjustedRect();
+        float radius = Mathf.Min(rect.width, rect.height) * .5f;
+        return radius > 0 && (local - rect.center).sqrMagnitude <= radius * radius;
+    }
 
     protected override void OnPopulateMesh(UnityEngine.UI.VertexHelper mesh)
     {

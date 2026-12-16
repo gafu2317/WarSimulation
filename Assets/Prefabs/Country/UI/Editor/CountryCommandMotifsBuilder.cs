@@ -11,9 +11,7 @@ public static class CountryCommandMotifsBuilder
 {
     internal const string Folder = "Assets/Prefabs/Country/UI";
     internal const string Atlas = "Assets/Images/UI/Country/Buttons/CommandMotifParts-v1.png";
-    internal const string Records = "Artifacts/CountryUI/CommandMotifs-v1";
     internal const string TrainingAtlas = "Assets/Images/UI/Country/Buttons/TrainingPennantParts-v1.png";
-    internal const string TrainingRecords = "Artifacts/CountryUI/TrainingPennant-v1";
     private static bool Available => AssetDatabase.LoadAllAssetsAtPath(Atlas).OfType<Sprite>().Count() == 6;
     private static Sprite Part(string name,string atlas=Atlas) => AssetDatabase.LoadAllAssetsAtPath(atlas).OfType<Sprite>().Single(sprite => sprite.name == name);
 
@@ -79,10 +77,9 @@ public static class CountryCommandMotifsBuilder
     {
         var button=Base(root,"今月の配分を確定","Command-Paper");var face=button.targetGraphic.rectTransform;
         Picture(Right(face,"Seal",8,48,56,56),"Command-Seal",Color.white);
-        var icon=Image(Top(root.transform,"Icon",24,28,56,56),Color.white);
-        icon.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Images/Icons/Country/budget-v1.png");icon.preserveAspect=true;
+        if(root.transform.Find("Icon") is Transform icon) Object.DestroyImmediate(icon.gameObject);
         var label=root.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-        label.rectTransform.offsetMin=new Vector2(96,8);label.rectTransform.offsetMax=new Vector2(-68,-8);
+        label.rectTransform.offsetMin=new Vector2(68,8);label.rectTransform.offsetMax=new Vector2(-68,-8);
     }
 
     private static void Training(GameObject root)

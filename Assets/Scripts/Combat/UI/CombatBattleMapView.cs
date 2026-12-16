@@ -54,6 +54,7 @@ public sealed class CombatBattleMapView : MonoBehaviour, IPointerClickHandler, I
     }
 
     private void Update() { if (IsOpen) Fit(); }
+    private void OnRectTransformDimensionsChange() { if (IsOpen) Fit(); }
     private void Fit()
     {
         Vector2 size = Map.Height.WorldSize;
@@ -61,6 +62,7 @@ public sealed class CombatBattleMapView : MonoBehaviour, IPointerClickHandler, I
         float sin = Mathf.Abs(Mathf.Sin(angle)), cos = Mathf.Abs(Mathf.Cos(angle));
         Vector2 bounds = new(cos * size.x + sin * size.y, sin * size.x + cos * size.y);
         var area = (RectTransform)transform;
+        if (area.rect.width <= 0 || area.rect.height <= 0 || bounds.x <= 0 || bounds.y <= 0) return;
         Scale = Mathf.Min(area.rect.width / bounds.x, area.rect.height / bounds.y);
         ImageRect.sizeDelta = size * Scale;
     }
@@ -203,6 +205,7 @@ public sealed class CombatBattleMapView : MonoBehaviour, IPointerClickHandler, I
         button.targetGraphic = image;
         var label = Label(rect, "Text", text, font, 24);
         Stretch(label.rectTransform, Vector2.zero, Vector2.one);
+        CombatHudTheme.StyleButton(button);
         button.onClick.AddListener(action);
         return button;
     }

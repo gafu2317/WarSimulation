@@ -9,6 +9,20 @@ public sealed class CountryFacilityTarget
     public Vector3 localAnchor;
     public string name, category, description;
     public Color accent;
+    public GameObject[] levels = Array.Empty<GameObject>();
+    public GameObject site;
+    public Vector3[] levelAnchors = Array.Empty<Vector3>();
+    [NonSerialized] private int _level;
+
+    public Vector3 Anchor => building.TransformPoint(_level > 0 && _level <= levelAnchors.Length ? levelAnchors[_level - 1] : localAnchor);
+
+    public void Show(int level)
+    {
+        _level = level;
+        building.gameObject.SetActive(level > 0);
+        if (site != null) site.SetActive(level <= 0);
+        for (int i = 0; i < levels.Length; i++) levels[i].SetActive(i == Math.Min(level, levels.Length) - 1);
+    }
 }
 
 public sealed class CountryFacilityLayer : MonoBehaviour
@@ -62,8 +76,7 @@ public sealed class CountryFacilityLayer : MonoBehaviour
     private void UpdateBuildings()
     {
         foreach (var target in _targets)
-            if (target.building != null)
-                target.building.gameObject.SetActive(_resources.FacilityLevel(target.name, 1) > 0);
+            if (target.building != null) target.Show(_resources.FacilityLevel(target.name, 1));
     }
 
     private void OnEnable()
@@ -97,7 +110,7 @@ public sealed class CountryFacilityLayer : MonoBehaviour
             Vector2 point = default;
             if (visible)
             {
-                Vector3 screen = _viewCamera.WorldToScreenPoint(target.building.TransformPoint(target.localAnchor));
+                Vector3 screen = _viewCamera.WorldToScreenPoint(target.Anchor);
                 visible = screen.z > _viewCamera.nearClipPlane
                     && RectTransformUtility.ScreenPointToLocalPointInRectangle(_bannerArea, screen, null, out point);
             }

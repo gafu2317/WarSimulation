@@ -89,7 +89,7 @@ public class CountryCycleSystem : MonoBehaviour
                 FindAnyObjectByType<CountryGovernmentPanel>()?.OpenMonthlyReport();
         }
         bool raid = _resources.Defense?.AdvanceTo(today) == true;
-        if (_resources.PublishBattleNotices() || raid) _date.Pause();
+        if (raid) _date.Pause();
     }
 
     private void GuardBattleTime()

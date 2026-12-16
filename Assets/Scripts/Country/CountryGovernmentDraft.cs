@@ -14,7 +14,13 @@ public sealed class CountryGovernmentDraft
     internal void RestoreFunding(int[] funding, bool useTreasury)
     {
         Array.Copy(funding, _funding, _funding.Length);
+        for (int i = 0; i < _funding.Length; i++) EnsureFloor(i, _data.Facilities[i].Minimum);
         UseTreasury = useTreasury;
+    }
+
+    internal void EnsureFloor(int facility, int floor)
+    {
+        if (Level(facility) > 0 && _funding[facility] < floor) _funding[facility] = floor;
     }
     private readonly Dictionary<int, CountryGovernmentCost> _orders = new();
     private int _treasury, _wood, _ore;
@@ -23,6 +29,7 @@ public sealed class CountryGovernmentDraft
     public int Tax { get; private set; }
     public bool UseTreasury { get; private set; }
     public int FundingBasis => UseTreasury ? _treasury : Tax;
+    public int TreasuryExtra => Math.Max(0, _treasury - Tax);
     public int OrderCount => _orders.Count;
     public int FundingTotal { get { int total = 0; foreach (int value in _funding) total += value; return total; } }
     public int RemainingTax => Math.Max(0, Tax - FundingTotal);
@@ -69,11 +76,11 @@ public sealed class CountryGovernmentDraft
     }
 
     public int Funding(int facility) => _funding[facility];
-    public int MaximumFunding(int facility) => Math.Max(_data.Facilities[facility].FundingFloor, Capacity - FundingTotal + _funding[facility]);
+    public int MaximumFunding(int facility) => Math.Max(_data.Facilities[facility].Minimum, Capacity - FundingTotal + _funding[facility]);
     public void SetFunding(int facility, int amount)
     {
         if (Level(facility) == 0) return;
-        _funding[facility] = Math.Clamp(amount, _data.Facilities[facility].FundingFloor, MaximumFunding(facility));
+        _funding[facility] = Math.Clamp(amount, _data.Facilities[facility].Minimum, MaximumFunding(facility));
     }
 
     public bool SetUseTreasury(bool value)

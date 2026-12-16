@@ -17,7 +17,6 @@ public sealed class CountryRoster
     private readonly Random _personalityRandom;
     private int _lastForgeMonth = -1;
     private int _spiritCPBonus;
-    private readonly List<string> _battleNotices = new();
     public int WeaponCount => _weapons.Count;
     public CountryRosterData Data => _data;
     public IReadOnlyList<CountrySoldierState> Soldiers => _soldiers;
@@ -86,15 +85,14 @@ public sealed class CountryRoster
                 Template = weapon.Template.Id, Durability = weapon.Durability,
                 Owner = _owners[index] >= 0 ? SoldierId(_owners[index]) : null
             }).ToArray(),
-            LastForgeMonth = _lastForgeMonth,
-            BattleNotices = _battleNotices.ToArray()
+            LastForgeMonth = _lastForgeMonth
         };
     }
 
     internal void Restore(CountryCheckpoint.RosterState save, bool legacyCP = false)
     {
         CountryCheckpoint.Require(save.Soldiers != null && save.Soldiers.Length > 0 && save.Weapons != null &&
-            save.BattleNotices != null && save.LastForgeMonth >= -1 && save.LastForgeMonth <= Today.MonthIndex, "roster");
+            save.LastForgeMonth >= -1 && save.LastForgeMonth <= Today.MonthIndex, "roster");
         var restored = new HashSet<int>();
         foreach (var entry in save.Soldiers)
         {
@@ -137,7 +135,6 @@ public sealed class CountryRoster
             _owners[^1] = owner;
         }
         _lastForgeMonth = save.LastForgeMonth;
-        _battleNotices.AddRange(save.BattleNotices);
     }
 
     private int SchoolIndex(string name)
@@ -157,14 +154,19 @@ public sealed class CountryRoster
         return level > 0 ? level + 2 : 0;
     }
 
+    private const int ForgeStages = 5;
+
+    private IEnumerable<CountryWeaponDefinition> StageWeapons(int stage) =>
+        _data.Weapons.Where(weapon => stage < ForgeStages - 1 ? weapon.Tier == stage + 1 : weapon.Tier >= ForgeStages);
+
     private float[] ForgeWeights(int level, int funding, int minimum)
     {
-        int highest = Math.Min(level, Math.Min(4, _data.ForgeWeights.Length));
+        int highest = Math.Min(level, Math.Min(ForgeStages, _data.ForgeWeights.Length / ForgeStages));
         if (highest == 0) return Array.Empty<float>();
         var weights = new float[highest];
         for (int i = 0; i < highest; i++)
-            if (_data.Weapons.Any(weapon => weapon.Tier == i + 1))
-                weights[i] = Math.Max(0, _data.ForgeWeights[highest - 1][i]);
+            if (StageWeapons(i).Any())
+                weights[i] = Math.Max(0, _data.ForgeWeights[(highest - 1) * ForgeStages + i]);
         if (highest == 1 || minimum <= 0) return weights;
         float extra = Math.Clamp((funding - minimum) / (float)minimum, 0, 1);
         float boost = Math.Min(weights[0], extra * weights[highest - 1]);
@@ -195,7 +197,7 @@ public sealed class CountryRoster
             double roll = _forgeRandom.NextDouble() * total;
             int tier = 0;
             while (tier < weights.Length - 1 && (weights[tier] == 0 || roll >= weights[tier])) roll -= weights[tier++];
-            var templates = _data.Weapons.Where(weapon => weapon.Tier == tier + 1).ToArray();
+            var templates = StageWeapons(tier).ToArray();
             var template = templates[_forgeRandom.Next(templates.Length)];
             AddWeapon(template);
             produced[item] = template.Name;
@@ -219,12 +221,6 @@ public sealed class CountryRoster
     public int Durability(int id) => _weapons[id].Durability;
     public bool IsUsableWeapon(int id) => id >= 0 && id < _weapons.Count && Durability(id) > 0;
 
-    public IReadOnlyList<string> TakeBattleNotices()
-    {
-        var notices = _battleNotices.ToArray();
-        _battleNotices.Clear();
-        return notices;
-    }
 
     public string BattleWarning(int soldier, int weapon, int cost)
     {
@@ -300,17 +296,13 @@ public sealed class CountryRoster
             int weapon = EquippedWeapon(id);
             if (IsUsableWeapon(weapon) && --_weapons[weapon].Durability == 0)
             {
-                _battleNotices.Add($"{Weapon(weapon).Name}（{_data.Soldiers[id].Name}装備）が破損した");
                 if (soldier.Expedition == null) _owners[weapon] = -1;
                 WeaponBroken?.Invoke(id);
             }
             soldier.CP = Math.Max(0, soldier.CP - cost);
             if (soldier.CP > 0 || soldier.RevivalDue.HasValue) continue;
-            bool hadReservation = soldier.Training != null;
             soldier.Training = null;
             soldier.RevivalDue = battleDate.AddMonths(1);
-            _battleNotices.Add($"{_data.Soldiers[id].Name}のCPが0になった。{soldier.RevivalDue.Value}に復活する。" +
-                (hadReservation ? "訓練予約は解除された。" : ""));
         }
         Changed?.Invoke();
     }

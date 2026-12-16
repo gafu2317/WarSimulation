@@ -85,7 +85,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9018890696697392726}
   - component: {fileID: 246720560286794527}
-  - component: {fileID: 4869468965965015980}
+  - component: {fileID: 5899710301193914493}
   m_Layer: 5
   m_Name: Surface
   m_TagString: Untagged
@@ -121,7 +121,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1192580744537487223}
   m_CullTransparentMesh: 1
---- !u!114 &4869468965965015980
+--- !u!114 &5899710301193914493
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -276,7 +276,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 4869468965965015980}
+  m_TargetGraphic: {fileID: 5899710301193914493}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -297,7 +297,7 @@ MonoBehaviour:
   - {fileID: 3999937724424204532}
   - {fileID: 585961202583833721}
   _shadow: {fileID: 1577697880341259791}
-  _focus: {fileID: 1469417264964051701}
+  _focus: {fileID: 5107483753801736459}
   _pressDepth: 3
   _hoverScale: 0.015
   _hoverTilt: 0
@@ -340,7 +340,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2307671796160095712}
   - component: {fileID: 1822182474493783222}
-  - component: {fileID: 3692176273402778859}
+  - component: {fileID: 8286439543150633887}
   m_Layer: 5
   m_Name: Shadow
   m_TagString: Untagged
@@ -375,7 +375,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1577697880341259791}
   m_CullTransparentMesh: 1
---- !u!114 &3692176273402778859
+--- !u!114 &8286439543150633887
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -697,7 +697,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1359694819926101915}
   - component: {fileID: 9086345319903457288}
-  - component: {fileID: 1469417264964051701}
+  - component: {fileID: 5107483753801736459}
   m_Layer: 5
   m_Name: Focus
   m_TagString: Untagged
@@ -732,7 +732,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8963104291160147387}
   m_CullTransparentMesh: 1
---- !u!114 &1469417264964051701
+--- !u!114 &5107483753801736459
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

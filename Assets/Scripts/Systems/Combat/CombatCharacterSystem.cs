@@ -8,6 +8,9 @@ using WarSimulation.Combat.Map;
 public class CombatCharacterSystem : MonoBehaviour
 {
     public event Action CandidatesReady;
+    private const float MinCharacterSeparation = 1.0f;
+    private const float EncounterStopDistance = 2.6f;
+    private const float CloseEncounterImmediateStopDistance = 1.6f;
     private const int CandidateCountPerTeam = 10;
     private const string GeneratedCharactersRootName = "GeneratedCombatCharacters";
     private static readonly string[] DefaultAllyCandidateNames =
@@ -43,6 +46,9 @@ public class CombatCharacterSystem : MonoBehaviour
     private readonly Dictionary<Character, Vector3> _initialPositions = new Dictionary<Character, Vector3>();
     private readonly List<AiParticipant> _orderedAiParticipants = new();
     private readonly List<AiParticipant> _activeAiParticipants = new();
+    private readonly Dictionary<Character, ProximityRig> _proximityRigs = new();
+    private readonly List<ProximityEntry> _proximityEntries = new();
+    private readonly List<Vector3> _separationOffsets = new();
     private readonly CombatAiTeamReservations _allyAiReservations = new CombatAiTeamReservations();
     private readonly CombatAiTeamReservations _enemyAiReservations = new CombatAiTeamReservations();
     private CombatAiDecisionSchedule _aiDecisionSchedule;
@@ -628,6 +634,196 @@ public class CombatCharacterSystem : MonoBehaviour
         if (!CombatBattleFlow.AllowsCombatActions) return;
 
         TickAiDecisionsNow(Time.time);
+        if (Time.deltaTime > 0f)
+        {
+            ResolveCharacterProximity();
+        }
+    }
+
+    private void ResolveCharacterProximity()
+    {
+        CollectProximityEntries();
+        if (_proximityEntries.Count < 2) return;
+
+        ApplyCharacterSeparation();
+        ApplyCloseEncounterBrakes();
+    }
+
+    private void CollectProximityEntries()
+    {
+        _proximityEntries.Clear();
+        AppendProximityEntries(AllyCharacters);
+        AppendProximityEntries(EnemyCharacters);
+    }
+
+    private void AppendProximityEntries(List<Character> characters)
+    {
+        if (characters == null) return;
+
+        for (int i = 0; i < characters.Count; i++)
+        {
+            Character character = characters[i];
+            if (character == null || !character.gameObject.activeInHierarchy) continue;
+            if (character.Health == null || !character.Health.IsTargetable) continue;
+
+            if (!_proximityRigs.TryGetValue(character, out ProximityRig rig))
+            {
+                rig = new ProximityRig(
+                    character.GetComponent<CombatCharacterBody>(),
+                    character.GetComponent<NavMeshAgent>(),
+                    character.GetComponent<CombatAiBrain>());
+                _proximityRigs[character] = rig;
+            }
+
+            _proximityEntries.Add(new ProximityEntry(character, rig));
+        }
+    }
+
+    private void ApplyCharacterSeparation()
+    {
+        int count = _proximityEntries.Count;
+        _separationOffsets.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            _separationOffsets.Add(Vector3.zero);
+        }
+
+        float minDistanceSq = MinCharacterSeparation * MinCharacterSeparation;
+        for (int i = 0; i < count; i++)
+        {
+            ProximityEntry left = _proximityEntries[i];
+            Vector3 leftPos = left.Character.transform.position;
+            bool canPushLeft = IsAgentPushable(left);
+
+            for (int j = i + 1; j < count; j++)
+            {
+                ProximityEntry right = _proximityEntries[j];
+                bool canPushRight = IsAgentPushable(right);
+                if (!canPushLeft && !canPushRight) continue;
+
+                Vector3 delta = right.Character.transform.position - leftPos;
+                delta.y = 0f;
+                float sqrMag = delta.sqrMagnitude;
+                if (sqrMag >= minDistanceSq) continue;
+
+                Vector3 pushDir;
+                float dist;
+                if (sqrMag > 0.0001f)
+                {
+                    dist = Mathf.Sqrt(sqrMag);
+                    pushDir = delta / dist;
+                }
+                else
+                {
+                    dist = 0f;
+                    float angle = ((i * 7 + j * 13) % 16) * (Mathf.PI * 2f / 16f);
+                    pushDir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                }
+
+                float overlap = MinCharacterSeparation - dist;
+                if (canPushLeft && canPushRight)
+                {
+                    Vector3 halfPush = pushDir * (overlap * 0.5f);
+                    _separationOffsets[i] -= halfPush;
+                    _separationOffsets[j] += halfPush;
+                }
+                else if (canPushLeft)
+                {
+                    _separationOffsets[i] -= pushDir * overlap;
+                }
+                else
+                {
+                    _separationOffsets[j] += pushDir * overlap;
+                }
+            }
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 offset = _separationOffsets[i];
+            if (offset.sqrMagnitude <= 0.00001f) continue;
+
+            NavMeshAgent agent = _proximityEntries[i].Rig.Agent;
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.Move(offset);
+            }
+        }
+    }
+
+    private void ApplyCloseEncounterBrakes()
+    {
+        float stopDistSq = EncounterStopDistance * EncounterStopDistance;
+        float immediateDistSq = CloseEncounterImmediateStopDistance * CloseEncounterImmediateStopDistance;
+        int count = _proximityEntries.Count;
+
+        for (int i = 0; i < count; i++)
+        {
+            ProximityEntry self = _proximityEntries[i];
+            if (!ShouldBrakeForCloseEnemy(self)) continue;
+
+            Vector3 velocity = self.Rig.Agent.velocity;
+            velocity.y = 0f;
+            if (velocity.sqrMagnitude <= 0.01f) continue;
+
+            Vector3 selfPos = self.Character.transform.position;
+            Character closestBlockingEnemy = null;
+            float closestDistSq = stopDistSq;
+
+            for (int j = 0; j < count; j++)
+            {
+                if (i == j) continue;
+
+                Character other = _proximityEntries[j].Character;
+                if (other.Team == self.Character.Team) continue;
+                if (other.StatusEffects != null && other.StatusEffects.IsStealthed) continue;
+
+                Vector3 toEnemy = other.transform.position - selfPos;
+                toEnemy.y = 0f;
+                float distSq = toEnemy.sqrMagnitude;
+                if (distSq > closestDistSq) continue;
+                if (distSq > immediateDistSq && Vector3.Dot(velocity, toEnemy) <= 0f) continue;
+                if (self.Character.Vision == null || !self.Character.Vision.HasUnobstructedSight(other.transform)) continue;
+
+                closestDistSq = distSq;
+                closestBlockingEnemy = other;
+            }
+
+            if (closestBlockingEnemy == null) continue;
+
+            // 次の AI 判断前に敵の横や後ろへ素通りするのを防ぐため、接近した時点で停止して敵側を向かせる。
+            self.Character.StopMoving();
+            self.Character.FaceHorizontalToward(closestBlockingEnemy.transform.position);
+        }
+    }
+
+    private static bool IsAgentPushable(ProximityEntry entry)
+    {
+        if (entry.Rig.Agent == null || !entry.Rig.Agent.enabled || !entry.Rig.Agent.isOnNavMesh) return false;
+        if (!entry.Character.Health.CanAct) return false;
+        return entry.Character.SkillCaster == null || !entry.Character.SkillCaster.IsCasting;
+    }
+
+    private static bool ShouldBrakeForCloseEnemy(ProximityEntry entry)
+    {
+        if (entry.Rig.Brain == null || !entry.Rig.Brain.IsAiEnabled) return false;
+        if (entry.Rig.Body == null || !entry.Rig.Body.IsMoving) return false;
+        if (entry.Rig.Agent == null || !entry.Rig.Agent.enabled || !entry.Rig.Agent.isOnNavMesh) return false;
+        if (!entry.Character.Health.CanAct) return false;
+        if (entry.Character.SkillCaster != null && entry.Character.SkillCaster.IsCasting) return false;
+        if (entry.Character.PersonalityProfile != null &&
+            entry.Character.PersonalityProfile.Kind == CombatAiPersonalityKind.Reckless)
+        {
+            return false;
+        }
+
+        CombatAiPlan plan = entry.Rig.Brain.LastPlan;
+        if (plan.Objective == CombatObjective.DestroyEnemyStone)
+        {
+            return plan.TransitionReason != CombatAiReasonCode.EnemyCasualtiesHigh;
+        }
+
+        return plan.Objective == CombatObjective.Search;
     }
 
     private void GenerateCandidates()
@@ -839,6 +1035,32 @@ public class CombatCharacterSystem : MonoBehaviour
             Owner = owner;
             Brain = brain;
             Vision = vision;
+        }
+    }
+
+    private readonly struct ProximityRig
+    {
+        public CombatCharacterBody Body { get; }
+        public NavMeshAgent Agent { get; }
+        public CombatAiBrain Brain { get; }
+
+        public ProximityRig(CombatCharacterBody body, NavMeshAgent agent, CombatAiBrain brain)
+        {
+            Body = body;
+            Agent = agent;
+            Brain = brain;
+        }
+    }
+
+    private readonly struct ProximityEntry
+    {
+        public Character Character { get; }
+        public ProximityRig Rig { get; }
+
+        public ProximityEntry(Character character, ProximityRig rig)
+        {
+            Character = character;
+            Rig = rig;
         }
     }
 

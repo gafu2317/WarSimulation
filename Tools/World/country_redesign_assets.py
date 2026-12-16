@@ -11,14 +11,18 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 CONCEPT = ROOT / 'Art/RoleFacilities/ConceptModels'
+TOWN_MODELS = ROOT / 'Art/RoleFacilities/TownModels'
 CITY = ROOT / 'Assets/Models/Kingdom/CityV2'
 TOOLS = ROOT / 'Tools/Blender/RoleFacilities'
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(TOOLS / 'ConceptModels'), str(TOOLS)]
-from build import MODEL_NAMES
+from build import MODEL_NAMES as CONCEPT_NAMES
 from country_prop_models import RECIPES as PROP_RECIPES, make_prop
 from country_street_life import CATALOG
 
-ENTRY_PASSAGES = {'Bakery':-2.21, 'Guildhall':1.55, 'Market_Hall':1.55, 'WarriorAcademy_Lv5':-1.62}
+ENTRY_PASSAGES = {'Bakery':-2.21, 'Guildhall':1.55, 'Market_Hall':1.55}
+# Role facilities come finished from TownModels; their materials are used as authored.
+FACILITIES = frozenset(path.stem for path in TOWN_MODELS.glob('*.blend'))
+MODEL_NAMES = tuple(name for name in CONCEPT_NAMES if name not in FACILITIES)
 
 
 def mesh_bounds(objects):
@@ -51,8 +55,9 @@ def entrance(name, collection, low):
 def load(name, *, link=False, concept_dir=CONCEPT):
     if name in PROP_RECIPES:
         return make_prop(name)
-    if name in MODEL_NAMES:
-        with bpy.data.libraries.load(str(concept_dir / f'{name}.blend'), link=link) as (source, output):
+    if name in MODEL_NAMES or name in FACILITIES:
+        folder = TOWN_MODELS if name in FACILITIES else concept_dir
+        with bpy.data.libraries.load(str(folder / f'{name}.blend'), link=link) as (source, output):
             assert name in source.collections, name
             output.collections = [name]
         collection = output.collections[0]
@@ -79,7 +84,7 @@ def load(name, *, link=False, concept_dir=CONCEPT):
 
 def measure(output, concept_dir):
     plan = json.loads((ROOT / 'Assets/Data/CountryComparison/town_plan.json').read_text())
-    buildings = ({entry['name'] for entry in plan['buildings']} | set(MODEL_NAMES)) - {'LanternSpire', 'VelvetTerrace'}
+    buildings = ({entry['name'] for entry in plan['buildings']} | set(MODEL_NAMES) | FACILITIES) - {'LanternSpire', 'VelvetTerrace'}
     props = {'Well', 'Bucket', 'Bench', 'Streetlamp', 'Signpost', 'Noticeboard', 'Planter', 'Flower_Border',
              'Tree_Shade', 'Tree_Street', 'Tree_AlleyCypress', 'Clothesline',
              'Barrel', 'Crate_Closed', 'Covered_Wagon', 'Produce_Basket', 'Water_Trough'}

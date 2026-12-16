@@ -1,9 +1,13 @@
 """Build outdoor town furnishings from the CityV2 materials."""
 
+import math
+
 import bpy
 
 from materials import ALIASES, build_materials
 from mesh import Model
+import country_furnishing_models as furnishings
+import country_tree_models as trees
 
 
 def trestle(m, width, height, depth):
@@ -118,18 +122,128 @@ def chopping_block(m):
     m.box((.45,.88,-.19),(.12,.085,.14),'steel')
 
 
+def crop_ridge(m):
+    m.box((0,.06,0),(3.0,.12,.56),'soil')
+    m.box((0,.135,0),(2.86,.05,.36),'soil')
+
+
+def cabbage_row(m):
+    crop_ridge(m)
+    for i in range(7):
+        x = -1.26+i*.42
+        m.ellipsoid((x,.24,0),(.12,.11,.12),'leaflight',n=10,rings=6)
+        for k in range(5):
+            a = k*1.2566+i*.7
+            m.ellipsoid((x+.12*math.cos(a),.2,.12*math.sin(a)),(.12,.045,.12),'leaf',n=9,rings=4)
+
+
+def leek_row(m):
+    crop_ridge(m)
+    for i in range(12):
+        x = -1.32+i*.24
+        for k in range(4):
+            a = k*1.5708+i*.9
+            m.beam((x,.15,0),(x+.11*math.cos(a),.52+.06*(k%2),.11*math.sin(a)),.028,'leaf' if k%2 else 'leaflight')
+
+
+def bean_row(m):
+    crop_ridge(m)
+    for i in range(5):
+        x = -1.2+i*.6
+        for side in (-1,1):
+            m.beam((x,.12,side*.2),(x,1.55,side*.04),.035,'timber')
+        for j in range(7):
+            y = .3+j*.18
+            m.ellipsoid((x+.06*((j%3)-1),y,.1*((j%2)*2-1)*(1.3-y/1.55)),(.11,.08,.07),
+                        'leaflight' if j%3==0 else 'leaf',n=8,rings=4)
+    m.beam((-1.3,1.52,0),(1.3,1.52,0),.035,'timber')
+
+
+# Garden fences are built from a stake at every joint and rails or a gate between stakes, so corners share a post.
+def fence_rail(m):
+    # Ends hidden inside the stakes keep the model's base on the ground, so placement does not drop the rails.
+    for x in (-.99,.99):
+        m.box((x,.45,0),(.04,.9,.04),'timber')
+    for y in (.46,.84):     # square rails: fences running away from the camera show only their tops
+        m.box((0,y,0),(2.0,.1,.11),'timber')
+
+
+def fence_stake(m):
+    m.box((0,.53,0),(.13,1.06,.13),'timber')
+    m.box((0,1.08,0),(.17,.045,.17),'timber')
+
+
+def garden_gate(m):
+    for y in (.3,.86):
+        m.box((0,y,.03),(1.76,.07,.04),'wood')
+    for i in range(7):
+        m.box((-.81+i*.27,.56,0),(.17,.92,.03),'wood')
+    m.beam((-.82,.32,.055),(.82,.84,.055),.06,'wood')
+    for x in (-.9,.9):
+        m.box((x,.5,.03),(.04,1.0,.04),'timber')
+    m.box((-.82,.4,.04),(.06,.05,.09),'metal')
+    m.box((-.82,.78,.04),(.06,.05,.09),'metal')
+
+
+def hoarding_panel(m):
+    for x in (-1.5,1.5):
+        m.box((x,1.05,.09),(.14,2.1,.14),'timber')
+    for y in (.32,1.72):
+        m.box((0,y,.09),(3.0,.1,.07),'timber')
+    for i in range(12):
+        m.box((-1.375+i*.25,.02+(.99 if i%2 else 1.0),-.01),(.235,1.98-(i%3)*.03,.03),'wood')
+
+
+def lumber_pile(m):
+    for x in (-1.2,0,1.2):
+        m.box((x,.07,0),(.16,.14,1.4),'timber')
+    for layer in range(4):
+        y = .165+layer*.09
+        for i in range(6):
+            m.box(((layer%2)*.05,y,-.6+i*.24),(3.2-layer*.12,.05,.21),'wood')
+        if layer<3:
+            for x in (-1.2,0,1.2):
+                m.box((x,y+.045,0),(.05,.04,1.3),'timber')
+    for z in (-.25,.25):
+        m.box((.1,.6,z),(3.0,.18,.18),'timber')
+
+
+def stone_pile(m):
+    m.box((0,.06,0),(1.9,.12,1.3),'wood')
+    for layer,(nx,nz) in enumerate(((3,3),(2,2))):
+        for i in range(nx):
+            for k in range(nz):
+                x = (i-(nx-1)/2)*.62
+                z = (k-(nz-1)/2)*.42
+                m.box((x,.12+.18+layer*.36,z),(.58,.34,.38),'trim',yaw=.03*((i+k)%3-1))
+    for x,z,yaw in ((1.25,.35,.4),(1.3,-.3,-.2)):
+        m.box((x,.17,z),(.55,.34,.36),'trim',yaw=yaw)
+
+
 RECIPES = {
     'Outdoor_Table': outdoor_table, 'Yard_Workbench': workbench, 'Three_Legged_Stool': stool,
     'Herb_Drying_Stand': herb_stand, 'Cloth_Display': cloth_display, 'Water_Cask': water_cask,
     'Rope_Coil': rope_coil, 'Raised_Garden_Bed': garden_bed, 'Chopping_Block': chopping_block,
+    'Cabbage_Row': cabbage_row, 'Leek_Row': leek_row, 'Bean_Row': bean_row,
+    'Fence_Rail': fence_rail, 'Fence_Stake': fence_stake, 'Garden_Gate': garden_gate,
+    'Hoarding_Panel': hoarding_panel, 'Lumber_Pile': lumber_pile, 'Stone_Pile': stone_pile,
+    **trees.RECIPES, **furnishings.RECIPES,
 }
 
 
+class Aliases(dict):
+    def __missing__(self, name):
+        return name
+
+
+
 def make_prop(name):
-    model = Model(name,{**ALIASES,'pottery':'Terracotta'})
+    if name in trees.GLB_MAP:
+        return trees.load_tree(name)
+    model = Model(name,Aliases(ALIASES,pottery='Terracotta'))
     model.feature(name)
     RECIPES[name](model)
-    objects = model.finish(build_materials(model,{}))
+    objects = model.finish(build_materials(model,trees.TONES))
     collection = bpy.data.collections.new(f'Town prop {name}')
     for obj in objects:
         parents = tuple(obj.users_collection)

@@ -1311,6 +1311,7 @@ public sealed class CombatCharacterSelection : MonoBehaviour
         scroll.horizontal = false;
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = UiScroll.Sensitivity;
 
         GameObject detailsObject = new GameObject(
             "SkillDetails",
@@ -1365,6 +1366,7 @@ public sealed class CombatCharacterSelection : MonoBehaviour
         detailsScroll.horizontal = false;
         detailsScroll.vertical = true;
         detailsScroll.movementType = ScrollRect.MovementType.Clamped;
+        detailsScroll.scrollSensitivity = UiScroll.Sensitivity;
         _pickerDetailsRoot.gameObject.SetActive(false);
 
         Button closeButton = CreateButton(panel, "ClosePickerButton", 0f, 44f, ClosePicker);

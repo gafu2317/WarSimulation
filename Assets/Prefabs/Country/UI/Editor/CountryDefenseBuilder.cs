@@ -40,6 +40,7 @@ public static class CountryDefenseBuilder
             if (!font.TryAddCharacters(glyphs, out string missing)) throw new InvalidOperationException("Missing defense glyphs: " + missing);
             EditorUtility.SetDirty(font); AssetDatabase.SaveAssetIfDirty(font);
         }
+        CountryFormationBuilder.Build();
         Debug.Log("Defense, raid popup and settings connected. The open scene was not saved or reloaded.");
     }
 
@@ -66,16 +67,6 @@ public static class CountryDefenseBuilder
         Label(Top(header, "Title", 40, 0, 420, 112), "防衛編成", 44);
         var personnel = Button(Right(header, "Personnel", 40, 0, 320, 112), "兵士一覧へ", Wine);
         var main = Fill(formation, "Main", new Vector2(40, 144), new Vector2(-40, -128));
-        var heading = TopFill(main, "Heading", 0, 112);
-        var context = Label(Fill(heading, "Context", new Vector2(16, 0), new Vector2(-440, 0)), "防衛メンバーの登録", 36, Theme.Text);
-        var equipment = Button(Right(heading, "Equipment", 0, 0, 400, 112), "武器を変更", Wine);
-        var selection = CountryRosterSelectionBuilder.Place(main);
-        var count = selection.Find("Capacity").GetComponent<TextMeshProUGUI>(); count.color = Theme.Muted;
-        var formationBoard = selection.Find("Body/Workboard");
-        TintBoard(formationBoard, new Color(.82f, .82f, .82f)); formationBoard.Find("Rim").GetComponent<Image>().color = Color.white;
-        formationBoard.Find("Light").gameObject.SetActive(true);
-        var view = selection.Find("Body/Roster").GetComponent<CountryRosterView>();
-        var members = (RectTransform)selection.Find("Members/Viewport/Content");
         var footer = BottomFill(formation, "Footer", 128); Image(footer, Theme.Panel);
         var back = PageButton(Child(footer, "Back"), Theme.CountryReturnText);
         Theme.PlacePageItem((RectTransform)back.transform, 0, Theme.PageBarInset, Theme.PageBarBackWidth);
@@ -107,12 +98,10 @@ public static class CountryDefenseBuilder
         confirmCard.Find("Surface").GetComponent<Graphic>().color = Wine;
         confirmCard.Find("Frame").GetComponent<Graphic>().color = Copper;
         Set(panel, ("_data", data), ("_window", window.gameObject), ("_formation", formation.gameObject), ("_alert", alert.gameObject), ("_shell", group),
-            ("_view", view), ("_members", members), ("_context", context), ("_count", count), ("_summary", summary),
+            ("_summary", summary),
             ("_back", back), ("_save", save), ("_saveLabel", save.GetComponentInChildren<TextMeshProUGUI>()), ("_saveFrame", save.transform.Find("Frame").GetComponent<Graphic>()),
-            ("_equipment", equipment), ("_personnelBack", personnel), ("_edit", edit), ("_fight", fight), ("_confirmation", confirm),
-            ("_raidTitle", title), ("_raidBody", body), ("_raidSummary", raidSummary),
-            ("_tokenPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "CountrySoldierToken.prefab").GetComponent<CountryRosterRow>()),
-            ("_emptySlotPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "CountryTrainingEmptySlot.prefab")));
+            ("_personnelBack", personnel), ("_edit", edit), ("_fight", fight), ("_confirmation", confirm),
+            ("_raidTitle", title), ("_raidBody", body), ("_raidSummary", raidSummary));
         CountryRaidDispatchBuilder.Apply(root);
         formation.gameObject.SetActive(false); alert.gameObject.SetActive(false); window.gameObject.SetActive(false);
     }

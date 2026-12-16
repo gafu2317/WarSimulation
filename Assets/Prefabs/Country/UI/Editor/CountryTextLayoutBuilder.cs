@@ -11,7 +11,7 @@ public static class CountryTextLayoutBuilder
     public static void Build()
     {
         if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play mode before changing text layout.");
-        foreach(string name in new[] { "CountryRosterRow","CountryRosterView","CountryRosterSelection","CountryTraining","CountryPersonnel","CountryGovernment","CountryExpeditionRow","CountryTopBar","CountryMinimap","CountryFacilityBanner","CountryBudgetCommand","CountryTrainingCommand","CountryConstructionCommand","CountryDefense" })
+        foreach(string name in new[] { "CountryTraining","CountryGovernment","CountryExpeditionRow","CountryTopBar","CountryMinimap","CountryFacilityBanner","CountryBudgetCommand","CountryTrainingCommand","CountryConstructionCommand","CountryDefense" })
             SavePrefab(name,root=>Apply(name,root));
     }
 
@@ -19,19 +19,10 @@ public static class CountryTextLayoutBuilder
     {
         switch(name)
         {
-            case "CountryRosterRow":
-                Layout((RectTransform)root.transform,152);
-                TopFill(root.transform,"Name",24,54,120,28);
-                var state=TopFill(root.transform,"State",78,44,120,28).GetComponent<TextMeshProUGUI>();state.textWrappingMode=TextWrappingModes.Normal;
-                var portrait=(RectTransform)root.transform.Find("Portrait");portrait.anchoredPosition=new Vector2(30,-32);Record(portrait);
-                Record(root.GetComponent<UnityEngine.UI.LayoutElement>());Record(root.transform.Find("Name"));Record(state);Record(state.transform);break;
-            case "CountryRosterView": Roster(root.transform);break;
             case "CountryTraining":
                 foreach(Transform school in root.transform.Find("Schools"))
                     if(school.GetComponent<UnityEngine.UI.Button>()!=null)Group(school,"Label",16,16);
                 break;
-            case "CountryRosterSelection": Inset(root.transform.Find("Body/Roster"),20,12,20,12);break;
-            case "CountryPersonnel": Inset(root.transform.Find("Window/Shell/Main/Roster"),20,12,20,12);break;
             case "CountryExpeditionRow":
                 var title=(RectTransform)root.transform.Find("Name");title.anchoredPosition=new Vector2(title.anchoredPosition.x,-20);title.sizeDelta=new Vector2(title.sizeDelta.x,54);Record(title);
                 break;
@@ -40,8 +31,6 @@ public static class CountryTextLayoutBuilder
             case "CountryMinimap": Minimap(root.transform);break;
             case "CountryGovernment":
                 foreach(Transform tab in root.transform.Find("Window/Shell/Header/Navigation"))Group(tab,"TabLabel",24,24);
-                var symbol=new SerializedObject(root.GetComponent<CountryGovernmentPanel>()).FindProperty("_constructionSymbol").objectReferenceValue as CountryFacilitySymbol;
-                var rect=Top(symbol.transform.parent,symbol.name,8,-28,72,72);Record(rect);
                 break;
             case "CountryBudgetCommand": Group(root.transform,"Label",32,68);break;
             case "CountryTrainingCommand": Group(root.transform,"Label",32,48);break;
@@ -50,18 +39,6 @@ public static class CountryTextLayoutBuilder
                 var notice=(RectTransform)root.transform.Find("Window/Shell/Alert/Card/Info/Text");
                 notice.offsetMax=new Vector2(-24,notice.offsetMax.y);Record(notice);break;
         }
-    }
-
-    private static void Roster(Transform root)
-    {
-        var footer=BottomFill(root.Find("Right"),"Actions",120);footer.anchorMin=new Vector2(.3f,0);footer.offsetMin=new Vector2(16,0);Record(footer);
-        var button=Right(footer,"Action",0,4,488,112);Record(button);
-        var label=button.Find("Label").GetComponent<TextMeshProUGUI>();label.rectTransform.offsetMin=new Vector2(92,12);label.rectTransform.offsetMax=new Vector2(-28,-12);Record(label.rectTransform);
-        Inset(footer.Find("Hint"),16,16,512,16);
-        var body=(RectTransform)root.Find("Right/Body");body.offsetMax=new Vector2(body.offsetMax.x,-112);Record(body);
-        var details=(RectTransform)root.Find("Right/Body/Details");details.offsetMin=new Vector2(details.offsetMin.x,112);Record(details);
-        var content=root.Find("Right/Body/Details/Viewport/Content").GetComponent<UnityEngine.UI.VerticalLayoutGroup>();content.padding=new RectOffset(12,12,8,16);Record(content);
-        Group(button,"Label",28,28);
     }
 
     private static void Group(Transform button,string label,float left,float right)

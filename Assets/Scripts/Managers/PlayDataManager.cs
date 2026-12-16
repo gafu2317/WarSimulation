@@ -11,6 +11,7 @@ public partial class PlayDataManager : ManagerBase<PlayDataManager>
     public int Money => _money;
     public int Treasury => _money;
     public int Population => _population;
+    public int NationalPower => _population + (int)MonthlyTaxIncome;
     public decimal MonthlyTaxIncome => _population * (TaxRate / 100m);
     public decimal MonthlyWoodIncome => _population * (WoodRate / 100m);
     public decimal MonthlyOreIncome => _population * (OreRate / 100m);
@@ -26,9 +27,8 @@ public partial class PlayDataManager : ManagerBase<PlayDataManager>
     {
         var trip = Expeditions?.Arrived;
         if (trip == null || Battle != null) return false;
-        var request = new CountryBattle(Roster, Expeditions.Data, trip.Arrival,
-            Expeditions.Data.Regions[trip.Target].Name, trip.Members, trip.Weapons,
-            won => Expeditions.ResolveBattle(trip, won));
+        var request = new CountryBattle(Roster, Expeditions.Data, trip.Target, trip.Members, trip.Weapons,
+            won => Expeditions.ResolveBattle(trip, won), returnDate: trip.Return);
         ExpeditionBattleNeedsRetry = !TryOpenBattle(request);
         return !ExpeditionBattleNeedsRetry;
     }
@@ -45,9 +45,8 @@ public partial class PlayDataManager : ManagerBase<PlayDataManager>
         var raid = Defense.Pending;
         var party = members.ToArray();
         var equipment = weapons.ToArray();
-        var request = new CountryBattle(Roster, Expeditions.Data, raid.Date,
-            Expeditions.Data.Regions[raid.Region].Name, party, equipment,
-            _ => Defense.ResolveBattle(raid, party, equipment), isDefense: true);
+        var request = new CountryBattle(Roster, Expeditions.Data, raid.Region, party, equipment,
+            _ => Defense.ResolveBattle(raid, party, equipment), NationalPower);
         if (TryOpenBattle(request)) return true;
         reason = "戦闘画面を開けなかった";
         return false;
@@ -90,17 +89,6 @@ public partial class PlayDataManager : ManagerBase<PlayDataManager>
     public IReadOnlyList<string> GovernmentReport => _governmentReport;
     public bool HasAppliedFunding(CountryDate date) => _fundedMonth >= date.MonthIndex;
     public event Action OnGovernmentChanged;
-    public event Action<string> OnBattleNotices;
-
-    public bool PublishBattleNotices()
-    {
-        if (Roster == null || OnBattleNotices == null || Defense?.Pending != null) return false;
-        var notices = Roster.TakeBattleNotices();
-        if (notices.Count == 0) return false;
-        OnBattleNotices.Invoke(string.Join("\n\n", notices));
-        RequestCountrySave();
-        return true;
-    }
     public bool RaidsEnabled { get; private set; } = true;
 
     public CountryGovernmentDraft GetOrCreateGovernmentDraft(CountryGovernmentData data)
@@ -340,7 +328,16 @@ public partial class PlayDataManager : ManagerBase<PlayDataManager>
 
     private void SetFacilityLevel(int id, int level)
     {
+        int prev = _levels[id];
         _levels[id] = level;
+        if (prev == 0 && level > 0)
+        {
+            var facility = _government.Facilities[id];
+            int initial = Math.Max(facility.Minimum, facility.Funding);
+            _funding[id] = Math.Max(_funding[id], initial);
+            foreach (var order in _scheduledFunding.Values) order[id] = Math.Max(order[id], initial);
+            GovernmentDraft?.EnsureFloor(id, initial);
+        }
         if (_government.Facilities[id].Name == CountryGovernmentData.SpiritSchool)
             Roster?.SetSpiritSchoolLevel(level);
     }

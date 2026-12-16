@@ -1597,6 +1597,24 @@ public sealed class CombatAiStatePlannerTests
         Assert.That(plan.MoveTarget.TargetCharacter, Is.SameAs(marked));
     }
 
+    [Test]
+    public void Planner_DoesNotChaseTheMarkedStoneAttackerBackFromNearTheEnemyStone()
+    {
+        Character owner = CreateCharacter("Owner", new Sword(), new Vector3(60f, 0f, 0f));
+        Character marked = CreateCharacter("Marked", new Sword(), new Vector3(5f, 0f, 0f), team: CombatTeam.Enemy);
+        CombatAiContext context = Context(
+            owner,
+            enemies: new[] { Intel(marked) },
+            ownStone: Vector3.zero,
+            enemyStone: new Vector3(64f, 0f, 0f),
+            markedStoneAttacker: marked);
+
+        CombatAiPlan plan = CombatAiPlanner.BuildPlan(context, null);
+
+        Assert.That(plan.Objective, Is.EqualTo(CombatObjective.DestroyEnemyStone));
+        Assert.That(plan.TransitionReason, Is.Not.EqualTo(CombatAiReasonCode.OwnStoneAttackerMarked));
+    }
+
     [TestCase(CombatAiPersonalityKind.Neutral, CombatObjective.DestroyEnemyStone, CombatAiMoveCode.AdvanceEnemyStone)]
     [TestCase(CombatAiPersonalityKind.BattleJunkie, CombatObjective.AttackEnemy, CombatAiMoveCode.PursueEnemy)]
     [TestCase(CombatAiPersonalityKind.Cunning, CombatObjective.DestroyEnemyStone, CombatAiMoveCode.PersonalitySignature)]
@@ -2243,5 +2261,37 @@ public sealed class CombatAiStatePlannerTests
     {
         _created.Add(value);
         return value;
+    }
+
+    [Test]
+    public void Planner_SwordEngagesCloseEncounterEnemyUnlessOverriddenByPriority()
+    {
+        Character owner = CreateCharacter("Owner", new Sword(), Vector3.zero);
+        Character closeEnemy = CreateCharacter("CloseEnemy", new Sword(), new Vector3(3.5f, 0f, 0f), team: CombatTeam.Enemy);
+        Character fallenEnemy = CreateCharacter("FallenEnemy", new Sword(), new Vector3(15.0f, 0f, 0f), 30, 0, CombatTeam.Enemy);
+
+        CombatAiContext normalContext = Context(
+            owner,
+            enemies: new[] { Intel(closeEnemy) },
+            enemyStone: new Vector3(30f, 0f, 0f));
+        CombatAiPlan normalPlan = CombatAiPlanner.BuildPlan(normalContext, null);
+
+        Assert.That(normalPlan.Objective, Is.EqualTo(CombatObjective.AttackEnemy));
+        Assert.That(normalPlan.MoveTarget.TargetCharacter, Is.SameAs(closeEnemy));
+
+        CombatAiPersonalityProfile reckless = Track(
+            CombatAiPersonalityProfile.CreateBuiltInProfile(CombatAiPersonalityKind.Reckless));
+        CombatAiPlan recklessPlan = CombatAiPlanner.BuildPlan(normalContext, reckless);
+
+        Assert.That(recklessPlan.Objective, Is.EqualTo(CombatObjective.DestroyEnemyStone));
+
+        CombatAiContext casualtyContext = Context(
+            owner,
+            enemies: new[] { Intel(closeEnemy), Intel(fallenEnemy) },
+            enemyStone: new Vector3(30f, 0f, 0f));
+        CombatAiPlan casualtyPlan = CombatAiPlanner.BuildPlan(casualtyContext, null);
+
+        Assert.That(casualtyPlan.Objective, Is.EqualTo(CombatObjective.DestroyEnemyStone));
+        Assert.That(casualtyPlan.TransitionReason, Is.EqualTo(CombatAiReasonCode.EnemyCasualtiesHigh));
     }
 }

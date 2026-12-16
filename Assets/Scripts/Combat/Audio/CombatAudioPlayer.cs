@@ -75,6 +75,25 @@ public sealed class CombatAudioPlayer : MonoBehaviour
         _preview.Stop();
     }
 
+    public void PlaySceneBgm(CombatAudioSettings.BgmScene scene)
+    {
+        AudioClip clip = Settings != null ? Settings.GetBgm(scene) : null;
+        if (clip != null)
+        {
+            if (FindAnyObjectByType<AudioListener>() == null && Camera.main != null)
+                Camera.main.gameObject.AddComponent<AudioListener>();
+            _bgm.clip = clip;
+            _bgm.loop = scene == CombatAudioSettings.BgmScene.Formation ||
+                scene == CombatAudioSettings.BgmScene.Battle;
+            _bgm.volume = Settings.BgmVolume * Settings.GetBgmVolume(scene) * Settings.GetClipVolume(clip);
+            _bgm.Play();
+            return;
+        }
+
+        if (scene == CombatAudioSettings.BgmScene.Victory) UiSoundPlayer.Play(UiSoundKind.Victory);
+        else if (scene == CombatAudioSettings.BgmScene.Defeat) UiSoundPlayer.Play(UiSoundKind.Defeat);
+    }
+
     public void Preview(AudioClip clip, bool bgm, SkillId? skill = null, CombatAudioSettings.BgmScene? scene = null)
     {
         _preview.Stop();

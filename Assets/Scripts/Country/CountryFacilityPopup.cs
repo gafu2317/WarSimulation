@@ -19,12 +19,15 @@ public sealed class CountryFacilityPopup : MonoBehaviour
     private Canvas _modalCanvas;
     private InputAction _cancel;
     private bool _cameraInput, _comparisonInput;
+    private float _descriptionFontSize;
     public bool IsOpen => _modal != null && _modal.activeSelf;
     public CountryFacilityTarget Target => _target;
 
     private void Awake()
     {
         _modalCanvas = _modal.GetComponent<Canvas>();
+        if (_description != null) _descriptionFontSize = _description.fontSize;
+        CountryPopIn.Attach(_modal, _modal.transform.Find("Panel") as RectTransform, _modal.transform.Find("Dim")?.GetComponent<UnityEngine.UI.Graphic>());
         _cancel = new InputAction("Close facility", InputActionType.Button, "<Keyboard>/escape");
         _cancel.performed += _ => Close();
     }
@@ -47,8 +50,18 @@ public sealed class CountryFacilityPopup : MonoBehaviour
         _target = target;
         _title.text = target.name;
         _symbol.SetFacility(target.name);
-        _category.text = target.category;
-        _description.text = target.description;
+        int level = PlayDataManager.Instance != null ? PlayDataManager.Instance.FacilityLevel(target.name, 0) : 0;
+        _category.text = level > 0 && !string.IsNullOrEmpty(target.category) && !target.category.Contains("Lv.")
+            ? $"{target.category}　Lv.{level}"
+            : target.category;
+        if (_description != null)
+        {
+            _description.textWrappingMode = TextWrappingModes.Normal;
+            _description.enableAutoSizing = true;
+            _description.fontSizeMin = 20f;
+            _description.fontSizeMax = _descriptionFontSize > 0f ? _descriptionFontSize : 28f;
+            _description.text = target.description;
+        }
         _accent.color = target.accent;
         if (_cameraControls != null) _cameraControls.InputEnabled = false;
         if (_comparison != null) _comparison.InputEnabled = false;

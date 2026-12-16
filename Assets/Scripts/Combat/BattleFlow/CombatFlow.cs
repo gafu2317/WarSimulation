@@ -34,6 +34,7 @@ public sealed class CombatFlow : MonoBehaviour
     private CombatBattleResultRecorder _battleResultRecorder;
     private CombatBattleResultView _battleResultView;
     private CombatBattleHudView _battleHudView;
+    private CombatPartyMemberView _weaponIconSource;
     private float _selectedBattleSpeed = 1f;
     private bool _isPaused;
     private bool _mapModalOpen;
@@ -79,9 +80,9 @@ public sealed class CombatFlow : MonoBehaviour
         _countryBattle = PlayDataManager.Instance?.Battle;
         ResolveDependencies();
         _backToSelectionButton?.onClick.AddListener(ReturnFromResult);
+        _battleResultView?.RespectCountryBattleSafeArea();
         if (_countryBattle != null)
         {
-            _battleResultView?.RespectCountryBattleSafeArea();
             SetCountryResultButton("国へ戻る");
         }
 
@@ -261,8 +262,8 @@ public sealed class CombatFlow : MonoBehaviour
         if (!PrepareBattleMap(map, reversed: false)) yield break;
 
         int allyCount = _countryBattle.Soldiers.Count;
-        int enemyCount = Math.Min(5, allyCount);
-        if (enemyCount == 0 || _enemies.Count < enemyCount)
+        int enemyCount = CountryBattle.MaxEnemies;
+        if (allyCount == 0 || _enemies.Count < enemyCount)
         {
             ShowStartFailure("交戦に必要な部隊を配置できなかった");
             yield break;
@@ -302,7 +303,7 @@ public sealed class CombatFlow : MonoBehaviour
             var enemy = _enemies[i];
             enemy.RuntimeDisplayName = $"敵兵 {i + 1}";
             enemy.SetLearnedSkillIds(_countryBattle.EnemySkills);
-            var weapon = CreateCountryWeapon((WeaponKind)(i + 1));
+            var weapon = CreateCountryWeapon(CountryBattle.EnemyWeapon(i));
             var bonus = weapon.CreateWeapon();
             var adjustments = new Dictionary<CombatStat, int> {
                 [CombatStat.HP] = Adjustment(enemy.Health.MaxHPBeforePersonality),
@@ -333,12 +334,38 @@ public sealed class CombatFlow : MonoBehaviour
         if (label != null) label.text = text;
     }
 
+    private void RefreshCameraTouchControls()
+    {
+        EditorStyleCameraController controller = Camera.main != null
+            ? Camera.main.GetComponent<EditorStyleCameraController>()
+            : null;
+        controller ??= FindAnyObjectByType<EditorStyleCameraController>(FindObjectsInactive.Include);
+        controller?.UpdateTouchControls();
+    }
+
+    private Sprite ResolveWeaponSprite(WeaponKind kind)
+    {
+        if (_weaponIconSource == null)
+        {
+            _weaponIconSource = _battleHudView != null
+                ? _battleHudView.GetComponentInChildren<CombatPartyMemberView>(true)
+                : null;
+            _weaponIconSource ??= FindAnyObjectByType<CombatPartyMemberView>(FindObjectsInactive.Include);
+        }
+
+        return _weaponIconSource != null ? _weaponIconSource.GetWeaponSprite(kind) : null;
+    }
+
     private void ReturnFromResult()
     {
         if (_countryBattle == null) { ShowSelection(); return; }
         if (PlaytestSceneNavigation.IsLoading) return;
         if (PlaytestSceneNavigation.TryReturnFromCountryBattle())
+        {
+            _backToSelectionButton.interactable = false;
+            SetCountryResultButton("移動中…");
             PlayDataManager.Instance?.ReturnFromCountryBattle(_countryBattle);
+        }
         else if (_resultTitle != null)
             _resultTitle.text = "国へ戻れなかった。もう一度試せる";
     }
@@ -349,23 +376,18 @@ public sealed class CombatFlow : MonoBehaviour
             PlayDataManager.Instance?.ResolveCountryBattle(_countryBattle, outcome == CombatBattleState.Victory) == true;
         ResetRockPlacement();
         CombatBattleResult result = _battleResultRecorder?.Complete(outcome);
-        _battleResultView?.Show(result);
+        _battleResultView?.Show(result, outcome == CombatBattleState.Victory, _countryBattle, ResolveWeaponSprite);
 
         if (_resultTitle != null)
         {
-            if (_countryBattle != null) _battleResultView?.SetCountryTitleLayout(forMessage: false);
+            _battleResultView?.SetCountryTitleLayout(forMessage: false);
             _resultTitle.textWrappingMode = TextWrappingModes.NoWrap;
             _resultTitle.overflowMode = TextOverflowModes.Overflow;
-            string outcomeText = outcome == CombatBattleState.Victory ? "勝利" : "敗北";
-            if (_countryBattle != null) outcomeText = $"{_countryBattle.Region}　{outcomeText}";
-            if (_countryBattleTimedOut) outcomeText += "（時間切れ）";
-            _resultTitle.text = !applied ? "戦闘結果を反映できなかった" : result == null
-                ? outcomeText
-                : string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0}　戦闘時間 {1}",
-                    outcomeText,
-                    FormatBattleDuration(result.DurationSeconds));
+            var details = new List<string>();
+            if (_countryBattle != null) details.Add(_countryBattle.Region);
+            if (result != null) details.Add("戦闘時間 " + FormatBattleDuration(result.DurationSeconds));
+            if (_countryBattleTimedOut) details.Add("時間切れ");
+            _resultTitle.text = applied ? string.Join("　", details) : "戦闘結果を反映できなかった";
         }
 
         RestoreNormalSpeed();
@@ -374,6 +396,8 @@ public sealed class CombatFlow : MonoBehaviour
         SetBattleUiVisible(false);
         SetBattleControlsVisible(false);
         SetVisible(_resultPanel, true);
+        RefreshCameraTouchControls();
+        if (_countryBattle != null) PlaytestSceneNavigation.PreloadCountry();
     }
 
     private static string FormatBattleDuration(float durationSeconds)
@@ -418,6 +442,7 @@ public sealed class CombatFlow : MonoBehaviour
         SetBattleUiVisible(false);
         SetBattleControlsVisible(false);
         SetVisible(_resultPanel, false);
+        RefreshCameraTouchControls();
     }
 
     private void OnStonePositionReversedChanged(bool reversed)
@@ -496,6 +521,7 @@ public sealed class CombatFlow : MonoBehaviour
         SetBattleUiVisible(false);
         SetBattleControlsVisible(false);
         SetVisible(_resultPanel, true);
+        RefreshCameraTouchControls();
         if (_backToSelectionButton != null) _backToSelectionButton.gameObject.SetActive(true);
         SetCountryBattleMessage("戦場に入れなかった" +
             (_countryBattle.IsDefense ? "\n防衛編成から再出撃できる" : "\n国へ戻り、時間を進めると再試行できる"));
@@ -637,7 +663,10 @@ public sealed class CombatFlow : MonoBehaviour
 
     private void OpenPlayerMagic(CombatPlayerMagicKind kind)
     {
-        if (BeginMapModal() && !_battleHudView.OpenPlayerMagic(kind, _mapSystem, _characterSystem)) CloseMapModal();
+        if (BeginMapModal() && !_battleHudView.OpenPlayerMagic(kind, _mapSystem, _characterSystem, editableParameters: _countryBattle == null))
+        {
+            CloseMapModal();
+        }
     }
 
     private void CastPlayerMagic(CombatPlayerMagicRequest request)
@@ -747,6 +776,32 @@ public sealed class CombatFlow : MonoBehaviour
 
     private void ReturnToSelection()
     {
+        if (_countryBattle != null && _battleHudView != null && _battleFlow != null && _battleFlow.State == CombatBattleState.Running)
+        {
+            bool wasPaused = _isPaused;
+            if (!wasPaused)
+            {
+                _isPaused = true;
+                ApplyEffectiveTimeScale();
+            }
+
+            _battleHudView.ConfirmRetreat(
+                onConfirm: () =>
+                {
+                    SetPauseMenuVisible(false);
+                    _battleFlow.EndBattle(CombatBattleState.Defeat);
+                },
+                onCancel: () =>
+                {
+                    if (!wasPaused)
+                    {
+                        _isPaused = false;
+                        ApplyEffectiveTimeScale();
+                    }
+                });
+            return;
+        }
+
         SetPauseMenuVisible(false);
         if (_countryBattle != null) _battleFlow.EndBattle(CombatBattleState.Defeat);
         else ShowSelection();

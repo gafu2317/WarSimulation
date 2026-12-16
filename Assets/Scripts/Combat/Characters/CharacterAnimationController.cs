@@ -46,17 +46,19 @@ public class CharacterAnimationController : MonoBehaviour
     // Transformアクセスの負荷を下げるためのキャッシュ
     private Transform _myTransform;
     private Transform _cameraTransform;
-    private Vector3 _lastAgentPosition;
-    private bool _hasLastAgentPosition;
+    private Transform _body;
+    private Vector3 _lastPosition;
 
     private void Awake()
     {
         _agent ??= GetComponentInParent<NavMeshAgent>();
-        if (_agent != null)
-        {
-            _lastAgentPosition = _agent.transform.position;
-            _hasLastAgentPosition = true;
-        }
+        _body = _agent != null ? _agent.transform : transform;
+        _lastPosition = _body.position;
+    }
+
+    private void OnEnable()
+    {
+        if (_body != null) _lastPosition = _body.position;
     }
 
     private void Start()
@@ -75,14 +77,13 @@ public class CharacterAnimationController : MonoBehaviour
 
     private void Update()
     {
-        if (_agent == null || Time.deltaTime <= 0f) return;
+        if (Time.deltaTime <= 0f) return;
 
-        Vector3 currentPosition = _agent.transform.position;
-        Vector3 movement = currentPosition - _lastAgentPosition;
+        Vector3 currentPosition = _body.position;
+        Vector3 movement = currentPosition - _lastPosition;
         movement.y = 0f;
-        _currentSpeed = _hasLastAgentPosition ? movement.magnitude / Time.deltaTime : 0f;
-        _lastAgentPosition = currentPosition;
-        _hasLastAgentPosition = true;
+        _currentSpeed = movement.magnitude / Time.deltaTime;
+        _lastPosition = currentPosition;
 
         if (_logCurrentSpeed)
         {

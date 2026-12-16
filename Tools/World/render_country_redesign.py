@@ -15,7 +15,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from build_country_redesign import BRIDGES, HOMES, Box, coords, rectangle, route_boxes
-from country_redesign_assets import CONCEPT, MODEL_NAMES, bounds, load
+from country_redesign_assets import CONCEPT, FACILITIES, MODEL_NAMES, bounds, load
 from materials import TEXTURES, city_surface, surface
 from preview import sun
 from roof_tiles import PALETTES, RoofTiles, build_tile_material
@@ -97,7 +97,7 @@ class Assets:
         key = name,palette
         if key in self.collections:
             return self.collections[key][0]
-        if name in MODEL_NAMES:
+        if name in MODEL_NAMES or name in FACILITIES:
             model = load(name,link=True,concept_dir=self.concept_dir)
         elif palette and (name,None) in self.collections:
             source = self.collections[name,None][0]
@@ -112,7 +112,7 @@ class Assets:
         else:
             model = load(name)
             self.clean(name,model)
-        if name not in MODEL_NAMES:
+        if name not in MODEL_NAMES and name not in FACILITIES:
             self.shade(model,palette)
         self.collections[key] = model,bounds(model)
         return model
@@ -202,7 +202,7 @@ def buildings(assets,plan):
         low,high = assets.collections[name,palette][1]
         measured = [(b-a)*scale for a,b in zip(low,high)]
         assert abs(measured[0]-record['width'])<.013 and abs(measured[1]-record['depth'])<.013,(name,measured,record)
-        if name in {'WarriorAcademy_Lv5','Granary','Warehouse'}:
+        if name in {'Granary','Warehouse'}:
             approach_works(name,obj,access)
 
 
@@ -401,8 +401,7 @@ def bridges(assets,plan,water,paving):
             mesh('Gradual bridge landing',v,[(0,1,2,3) if side==-1 else (3,2,1,0)],[paving],river)
             checks.setdefault(route['name'],dict(clear_width_m=width,bank_join_m=[]))['bank_join_m'].append(round(bank,3))
             banks[side].append((x-width/2-.9,x+width/2+.9))
-    banks[-1].append((31.1,39.9))
-    banks[1].append((-74,-60))
+    banks[-1].extend([(-46,-36),(14,30)])
     w,d,h = assets.dimensions('Stone_Wall')
     for side in (-1,1):
         openings = sorted(banks[side])
@@ -418,8 +417,12 @@ def bridges(assets,plan,water,paving):
     ray = collision_mesh(dock)
     landing = ray.ray_cast(((high[0]+low[0])/2,low[1]+.12,high[2]+1),(0,0,-1))[0]
     assert landing is not None, 'Landing has no walking surface'
-    for x in (33.4,37.6):
-        assets.place('Dock_Section','River landing',x,5.40,.029-landing.z+low[2],0,(4.2/w,3.3/d,1),river)
+    for start,end,name in [(-46,-36,'Wash landing'),(14,30,'Market landing')]:
+        sections = math.ceil((end-start)/4.2)
+        length = (end-start)/sections
+        for i in range(sections):
+            assets.place('Dock_Section',name,start+(i+.5)*length,center-half+.95,
+                         .029-landing.z+low[2],0,(length/w,3.3/d,1),river)
     return checks
 
 
@@ -440,7 +443,9 @@ def stage(plan, concept_dir):
     avenue = surface('Avenue stone',source='Cobble',color='c1bbab',roughness=.81,relief=.25)
     water = surface('River water',source='Water',color='467e89',roughness=.31,relief=.22,metallic=.1)
     flat_box('Surrounding meadow',Box(-800,-800,800,800),-.055,meadow,ground)
-    polygon('Town soil',coords({'points':plan['wallOutline']}),-.018,earth,ground,5.2)
+    # In Unity the town soil carries the painted ground weights, so its UVs are plan metres.
+    earth['town_ground'] = True
+    polygon('Town soil',coords({'points':plan['wallOutline']}),-.018,earth,ground,1)
     paved_surfaces(plan,ground,[court,lawn,foot,lane,streets,avenue])
     assets = Assets(concept_dir)
     buildings(assets,plan)

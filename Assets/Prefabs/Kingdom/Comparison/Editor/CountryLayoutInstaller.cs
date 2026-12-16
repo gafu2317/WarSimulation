@@ -19,7 +19,6 @@ namespace WarSimulation.CountryComparison.Editor
         const string Buildings = "Buildings and courtyards";
         const string Furnishings = "Market, yards and street life";
         const string Quay = "Central river, millrace and working quay";
-        const string Streets = "Connected streets and entrance paths";
 
         [Serializable] sealed class Plan
         {
@@ -205,25 +204,23 @@ namespace WarSimulation.CountryComparison.Editor
             var city = view.cities[1].transform;
             var (plan, _) = ReadPlan();
             ValidatePlacements(city, plan);
-            var pavement = city.Find(Streets + "/Continuous stone streets and courts");
-            var probe = new GameObject("Town paving validation") { hideFlags = HideFlags.HideAndDontSave };
+            // Entrance and work paths must be painted as paving or packed earth in the ground weights.
+            var weights = new Texture2D(2, 2);
             try
             {
-                probe.transform.SetPositionAndRotation(pavement.position, pavement.rotation);
-                var collider = probe.AddComponent<MeshCollider>();
-                collider.sharedMesh = pavement.GetComponent<MeshFilter>().sharedMesh;
-                Physics.SyncTransforms();
+                weights.LoadImage(File.ReadAllBytes(CountryLayoutImporter.GroundWeights));
+                float x0 = plan.wallOutline.Min(p => p.x), z0 = plan.wallOutline.Min(p => p.z);
+                float width = plan.wallOutline.Max(p => p.x) - x0, depth = plan.wallOutline.Max(p => p.z) - z0;
                 foreach (var path in plan.accessPaths.Concat(plan.secondaryAccessPaths).Concat(plan.amenityPaths))
                     for (int i = 1; i < path.points.Length; ++i)
-                        foreach (var t in new[] { .05f, .5f, .95f })
+                        foreach (var t in new[] { .25f, .5f, .75f })
                         {
                             var a = path.points[i - 1]; var b = path.points[i];
-                            var ray = new Ray(city.TransformPoint(new Vector3(Mathf.Lerp(a.x,b.x,t),1,Mathf.Lerp(a.z,b.z,t))), Vector3.down);
-                            if (!collider.Raycast(ray, out var hit, 1.02f) || Mathf.Abs(hit.point.y - .028f) > .003f)
-                                throw new InvalidDataException("Discontinuous imported paving: " + path.name);
+                            var w = weights.GetPixelBilinear((Mathf.Lerp(a.x, b.x, t) - x0) / width, (Mathf.Lerp(a.z, b.z, t) - z0) / depth);
+                            if (w.b + w.a < .5f) throw new InvalidDataException("Unpaved entrance path in the ground weights: " + path.name);
                         }
             }
-            finally { Object.DestroyImmediate(probe); }
+            finally { Object.DestroyImmediate(weights); }
             var banners = Object.FindAnyObjectByType<CountryFacilityLayer>(FindObjectsInactive.Include);
             var cities = view.cities.Where(item => item != null).ToArray();
             if (banners == null || banners.Targets.Any(target => target.building == null) ||

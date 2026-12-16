@@ -96,8 +96,10 @@ def bring_church(scale):
             obj.data.materials[index] = colors[name]
     if not collection.objects.get("Church_Entrance"):
         entry = bpy.data.objects.new("Church_Entrance",None)
-        boundary = min(v.co.y for o in collection.all_objects if o.type=="MESH" for v in o.data.vertices)
-        entry.location = (0,boundary+.15,0)
+        # The door is behind the forecourt's benches and planters: the entrance is the front of its steps.
+        steps = [o for o in collection.all_objects if o.name.split(".")[0]=="CongregationEntrance_Carved_Limestone"]
+        boundary = min((o.matrix_world @ v.co).y for o in steps for v in o.data.vertices)
+        entry.location = (0,boundary,0)
         collection.objects.link(entry)
     return collection,{},{}
 

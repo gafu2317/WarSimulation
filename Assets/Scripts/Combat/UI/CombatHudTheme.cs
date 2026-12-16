@@ -130,6 +130,9 @@ public static class CombatHudTheme
             label.color = textColor;
             label.fontStyle = FontStyles.Bold;
         }
+
+        UiButtonMotion motion = button.GetComponent<UiButtonMotion>() ?? button.gameObject.AddComponent<UiButtonMotion>();
+        motion.Configure(transparentTarget: false, disabledTextColor: TextSecondary);
     }
 
     public static Color HpColor(float ratio)

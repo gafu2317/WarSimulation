@@ -9,6 +9,8 @@ public sealed class CountrySliderScale : UnityEngine.UI.MaskableGraphic
     private float _value = float.NaN;
     private float _minimum, _maximum, _basis;
 
+    public void Configure(UnityEngine.UI.Slider slider, TextMeshProUGUI[] labels) { _slider = slider; _labels = labels; _value = float.NaN; Refresh(); }
+
     public void SetRange(int minimum, int maximum)
     {
         _minimum = minimum; _maximum = maximum;
@@ -37,7 +39,7 @@ public sealed class CountrySliderScale : UnityEngine.UI.MaskableGraphic
                 label.text = $"{i * 25}%";
                 var rect = label.rectTransform; rect.anchorMin = rect.anchorMax = new Vector2(fraction, .5f);
                 rect.pivot = new Vector2(fraction == 0 ? 0 : fraction == 1 ? 1 : .5f, .5f);
-                rect.anchoredPosition = new Vector2(0, -28);
+                rect.anchoredPosition = new Vector2(0, -60);
                 label.alignment = fraction == 0 ? TextAlignmentOptions.MidlineLeft : fraction == 1 ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.Center;
             }
             label.color = CountryGovernmentTheme.Muted;
@@ -61,8 +63,8 @@ public sealed class CountrySliderScale : UnityEngine.UI.MaskableGraphic
         {
             int offset = mesh.currentVertCount;
             float left = Mathf.Lerp(bounds.xMin, bounds.xMax, start), right = Mathf.Lerp(bounds.xMin, bounds.xMax, end);
-            mesh.AddVert(new Vector2(left, bounds.center.y - 18), tint, Vector2.zero); mesh.AddVert(new Vector2(left, bounds.center.y - 15), tint, Vector2.zero);
-            mesh.AddVert(new Vector2(right, bounds.center.y - 15), tint, Vector2.zero); mesh.AddVert(new Vector2(right, bounds.center.y - 18), tint, Vector2.zero);
+            mesh.AddVert(new Vector2(left, bounds.center.y - 38), tint, Vector2.zero); mesh.AddVert(new Vector2(left, bounds.center.y - 32), tint, Vector2.zero);
+            mesh.AddVert(new Vector2(right, bounds.center.y - 32), tint, Vector2.zero); mesh.AddVert(new Vector2(right, bounds.center.y - 38), tint, Vector2.zero);
             mesh.AddTriangle(offset, offset + 1, offset + 2); mesh.AddTriangle(offset + 2, offset + 3, offset);
         }
         void Tick(float fraction, bool major)
@@ -71,8 +73,8 @@ public sealed class CountrySliderScale : UnityEngine.UI.MaskableGraphic
             float x = Mathf.Lerp(rect.xMin, rect.xMax, fraction);
             var tint = CountryGovernmentTheme.Muted;
             tint.a = major ? .9f : .45f;
-            int offset = mesh.currentVertCount; float half = major ? 1.25f : .75f;
-            float top = rect.center.y - 4, bottom = rect.center.y - (major ? 13 : 9);
+            int offset = mesh.currentVertCount; float half = major ? 1.5f : 1f;
+            float top = rect.center.y - 10, bottom = rect.center.y - (major ? 28 : 20);
             mesh.AddVert(new Vector2(x - half, bottom), tint, Vector2.zero); mesh.AddVert(new Vector2(x - half, top), tint, Vector2.zero);
             mesh.AddVert(new Vector2(x + half, top), tint, Vector2.zero); mesh.AddVert(new Vector2(x + half, bottom), tint, Vector2.zero);
             mesh.AddTriangle(offset, offset + 1, offset + 2); mesh.AddTriangle(offset + 2, offset + 3, offset);

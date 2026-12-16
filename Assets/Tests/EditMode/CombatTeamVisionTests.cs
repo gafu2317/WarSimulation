@@ -564,6 +564,61 @@ public sealed class CombatTeamVisionTests
         }
     }
 
+    [Test]
+    public void CombatVision_DetectsNearbyCharacterOutsideFovUnlessBlockedOrStealthed()
+    {
+        GameObject systemGo = new GameObject("CombatCharacterSystem");
+        GameObject observerGo = new GameObject("Observer");
+        GameObject targetGo = new GameObject("Target");
+        GameObject obstacleGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+        try
+        {
+            CombatCharacterSystem system = systemGo.AddComponent<CombatCharacterSystem>();
+            Character observer = observerGo.AddComponent<Character>();
+            Character target = targetGo.AddComponent<Character>();
+            observerGo.AddComponent<CapsuleCollider>().center = Vector3.up;
+            targetGo.AddComponent<CapsuleCollider>().center = Vector3.up;
+            observerGo.transform.position = Vector3.zero;
+            observerGo.transform.rotation = Quaternion.identity;
+            targetGo.transform.position = new Vector3(0f, 0f, -2.0f);
+            obstacleGo.SetActive(false);
+            Physics.SyncTransforms();
+
+            system.AllyCharacters.Add(observer);
+            system.EnemyCharacters.Add(target);
+            system.AssignTeamsFromLists();
+            CombatVision vision = observer.Vision;
+            CombatEditModeTestUtil.WireVision(vision, system);
+            vision.Initialize();
+
+            Assert.That(vision.HasLineOfSight(target.transform), Is.True);
+
+            vision.UpdateVision();
+            Assert.That(vision.IsVisible(target), Is.True);
+
+            obstacleGo.SetActive(true);
+            obstacleGo.transform.position = new Vector3(0f, 1f, -1.0f);
+            obstacleGo.transform.localScale = new Vector3(2f, 2f, 0.5f);
+            obstacleGo.layer = LayerMask.NameToLayer("VisionObstacle");
+            Physics.SyncTransforms();
+            Assert.That(vision.HasLineOfSight(target.transform), Is.False);
+
+            obstacleGo.SetActive(false);
+            Physics.SyncTransforms();
+            target.StatusEffects.ApplyStealth(5f);
+            vision.UpdateVision();
+            Assert.That(vision.IsVisible(target), Is.False);
+        }
+        finally
+        {
+            Object.DestroyImmediate(systemGo);
+            Object.DestroyImmediate(observerGo);
+            Object.DestroyImmediate(targetGo);
+            Object.DestroyImmediate(obstacleGo);
+        }
+    }
+
     private static bool ContainsEnemy(IReadOnlyList<Character> enemies, Character enemy)
     {
         for (int i = 0; i < enemies.Count; i++)

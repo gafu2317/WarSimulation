@@ -19,13 +19,14 @@ public sealed class CountryGovernmentFacility
     [Min(0)] public int Minimum, Funding;
     public bool TrainingSchool;
     public CountryGovernmentCost Construction, Upgrade;
-    public int FundingFloor => Name == CountryGovernmentData.Blacksmith ? 0 : Minimum;
     public string Role => Name switch {
         "戦士学校" => "剣・盾の技を学ぶ訓練",
         "魔法学校" => "杖・魔導書の技を学ぶ訓練",
         "教会" => "聖書・ロザリオの技を学ぶ訓練",
         CountryGovernmentData.SpiritSchool => "施設Lvに応じて全員の最大CPが上昇",
         "鍛冶場" => "武器を製作。施設Lvで品質が向上",
+        "図書館" => "蔵書と研究で内政を支える施設",
+        "天文台" => "星読みと観測で遠征を支える施設",
         _ => ""
     };
 }

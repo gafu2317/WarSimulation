@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using WarSimulation.Combat.Map;
 
 public interface ICombatHealthSource
 {
@@ -22,9 +23,14 @@ public sealed class CombatWorldHealthBar : MonoBehaviour
     private ICombatHealthSource _source;
     private Transform _barRoot;
     private Image _fillImage;
+    private Image _delayFillImage;
     private Transform _cameraTransform;
     private Character _character;
     private CombatStatusIconRow _statusIcons;
+    private float _targetRatio = 1f;
+    private float _delayRatio = 1f;
+    private float _statusRefreshTimer;
+    private bool _hasRatio;
 
     public void Configure(ICombatHealthSource source, Vector3? localOffset = null, float? barWidth = null)
     {
@@ -37,8 +43,19 @@ public sealed class CombatWorldHealthBar : MonoBehaviour
         if (localOffset.HasValue) _localOffset = localOffset.Value;
         if (barWidth.HasValue) _barWidth = barWidth.Value;
 
-        EnsureBuilt();
         _character = GetComponent<Character>();
+        if (_character != null)
+        {
+            _fillColor = _character.Team == CombatTeam.Ally ? CombatHudTheme.AllyBar : CombatHudTheme.EnemyBar;
+        }
+        else if (TryGetComponent<MagicStone>(out MagicStone stone))
+        {
+            _fillColor = stone.FeatureType == FeatureType.OwnMainStone ? CombatHudTheme.AllyBar : CombatHudTheme.EnemyBar;
+        }
+
+        EnsureBuilt();
+        if (_fillImage != null) _fillImage.color = _fillColor;
+        _hasRatio = false;
         if (_character != null && _statusIcons == null)
         {
             var icons = new GameObject("StatusEffects", typeof(RectTransform));
@@ -70,7 +87,31 @@ public sealed class CombatWorldHealthBar : MonoBehaviour
     {
         if (_barRoot == null) return;
 
-        _statusIcons?.Refresh(_character);
+        float dt = Time.unscaledDeltaTime;
+        _statusRefreshTimer += dt;
+        if (_statusRefreshTimer >= 0.15f)
+        {
+            _statusRefreshTimer = 0f;
+            _statusIcons?.Refresh(_character);
+        }
+
+        if (_fillImage != null)
+        {
+            if (!Mathf.Approximately(_fillImage.fillAmount, _targetRatio))
+            {
+                _fillImage.fillAmount = Mathf.MoveTowards(_fillImage.fillAmount, _targetRatio, dt * 8f);
+            }
+            if (_delayFillImage != null)
+            {
+                _delayRatio = _delayRatio > _targetRatio
+                    ? Mathf.MoveTowards(_delayRatio, _targetRatio, dt * 1.4f)
+                    : _targetRatio;
+                if (!Mathf.Approximately(_delayFillImage.fillAmount, _delayRatio))
+                {
+                    _delayFillImage.fillAmount = _delayRatio;
+                }
+            }
+        }
 
         _barRoot.position = transform.position + _localOffset;
 
@@ -101,7 +142,11 @@ public sealed class CombatWorldHealthBar : MonoBehaviour
         canvasRect.localScale = Vector3.one * 0.01f;
 
         _fillImage = CreateBarImage(root.transform, "Fill", _fillColor, Image.Type.Filled, anchorMin: new Vector2(0f, 0f), anchorMax: Vector2.one);
-        CreateBarImage(root.transform, "Background", _backgroundColor, Image.Type.Simple, anchorMin: Vector2.zero, anchorMax: Vector2.one, siblingIndex: 0);
+        _delayFillImage = CreateBarImage(root.transform, "DelayFill", new Color(0.98f, 0.85f, 0.42f, 0.92f), Image.Type.Filled, anchorMin: Vector2.zero, anchorMax: Vector2.one, siblingIndex: 0);
+        CreateBarImage(root.transform, "Background", new Color(0.06f, 0.08f, 0.11f, 0.92f), Image.Type.Simple, anchorMin: Vector2.zero, anchorMax: Vector2.one, siblingIndex: 0);
+        Image border = CreateBarImage(root.transform, "Border", new Color(0.02f, 0.03f, 0.05f, 0.96f), Image.Type.Simple, anchorMin: Vector2.zero, anchorMax: Vector2.one, siblingIndex: 0);
+        border.rectTransform.offsetMin = new Vector2(-3f, -3f);
+        border.rectTransform.offsetMax = new Vector2(3f, 3f);
     }
 
     private static Image CreateBarImage(
@@ -153,7 +198,20 @@ public sealed class CombatWorldHealthBar : MonoBehaviour
 
         int maxHp = Mathf.Max(1, _source.MaxHP);
         float ratio = Mathf.Clamp01(_source.HP / (float)maxHp);
-        _fillImage.fillAmount = ratio;
+        _targetRatio = ratio;
+        if (!_hasRatio)
+        {
+            _hasRatio = true;
+            _fillImage.fillAmount = ratio;
+            _delayRatio = ratio;
+            if (_delayFillImage != null) _delayFillImage.fillAmount = ratio;
+        }
+        else if (ratio > _delayRatio)
+        {
+            // Immediate fill update on heal prevents delay bar from poking out in front of healed HP
+            _delayRatio = ratio;
+            if (_delayFillImage != null) _delayFillImage.fillAmount = ratio;
+        }
 
         if (_barRoot != null)
         {

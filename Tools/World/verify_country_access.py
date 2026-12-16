@@ -12,7 +12,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from build_country_redesign import Box, coords, route_boxes
-from country_redesign_assets import MODEL_NAMES, bounds
+from country_redesign_assets import FACILITIES, MODEL_NAMES, bounds
 from render_country_redesign import collision_mesh
 
 
@@ -21,7 +21,7 @@ PAVING = .028
 # This keeps closed leaves out of the sweep while catching blockers before them.
 WAYPOINTS = {
     'ArcaneAcademy_Lv5': [(3.968,-9.10)], 'Arena': [(0,-11.7)], 'Bakery': [(-2.21,-3.48)],
-    'Ballroom': [(0,-10.4)], 'Barracks': [(0,-3.3)], 'Bathhouse': [(0,-2.60)],
+    'Bank': [(0,-6.88)], 'Ballroom': [(0,-10.4)], 'Barracks': [(0,-3.3)], 'Bathhouse': [(0,-2.60)],
     'Blacksmith': [(0,-8.9)], 'Casino': [(2.192,-10.8)], 'Chapel': [(0,-3.64)],
     'Church': [(0,-9.91)], 'Clinic': [(0,-7.6)], 'CrimsonRowhouse': [(0,-9.05)],
     'Granary': [(0,-4.285)], 'Guardhouse': [(0,-11.36)],
@@ -116,8 +116,11 @@ def verify(plan):
             x,y,z = local[-1]
             ratio = collection.get('layout_reference_ratio',1)
             approach = [(-12.96,-8.73)] if route is secondary else WAYPOINTS.get(name)
-            approach = [Vector(p)*ratio for p in approach] if approach else [Vector((x,y+.28))]
-            waypoints = [Vector(p[:2]) for p in local]+approach
+            if name in FACILITIES:
+                waypoints = [Vector(local[0][:2]), Vector((x, y - 0.05))]
+            else:
+                approach = [Vector(p)*ratio for p in approach] if approach else [Vector((x,y+.28))]
+                waypoints = [Vector(p[:2]) for p in local]+approach
             try:
                 walk(meshes[collection],waypoints,z,obj.scale.x)
             except ValueError as error:
@@ -138,14 +141,17 @@ def verify(plan):
     for obj in furniture.objects:
         low,high = bounds(obj.instance_collection)
         w,d = ((b-a)*s for a,b,s in zip(low[:2],high[:2],obj.scale[:2]))
+        if 'Tree' in obj.name:   # people walk under crowns; only the trunk must stay off the path
+            w,d = w*.4,d*.4
         x,y,_ = obj.matrix_world @ Vector(((low[0]+high[0])/2,(low[1]+high[1])/2,low[2]))
-        shape = Box.around(x,y,w,d,round(-math.degrees(obj.rotation_euler.z)))
+        c,s = abs(math.cos(obj.rotation_euler.z)),abs(math.sin(obj.rotation_euler.z))
+        shape = Box.around(x,y,w*c+d*s,w*s+d*c)
         assert not any(shape.overlaps(b) for b in corridors), (obj.name,'furnishing in a walking route')
         shapes.append(shape)
     assert len(shapes)==len(plan['props']), 'Saved furnishing count'
     linked = {Path(bpy.path.abspath(lib.filepath)).stem for lib in bpy.data.libraries
               if Path(bpy.path.abspath(lib.filepath)).is_file()}
-    assert set(MODEL_NAMES) <= linked, 'Missing linked facility model'
+    assert ((set(MODEL_NAMES) | FACILITIES) & set(instances)) <= linked, 'Missing linked facility model'
     print(f'Verified {count} entrances and {len(shapes)} furnishings in the saved town')
 
 

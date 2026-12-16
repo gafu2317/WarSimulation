@@ -51,15 +51,29 @@ public sealed class CombatRockPlacementView : MonoBehaviour, IPointerClickHandle
     private void Build()
     {
         RectTransform panel = Rect("Panel", transform);
-        Stretch(panel, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.96f));
+        Stretch(panel, Vector2.zero, Vector2.one);
+        panel.offsetMin = new Vector2(28, 16);
+        panel.offsetMax = new Vector2(-28, -16);
+        CountrySafeArea.Track(panel);
+        CombatHudTheme.ApplyRoundedFill(panel.gameObject.AddComponent<Image>(), CombatHudTheme.Surface);
+        CombatHudTheme.EnsureBorderFrame(panel, CombatHudTheme.BorderQuiet);
+        CombatHudTheme.EnsureShadow(panel.gameObject, -4f, 0.45f);
+
         _title = Label(panel, "Title", "", _font, 28);
-        SetTop(_title.rectTransform, 0, 44);
+        _title.color = CombatHudTheme.TextParchment;
+        _title.fontStyle = FontStyles.Bold;
+        SetTop(_title.rectTransform, 14, 42);
+        _title.rectTransform.offsetMin = new Vector2(24, _title.rectTransform.offsetMin.y);
+        _title.rectTransform.offsetMax = new Vector2(-24, _title.rectTransform.offsetMax.y);
         TMP_Text legend = Label(panel, "Legend", "カメラ前方 ↑　青● 味方　赤● 敵　青■ 自軍魔石　赤■ 敵軍魔石", _font, 20);
-        SetTop(legend.rectTransform, 48, 32);
+        legend.color = CombatHudTheme.TextSecondary;
+        SetTop(legend.rectTransform, 60, 32);
+        legend.rectTransform.offsetMin = new Vector2(24, legend.rectTransform.offsetMin.y);
+        legend.rectTransform.offsetMax = new Vector2(-24, legend.rectTransform.offsetMax.y);
         RectTransform mapArea = Rect("MapArea", panel);
         Stretch(mapArea, Vector2.zero, Vector2.one);
-        mapArea.offsetMin = new Vector2(0, 104);
-        mapArea.offsetMax = new Vector2(0, -86);
+        mapArea.offsetMin = new Vector2(24, 142);
+        mapArea.offsetMax = new Vector2(-24, -104);
         _preview = CombatBattleMapView.Create(mapArea);
         _preview.PointChanged += point => { _point = point; RefreshSelection(); };
         RectTransform imageRect = _preview.ImageRect;
@@ -72,18 +86,21 @@ public sealed class CombatRockPlacementView : MonoBehaviour, IPointerClickHandle
         RectTransform coordinatesRect = _coordinates.rectTransform;
         Stretch(coordinatesRect, Vector2.zero, new Vector2(1, 0));
         coordinatesRect.pivot = new Vector2(0.5f, 0);
-        coordinatesRect.anchoredPosition = new Vector2(0, 62);
-        coordinatesRect.sizeDelta = new Vector2(0, 36);
+        coordinatesRect.offsetMin = new Vector2(24, 96);
+        coordinatesRect.offsetMax = new Vector2(-24, 134);
+        _coordinates.color = CombatHudTheme.TextPrimary;
         RectTransform actions = Rect("Actions", panel);
         Stretch(actions, Vector2.zero, new Vector2(1, 0));
         actions.pivot = new Vector2(0.5f, 0);
-        actions.sizeDelta = new Vector2(0, 54);
+        actions.offsetMin = new Vector2(24, 18);
+        actions.offsetMax = new Vector2(-24, 90);
         var layout = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 12;
+        layout.spacing = 14;
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         _rotate = Button(actions, "Rotate", "90°回転", _font, Rotate);
         _confirm = Button(actions, "Confirm", "確定", _font, Confirm);
+        CombatHudTheme.StyleButton(_confirm, active: true);
         _remove = Button(actions, "Remove", "岩を撤去", _font, Remove);
         _cancel = Button(actions, "Cancel", "キャンセル", _font, Cancel);
     }

@@ -189,6 +189,40 @@ public sealed class CombatBattleResultRecorderTests
         return character;
     }
 
+    [Test]
+    public void MvpIndex_PicksTopContributorAndNoneWhenNobodyContributed()
+    {
+        static CombatBattleCharacterResult Result(int dealt, int stone, int healing) =>
+            new("兵", "標準", "剣", true, dealt, stone, 99, healing, 0, 0);
+
+        Assert.That(CombatBattleResultView.MvpIndex(new[] { Result(10, 0, 0), Result(0, 5, 8), Result(3, 0, 0) }), Is.EqualTo(1));
+        Assert.That(CombatBattleResultView.MvpIndex(new[] { Result(0, 0, 0), Result(0, 0, 0) }), Is.EqualTo(-1));
+    }
+
+    [Test]
+    public void CombatBattleResultRecorder_RecordsFullRosaryWeaponNameAndKind()
+    {
+        var recorderObject = new GameObject("Recorder");
+        var allyObject = new GameObject("Ally");
+        try
+        {
+            CombatBattleResultRecorder recorder = recorderObject.AddComponent<CombatBattleResultRecorder>();
+            Character ally = CreateCharacter(allyObject, CombatTeam.Ally, 100, 100);
+            ally.EquipWeapon(new Rosary());
+
+            recorder.Begin(new[] { ally }, System.Array.Empty<Character>());
+            CombatBattleResult result = recorder.Complete(CombatBattleState.Victory);
+
+            Assert.That(result.Allies.Characters[0].WeaponKind, Is.EqualTo(WeaponKind.Rosary));
+            Assert.That(result.Allies.Characters[0].WeaponDisplayName, Is.EqualTo("ロザリオ"));
+        }
+        finally
+        {
+            Object.DestroyImmediate(recorderObject);
+            Object.DestroyImmediate(allyObject);
+        }
+    }
+
     private static MapData CreateMapWithMainStones()
     {
         var map = new MapData(

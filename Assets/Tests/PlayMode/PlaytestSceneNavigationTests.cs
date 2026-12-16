@@ -274,6 +274,26 @@ public sealed class PlaytestSceneNavigationTests
     }
 
     [UnityTest, Timeout(180000)]
+    public IEnumerator CountryBattleKeepsThePlayerMagicButtonsUsable()
+    {
+        yield return SceneManager.LoadSceneAsync(PlaytestSceneNavigation.CountryScene);
+        yield return null;
+        StartExpeditionBattle(PlayDataManager.Instance);
+        yield return WaitForCountryCombat();
+        yield return null;
+        var hud = Object.FindAnyObjectByType<CombatBattleHudView>();
+        var controls = hud.GetComponentsInChildren<RectTransform>(true).Single(item => item.name == "PlayerMagicControls");
+        var area = controls.GetComponentsInChildren<UnityEngine.UI.Button>().Single(item => item.name == "Area");
+        Assert.That(controls.gameObject.activeInHierarchy, Is.True);
+        Assert.That(area.interactable, Is.True);
+        area.onClick.Invoke();
+        var magic = Object.FindAnyObjectByType<CombatPlayerMagicView>(FindObjectsInactive.Include);
+        float deadline = Time.realtimeSinceStartup + 5;
+        while (!magic.IsOpen && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.That(magic.IsOpen, Is.True);
+    }
+
+    [UnityTest, Timeout(180000)]
     public IEnumerator DefenseEntersCombatAndReturnsAfterDefeat()
     {
         yield return SceneManager.LoadSceneAsync(PlaytestSceneNavigation.CountryScene);
@@ -304,7 +324,7 @@ public sealed class PlaytestSceneNavigationTests
     }
 
     [UnityTest, Timeout(180000)]
-    public IEnumerator LaterDefenseHasStrongerEnemiesAndAdditionalWeaponSkills()
+    public IEnumerator DefenseEnemiesGrowWithNationalPowerAndKeepTheirSkills()
     {
         yield return SceneManager.LoadSceneAsync(PlaytestSceneNavigation.CountryScene);
         yield return null;
@@ -322,15 +342,7 @@ public sealed class PlaytestSceneNavigationTests
         DestroyMainStone(FeatureType.OwnMainStone);
         yield return ReturnFromCountryCombat();
 
-        game.SetRaidsEnabled(false);
-        int laterMonth = date.ElapsedMonths + game.Expeditions.Data.EnemySkillIntervalMonths;
-        while (date.ElapsedMonths < laterMonth)
-        {
-            Object.FindAnyObjectByType<CountryGovernmentPanel>().Close();
-            date.Resume(); date.AdvanceTime(10000);
-            yield return null;
-        }
-        game.SetRaidsEnabled(true);
+        game.SetPopulation(game.Population * 3 / 2);
         while (game.Defense.Pending == null)
         {
             Object.FindAnyObjectByType<CountryGovernmentPanel>().Close();
@@ -342,8 +354,7 @@ public sealed class PlaytestSceneNavigationTests
         var later = Object.FindAnyObjectByType<CombatCharacterSystem>().EnemyCharacters[0];
         var laterStats = EnemyStats(later);
         for (int i = 0; i < stats.Length; i++) Assert.That(laterStats[i], Is.GreaterThan(stats[i]));
-        Assert.That(later.LearnedSkillIds, Is.SupersetOf(skills));
-        Assert.That(later.LearnedSkillIds.Count, Is.GreaterThan(skills.Length));
+        Assert.That(later.LearnedSkillIds, Is.EquivalentTo(skills));
         Assert.That(game.Roster.Stats(0), Is.EqualTo(soldierStats));
         DestroyMainStone(FeatureType.OwnMainStone);
         yield return ReturnFromCountryCombat();
@@ -663,6 +674,7 @@ public sealed class PlaytestSceneNavigationTests
         var button = Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
             .Single(item => item.GetComponentInChildren<TMP_Text>()?.text == "国へ戻る");
         button.onClick.Invoke();
+        Assert.That(button.interactable, Is.False);
         yield return WaitForNavigation("Country");
     }
 
@@ -685,7 +697,11 @@ public sealed class PlaytestSceneNavigationTests
     private static IEnumerator UnloadCampaign()
     {
         Time.timeScale = 1;
-        var scenes = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt).ToArray();
+        var preload = PlaytestSceneNavigation.ReleasePreload();
+        if (preload != null) yield return preload;
+        // テストランナー自身が載るInitTestSceneを解放すると、以後のコルーチンが再開されず止まるため。
+        var scenes = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
+            .Where(scene => !scene.name.StartsWith("InitTestScene")).ToArray();
         SceneManager.SetActiveScene(SceneManager.CreateScene("PlaytestNavigationCleanup-" + System.Guid.NewGuid().ToString("N")));
         foreach (var scene in scenes) yield return SceneManager.UnloadSceneAsync(scene);
         if (PlayDataManager.Instance != null) Object.Destroy(PlayDataManager.Instance.gameObject);

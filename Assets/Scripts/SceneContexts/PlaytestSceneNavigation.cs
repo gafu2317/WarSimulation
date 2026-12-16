@@ -9,12 +9,30 @@ public static class PlaytestSceneNavigation
     public static bool IsLoading { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Reset() => IsLoading = false;
+    private static void Reset() { IsLoading = false; _preload = null; }
+
+    private static AsyncOperation _preload;
 
     public static void OpenCombat() => Open(CombatScene);
     public static void OpenCountry() => Open(CountryScene);
     internal static bool TryOpenCountryBattle() => Open(CombatScene);
     internal static bool TryReturnFromCountryBattle() => Open(CountryScene);
+
+    internal static void PreloadCountry()
+    {
+        if (IsLoading || _preload != null || SceneManager.GetActiveScene().path == CountryScene) return;
+        if (!Application.CanStreamedLevelBeLoaded(CountryScene)) return;
+        _preload = SceneManager.LoadSceneAsync(CountryScene, LoadSceneMode.Single);
+        if (_preload != null) _preload.allowSceneActivation = false;
+    }
+
+    internal static AsyncOperation ReleasePreload()
+    {
+        var preloaded = _preload;
+        _preload = null;
+        if (preloaded != null) preloaded.allowSceneActivation = true;
+        return preloaded;
+    }
 
     private static bool Open(string path)
     {
@@ -28,7 +46,7 @@ public static class PlaytestSceneNavigation
         AsyncOperation loading;
         try
         {
-            loading = SceneManager.LoadSceneAsync(path, LoadSceneMode.Single);
+            loading = (path == CountryScene ? ReleasePreload() : null) ?? SceneManager.LoadSceneAsync(path, LoadSceneMode.Single);
         }
         catch (ArgumentException ex)
         {

@@ -14,9 +14,9 @@ public sealed class CountryButtonFeedbackTests
     [SetUp]
     public void SetUp()
     {
-        _root = PrefabUtility.LoadPrefabContents("Assets/Prefabs/Country/UI/CountryRosterView.prefab");
-        var view = _root.GetComponent<CountryRosterView>();
-        _button = (Button)new SerializedObject(view).FindProperty("_action").objectReferenceValue;
+        _root = PrefabUtility.LoadPrefabContents("Assets/Prefabs/Country/UI/CountryDefense.prefab");
+        var panel = _root.GetComponent<CountryDefensePanel>();
+        _button = (Button)new SerializedObject(panel).FindProperty("_save").objectReferenceValue;
         _feedback = _button.GetComponent<CountryButtonFeedback>();
         Invoke("Awake"); Invoke("OnEnable");
     }

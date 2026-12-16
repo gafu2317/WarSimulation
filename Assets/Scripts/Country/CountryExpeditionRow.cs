@@ -18,13 +18,6 @@ public sealed class CountryExpeditionRow : MonoBehaviour
         _status.color = CountryGovernmentTheme.Ink;
         _selected = selected;
     }
-    public void BindGovernment(string title, string summary, Action selected)
-    {
-        _name.text = title;
-        _detail.text = summary;
-        _status.text = "詳細　›";
-        _selected = selected;
-    }
 
     private static string Outcome(CountryExpeditionTrip trip) => trip.Won == true ? "領地獲得" : "敗北";
     public static string Details(CountryExpeditionState state, CountryExpeditionTrip trip, CountryRoster roster, bool returned)

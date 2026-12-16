@@ -1,7 +1,9 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using Kit = CountryUiKit;
 using Theme = CountryGovernmentTheme;
 
 public sealed class CountryPersonnelPanel : MonoBehaviour
@@ -11,29 +13,33 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
     [SerializeField] private CountryExpeditionPanel _expeditions;
     [SerializeField] private CountryDefensePanel _defense;
     [SerializeField] private UnityEngine.UI.Button _defenseTab;
-    [SerializeField] private CountryRosterView _view;
+    [SerializeField] private CountryFormationView _view;
     [SerializeField] private CountryRosterConfirm _confirmation;
     [SerializeField] private CanvasGroup _shell;
     [SerializeField] private RectTransform _headerBackground;
-    [SerializeField] private UnityEngine.UI.Button _soldiersTab, _weaponsTab, _back;
+    [SerializeField] private UnityEngine.UI.Button _back;
     [SerializeField] private TextMeshProUGUI _context, _backLabel, _dataState;
     private CountryRoster _roster;
     private DateManager _date;
     private InputAction _cancel;
     private GameObject _returnFocus;
-    private bool _weapons, _cameraInput, _comparisonInput;
-    private int _equipSoldier = -1, _equipWeapon = -1;
-    private CountryEquipmentPopup _equipmentPopup;
-    private bool _battleNoticeOpen, _noticeCamera, _noticeComparison;
+    private bool _cameraInput, _comparisonInput;
+    private CountryWeaponSheet _weapons;
+    private bool _noticeOpen, _noticeCamera, _noticeComparison;
     public bool IsOpen => _window.activeSelf;
+    private static readonly string[] FilterNames = { "全員", "出撃できる", "遠征中", "訓練", "復活待ち" };
+    private UnityEngine.UI.Image[] _filters;
+    private TextMeshProUGUI[] _filterLabels;
+    private UnityEngine.UI.Image[] _filterLines;
+    private int _filter;
     private void Awake()
     {
-        _soldiersTab.onClick.AddListener(() => Switch(false)); _weaponsTab.onClick.AddListener(() => Switch(true));
-        _back.onClick.AddListener(Back);
+        _back.onClick.AddListener(Close);
         _defenseTab.onClick.AddListener(() => _defense.Open());
-        _view.SelectionChanged += RefreshAction; _view.ActionRequested += Action;
+        _view.WeaponRequested += soldier => _weapons.Open(soldier);
+        _view.Badge = Badge;
         _cancel = new InputAction("Close soldiers", InputActionType.Button, "<Keyboard>/escape");
-        _cancel.performed += _ => { if (_confirmation.IsOpen) _confirmation.Close(); else Back(); };
+        _cancel.performed += _ => { if (_confirmation.IsOpen) _confirmation.Close(); else if (_weapons.IsOpen) _weapons.Close(); else Close(); };
     }
     private void Start()
     {
@@ -41,30 +47,26 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
         if (_date == null || PlayDataManager.Instance == null) { enabled = false; return; }
         _roster = PlayDataManager.Instance.GetOrCreateRoster(_view.Data, CountryDate.From(_date));
         _view.Initialize(_roster);
+        _view.SetActions(null, null);
+        _view.ShowTop(false);
+        _view.Ledger = true;
+        _view.Situation = Situation;
+        _roster.Changed += RosterChanged;
+        _weapons = new CountryWeaponSheet(_view, _window.transform);
+        _weapons.Equip += (soldier, weapon) => _roster.TryEquip(soldier, weapon);
         _confirmation.transform.SetParent(transform, false);
-        _confirmation.Closed += RestoreBattleNoticeControls;
-        PlayDataManager.Instance.OnBattleNotices += ShowBattleNotices;
-        _view.PlaceMemberControls();
-        _view.CreatePersonnelEquipmentAction();
+        _confirmation.Closed += RestoreNoticeControls;
         var footer = (RectTransform)_back.transform.parent;
         footer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Theme.PageBarHeight);
         var header = (RectTransform)_context.transform.parent;
         header.SetParent(footer, false);
         header.anchorMin = Vector2.zero; header.anchorMax = Vector2.one;
         header.offsetMin = header.offsetMax = Vector2.zero;
-        if (_headerBackground != null && _headerBackground.TryGetComponent<UnityEngine.UI.Image>(out var footerBg))
-            footerBg.color = Theme.Panel;
-        Theme.PlacePageItem(_context.rectTransform, 0, Theme.PageBarBackWidth + 24, 240, Theme.PageBarBackY, Theme.PageBarBackHeight);
-        _context.fontSize = 30;
-        _context.fontStyle = FontStyles.Bold;
-        Theme.AddFooterTitleAccent(_context.rectTransform, 44f);
+        Theme.StyleFooter(_headerBackground, _back);
+        _context.gameObject.SetActive(false);
         Theme.PlacePageItem((RectTransform)_back.transform, 0, 0, Theme.PageBarBackWidth, Theme.PageBarBackY, Theme.PageBarBackHeight);
-        Theme.PlacePageItem((RectTransform)_soldiersTab.transform, .5f, -122, 236);
-        Theme.PlacePageItem((RectTransform)_weaponsTab.transform, .5f, 122, 236);
         Theme.PlacePageItem((RectTransform)_defenseTab.transform, 1, -Theme.PageBarInset, Theme.PageBarActionWidth);
         Theme.NormalizeFooterButton(_back.transform, 0f);
-        Theme.NormalizeFooterButton(_soldiersTab.transform);
-        Theme.NormalizeFooterButton(_weaponsTab.transform);
         Theme.NormalizeFooterButton(_defenseTab.transform, 0f);
         Theme.Colors(_defenseTab, Color.white);
         if (_defenseTab.transform.Find("Label") is Transform defLabel && defLabel.TryGetComponent<TextMeshProUGUI>(out var defTmp))
@@ -72,19 +74,18 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
             defTmp.color = Theme.Text;
             defTmp.fontStyle = FontStyles.Bold;
         }
-        _soldiersTab.GetComponentInChildren<TextMeshProUGUI>(true).text = "兵士";
-        _weaponsTab.GetComponentInChildren<TextMeshProUGUI>(true).text = "武器";
+        _backLabel.text = Theme.CountryReturnText;
         var main = (RectTransform)_view.transform.parent;
         main.offsetMin = new Vector2(main.offsetMin.x, Theme.PageBarHeight + 16);
         main.offsetMax = new Vector2(main.offsetMax.x, -24);
-        _equipmentPopup = new CountryEquipmentPopup(_view, _back, _shell, _window.transform, CloseEquipment);
         _dataState.gameObject.SetActive(false);
+        BuildFilters();
     }
     private void ShowQueuedSaveNotice()
     {
         var game = PlayDataManager.Instance;
         if (game == null || game.Battle != null || game.Defense?.Pending != null ||
-            PlaytestSceneNavigation.IsLoading || _battleNoticeOpen || IsOpen || _government.IsOpen) return;
+            PlaytestSceneNavigation.IsLoading || _noticeOpen || IsOpen || _government.IsOpen) return;
         string message = game.TakeCountrySaveNotice();
         if (message != null)
         {
@@ -93,11 +94,9 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
         }
     }
 
-    private void ShowBattleNotices(string body) => ShowNotice("戦闘の消耗", body);
-
     private void ShowNotice(string title, string body)
     {
-        _battleNoticeOpen = true;
+        _noticeOpen = true;
         var camera = _government.CameraControls;
         var comparison = _government.Comparison;
         _noticeCamera = camera != null && camera.InputEnabled;
@@ -108,18 +107,20 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
         _cancel.Enable();
     }
 
-    private void RestoreBattleNoticeControls()
+    private void RestoreNoticeControls()
     {
-        if (!_battleNoticeOpen) return;
-        _battleNoticeOpen = false;
+        if (!_noticeOpen) return;
+        _noticeOpen = false;
         if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _noticeCamera;
         if (_government.Comparison != null) _government.Comparison.InputEnabled = _noticeComparison;
         if (!IsOpen) _cancel.Disable();
     }
 
+    private void RosterChanged() { if (IsOpen) ShowMembers(); }
+
     private void OnDestroy()
     {
-        if (PlayDataManager.Instance != null) PlayDataManager.Instance.OnBattleNotices -= ShowBattleNotices;
+        if (_roster != null) _roster.Changed -= RosterChanged;
         _cancel?.Dispose();
     }
 
@@ -139,94 +140,88 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
             _window.SetActive(true); _cancel.Enable();
             var canvas = _window.GetComponent<Canvas>(); canvas.overrideSorting = true; canvas.sortingOrder = 50;
         }
-        Switch(false); _soldiersTab.Select();
+        ShowMembers();
+        EventSystem.current?.SetSelectedGameObject(null);
     }
-    private void Switch(bool weapons)
+    private void BuildFilters()
     {
-        _confirmation.Close(); _equipSoldier = _equipWeapon = -1; _weapons = weapons;
-        Show();
-    }
-    private void Show()
-    {
-        if (_weapons) _view.ShowWeapons(); else _view.ShowSoldiers();
-        bool choosingEquipment = _equipSoldier >= 0 || _equipWeapon >= 0;
-        _soldiersTab.gameObject.SetActive(!choosingEquipment);
-        _weaponsTab.gameObject.SetActive(!choosingEquipment);
-        Theme.SelectTab(_soldiersTab, !_weapons);
-        Theme.SelectTab(_weaponsTab, _weapons);
-        _view.ShowPersonnelEquipmentAction(!_weapons && !choosingEquipment);
-        RefreshAction();
-    }
-    private void RefreshAction()
-    {
-        if (_roster == null) return;
-        _context.text = _equipSoldier >= 0 ? $"{_view.Data.Soldiers[_equipSoldier].Name}の装備を選ぶ"
-            : _equipWeapon >= 0 ? $"{_roster.Weapon(_equipWeapon).Name}の装備先を選ぶ" : "兵士管理";
-        _backLabel.text = _equipSoldier >= 0 || _equipWeapon >= 0 ? "‹ 戻る" : _weapons ? "‹ 兵士へ" : Theme.CountryReturnText;
-        int weapon = _weapons ? _view.SelectedWeapon : _equipWeapon;
-        int soldier = _weapons ? _equipSoldier : _view.SelectedSoldier;
-        _view.PreviewWeapon(_equipSoldier >= 0 || _equipWeapon >= 0 ? soldier : -1, weapon);
-        if ((_weapons || _equipWeapon >= 0) && !_roster.IsUsableWeapon(weapon))
+        var kit = _view.UiKit;
+        var strip = Theme.FooterStrip(kit, _back.transform.parent, "Filters");
+        var items = Kit.Fill(Kit.Node("Items", strip), 8, 0, 8, 0);
+        var layout = items.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+        layout.spacing = 4;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = true;
+        _filters = new UnityEngine.UI.Image[FilterNames.Length];
+        _filterLabels = new TextMeshProUGUI[FilterNames.Length];
+        _filterLines = new UnityEngine.UI.Image[FilterNames.Length];
+        for (int i = 0; i < _filters.Length; i++)
         {
-            _view.SetAction("武器を選ぶ", false);
-            return;
-        }
-        if (_equipSoldier >= 0 || _equipWeapon >= 0)
-        {
-            int owner = _roster.WeaponOwner(weapon);
-            string hint = owner >= 0 && owner != soldier ? $"{_view.Data.Soldiers[owner].Name}の装備から外して付け替える" : "装備補正と使用可能なスキルが切り替わる";
-            bool away = _roster.Soldiers[soldier].Expedition != null || (owner >= 0 && _roster.Soldiers[owner].Expedition != null);
-            _view.SetAction(away ? "遠征中・変更不可" : owner == soldier ? "装備中" : "この武器を装備", !away && owner != soldier, away ? "帰還まで装備を変更できない" : hint);
-        }
-        else
-        {
-            int owner = _weapons ? _roster.WeaponOwner(_view.SelectedWeapon) : _view.SelectedSoldier;
-            bool away = owner >= 0 && _roster.Soldiers[owner].Expedition != null;
-            _view.SetAction(away ? "遠征中・変更不可" : _weapons ? "装備先を選ぶ" : "装備を変更", !away, away ? "帰還まで装備を変更できない" : "", chooseMember: _weapons);
+            int filter = i;
+            var button = kit.Button(items, "Filter" + i, Color.clear, 24);
+            button.onClick.AddListener(() => { _filter = filter; ShowMembers(); });
+            _filters[i] = (UnityEngine.UI.Image)button.targetGraphic;
+            _filterLabels[i] = kit.Caption(button, "", 28, Theme.Text);
+            var line = kit.Box(button.transform, "Selected", Theme.Accent, 0);
+            line.rectTransform.anchorMin = Vector2.zero; line.rectTransform.anchorMax = new Vector2(1, 0);
+            line.rectTransform.offsetMin = new Vector2(16, 2); line.rectTransform.offsetMax = new Vector2(-16, 6);
+            _filterLines[i] = line;
         }
     }
-    private void Action()
+
+    private bool Matches(int soldier, int filter)
     {
-        if (_equipSoldier >= 0 || _equipWeapon >= 0)
+        var state = _roster.Soldiers[soldier];
+        return filter switch {
+            1 => _roster.CanDeploy(soldier),
+            2 => state.Expedition != null,
+            3 => state.Training != null,
+            4 => state.CP == 0,
+            _ => true
+        };
+    }
+
+    private void ShowMembers()
+    {
+        var all = Enumerable.Range(0, _roster.Soldiers.Count).ToArray();
+        for (int i = 0; i < _filters.Length; i++)
         {
-            int soldier = _weapons ? _equipSoldier : _view.SelectedSoldier;
-            int weapon = _weapons ? _view.SelectedWeapon : _equipWeapon;
-            int owner = _roster.WeaponOwner(weapon), old = _roster.EquippedWeapon(soldier);
-            string body = $"{_view.Data.Soldiers[soldier].Name}\n{(old < 0 ? "未装備" : _roster.Weapon(old).Name)} → {_roster.Weapon(weapon).Name}";
-            body += "\n\n" + _view.EquipmentComparison(soldier, weapon);
-            if (owner >= 0 && owner != soldier) body += $"\n\n{_view.Data.Soldiers[owner].Name}はこの武器の装備が外れる。";
-            _confirmation.Show("装備の変更", body, "付け替える", () => {
-                _roster.TryEquip(soldier, weapon);
-                CloseEquipment();
-            });
-            return;
+            int count = all.Count(id => Matches(id, i));
+            bool selected = i == _filter;
+            _filterLabels[i].text = $"{FilterNames[i]}  <size=36>{count}</size>";
+            _filterLabels[i].color = selected ? Theme.AccentText : count > 0 ? Theme.Text : Kit.Faint;
+            _filters[i].color = selected ? new Color(1, 1, 1, .1f) : Color.clear;
+            _filterLines[i].enabled = selected;
         }
-        if (_weapons) { _equipWeapon = _view.SelectedWeapon; _weapons = false; }
-        else { _equipSoldier = _view.SelectedSoldier; _weapons = true; }
-        _equipmentPopup.Open();
-        Show();
+        _view.Show(all.Where(id => Matches(id, _filter)).ToArray());
     }
-    private void CloseEquipment()
+
+    private (string, Color, Color) Badge(int soldier)
     {
-        if (_equipSoldier < 0 && _equipWeapon < 0) return;
-        bool fromSoldier = _equipSoldier >= 0;
-        _confirmation.Close();
-        _equipmentPopup.Close();
-        _equipSoldier = _equipWeapon = -1;
-        _weapons = !fromSoldier;
-        Show();
+        var state = _roster.Soldiers[soldier];
+        if (state.CP == 0) return (state.RevivalDue is { } revival ? $"復活 {revival.Month}/{revival.Day}" : "復活待ち", Kit.Loss, Theme.Ink);
+        if (state.Expedition != null) return ($"遠征中 〜{state.Expedition.Return.Month}/{state.Expedition.Return.Day}", Theme.Accent, Theme.Ink);
+        if (state.Training == null) return ("出撃できる", Color.clear, Kit.Gain);
+        return (_roster.IsTraining(soldier) ? $"訓練中 〜{state.Training.Due.Month}/{state.Training.Due.Day}"
+            : $"予約 {state.Training.Start.Month}/{state.Training.Start.Day}〜", Kit.Ally, Theme.Ink);
     }
-    private void Back()
+
+    private string Situation(int soldier)
     {
-        if (_equipSoldier >= 0 || _equipWeapon >= 0) { CloseEquipment(); return; }
-        if (_weapons) { Switch(false); return; }
-        Close();
+        var state = _roster.Soldiers[soldier];
+        string school = state.Training == null ? "" : $"{_view.Data.Schools[state.Training.School].Name} Lv.{state.Training.Level}";
+        string Tint(Color color, string text) => $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{text}</color>";
+        if (state.CP == 0) return Tint(Kit.Loss, "復活待ち") + (state.RevivalDue is { } revival ? $"　{revival}に復活" : "");
+        if (state.Expedition is { } trip)
+            return Tint(Theme.AccentText, "遠征中") + $"　{_expeditions.State?.Data.Regions[trip.Target].Name}　{trip.Return}に帰還";
+        if (state.Training != null && _roster.IsTraining(soldier)) return Tint(Theme.AccentText, "訓練中") + $"　{school}　{state.Training.Due}に完了";
+        string ready = Tint(Kit.Gain, "出撃できる");
+        return state.Training == null ? ready : ready + $"　{school}　{state.Training.Start}から訓練";
     }
     public void Close()
     {
         if (!IsOpen) return;
-        _confirmation.Close(); _equipmentPopup?.Close();
-        _equipSoldier = _equipWeapon = -1;
+        _confirmation.Close(); _weapons?.Close();
         _window.SetActive(false); _cancel?.Disable();
         if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
         if (_government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;

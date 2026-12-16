@@ -172,7 +172,8 @@ public sealed class CombatBattleCharacterResult
             defeats,
             deaths,
             CombatBattleSupportSummary.Empty,
-            Array.Empty<CombatBattleStatusEffectResult>())
+            Array.Empty<CombatBattleStatusEffectResult>(),
+            WeaponKind.Unarmed)
     {
     }
 
@@ -188,11 +189,14 @@ public sealed class CombatBattleCharacterResult
         int defeats,
         int deaths,
         CombatBattleSupportSummary supportSummary,
-        IReadOnlyList<CombatBattleStatusEffectResult> supportEffects)
+        IReadOnlyList<CombatBattleStatusEffectResult> supportEffects,
+        WeaponKind weaponKind = WeaponKind.Unarmed,
+        int damagePrevented = 0)
     {
         DisplayName = displayName;
         PersonalityDisplayName = personalityDisplayName;
         WeaponDisplayName = weaponDisplayName;
+        WeaponKind = weaponKind;
         IsAlive = isAlive;
         DamageDealt = damageDealt;
         MagicStoneDamage = magicStoneDamage;
@@ -202,11 +206,13 @@ public sealed class CombatBattleCharacterResult
         Deaths = deaths;
         SupportSummary = supportSummary ?? CombatBattleSupportSummary.Empty;
         SupportEffects = supportEffects ?? Array.Empty<CombatBattleStatusEffectResult>();
+        DamagePrevented = damagePrevented;
     }
 
     public string DisplayName { get; }
     public string PersonalityDisplayName { get; }
     public string WeaponDisplayName { get; }
+    public WeaponKind WeaponKind { get; }
     public bool IsAlive { get; }
     public int DamageDealt { get; }
     public int MagicStoneDamage { get; }
@@ -216,6 +222,7 @@ public sealed class CombatBattleCharacterResult
     public int Deaths { get; }
     public CombatBattleSupportSummary SupportSummary { get; }
     public IReadOnlyList<CombatBattleStatusEffectResult> SupportEffects { get; }
+    public int DamagePrevented { get; }
 }
 
 [DisallowMultipleComponent]
@@ -504,7 +511,11 @@ public sealed class CombatBattleResultRecorder : MonoBehaviour
                 stats.Defeats,
                 stats.Deaths,
                 _statusEffectTracker.GetSupportSummary(character),
-                _statusEffectTracker.GetEffectResults(character)));
+                _statusEffectTracker.GetEffectResults(character),
+                character != null && character.EquippedWeapon != null
+                    ? character.EquippedWeapon.Kind
+                    : WeaponKind.Unarmed,
+                stats.DamagePrevented));
         }
 
         int stoneHp = 0;
@@ -549,7 +560,14 @@ public sealed class CombatBattleResultRecorder : MonoBehaviour
             return "なし";
         }
 
-        return CombatAiDebugLabels.WeaponShort(character.EquippedWeapon);
+        if (!string.IsNullOrWhiteSpace(character.RuntimeWeaponName))
+        {
+            return character.RuntimeWeaponName;
+        }
+
+        return character.EquippedWeapon.Kind == WeaponKind.Rosary
+            ? "ロザリオ"
+            : CombatAiDebugLabels.WeaponShort(character.EquippedWeapon);
     }
 
     private static string PersonalityDisplayName(Character character)

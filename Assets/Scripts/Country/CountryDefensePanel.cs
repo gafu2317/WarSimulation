@@ -15,18 +15,16 @@ public sealed class CountryDefensePanel : MonoBehaviour
     [SerializeField] private CountrySettingsPanel _settings;
     [SerializeField] private GameObject _window, _formation, _alert;
     [SerializeField] private CanvasGroup _shell;
-    [SerializeField] private CountryRosterView _view;
-    [SerializeField] private RectTransform _members, _raidMembers;
-    [SerializeField] private CountryRosterRow _tokenPrefab;
-    [SerializeField] private GameObject _emptySlotPrefab;
-    [SerializeField] private TextMeshProUGUI _context, _count, _summary, _saveLabel, _raidTitle, _raidBody, _raidSummary;
-    [SerializeField] private Button _back, _save, _equipment, _edit, _fight, _personnelBack;
+    [SerializeField] private CountryFormationView _view;
+    [SerializeField] private RectTransform _raidMembers;
+    [SerializeField] private TextMeshProUGUI _summary, _saveLabel, _raidTitle, _raidBody, _raidSummary;
+    [SerializeField] private Button _back, _save, _edit, _fight, _personnelBack;
     [SerializeField] private Graphic _saveFrame;
     [SerializeField] private CountryRosterConfirm _confirmation;
-    private CountryRosterRow[] _tokens, _raidTokens;
-    private GameObject _raidEmpty;
     [SerializeField] private GameObject _raidEmptyMessage;
-    private GameObject[] _emptySlots;
+    private readonly System.Collections.Generic.List<(Image Icon, TextMeshProUGUI Name)> _raidTokens = new();
+    private CountryWeaponSheet _weapons;
+    private CountryMemberSheet _picker;
     private CountryRoster _roster;
     private CountryDefenseState _state;
     private DateManager _date;
@@ -34,23 +32,42 @@ public sealed class CountryDefensePanel : MonoBehaviour
     private InputAction _escape;
     private GameObject _returnFocus;
     private bool _cameraInput, _comparisonInput, _showingResult;
-    private int _equipmentSoldier = -1;
-    private CountryEquipmentPopup _equipmentPopup;
+    private string _autoNotice;
+    private float _autoNoticeUntil;
     private RectTransform _footer, _footerBackground, _footerTitle;
     public bool IsOpen => _window.activeSelf;
 
     private void Awake()
     {
         _back.onClick.AddListener(Back); _save.onClick.AddListener(Save);
-        _equipment.onClick.AddListener(ChooseEquipment); _edit.onClick.AddListener(EditRaid);
+        _edit.onClick.AddListener(EditRaid);
         _fight.onClick.AddListener(Fight);
         _personnelBack.onClick.AddListener(() => { Close(); _personnel.OpenSoldiers(); });
-        _view.SelectionChanged += Refresh; _view.ActionRequested += Choose;
+        _view.AddRequested += () => _picker.Open(_draft.Members, -1, SelectionReason);
+        _view.PrimaryRequested += soldier => _picker.Open(_draft.Members, soldier, SelectionReason);
+        _view.SecondaryRequested += soldier => { _draft.Toggle(soldier); Changed(); };
+        _view.WeaponRequested += soldier => _weapons.Open(soldier);
+        _view.AutoRequested += () =>
+        {
+            int changed = CountryCombatPower.AutoEquip(_roster, _draft.Members);
+            UiSoundPlayer.Play(UiSoundKind.Equip);
+            _autoNotice = changed > 0 ? $"おまかせ装備：{changed}人の装備を更新" : "装備はすでに最適です";
+            _autoNoticeUntil = Time.unscaledTime + 2.5f;
+            Refresh();
+        };
+        if (_alert != null)
+        {
+            CountryPopIn.Attach(_alert, _alert.transform.Find("Card") as RectTransform,
+                _alert.transform.Find("Dim")?.GetComponent<Graphic>(), addTrim: false);
+        }
+        _view.Warning = soldier => !_roster.IsUsableWeapon(_roster.EquippedWeapon(soldier)) || !_roster.CanDeploy(soldier);
+        _view.Status = soldier => _roster.CanDeploy(soldier) ? _view.Warning(soldier) ? "武器なし" : "" : SelectionReason(soldier);
         _escape = new InputAction("Close defense", InputActionType.Button, "<Keyboard>/escape");
         _escape.performed += _ =>
         {
             if (_showingResult) Close();
             else if (_confirmation.IsOpen) _confirmation.Close();
+            else if (_weapons.IsOpen) _weapons.Close(); else if (_picker.IsOpen) _picker.Close();
             else Back();
         };
     }
@@ -61,9 +78,14 @@ public sealed class CountryDefensePanel : MonoBehaviour
         if (_date == null || PlayDataManager.Instance == null) { enabled = false; return; }
         _state = PlayDataManager.Instance.GetOrCreateDefense(_data, _view.Data, CountryDate.From(_date));
         _roster = PlayDataManager.Instance.Roster;
-        _view.SetMemberSelection(id => _draft != null && _draft.Contains(id), SelectionReason, "防衛メンバー");
         _view.Initialize(_roster);
-        _view.PlaceMemberControls(_equipment);
+        _view.CanAdd = true;
+        _view.SetActions("⇄ 入れ替え", "外す");
+        _weapons = new CountryWeaponSheet(_view, _window.transform);
+        _weapons.Equip += (soldier, weapon) => _roster.TryEquip(soldier, weapon);
+        _picker = new CountryMemberSheet(_view, _window.transform);
+        _picker.Chosen += Choose;
+        _roster.Changed += Refresh;
         _footer = (RectTransform)_back.transform.parent;
         _footer.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Theme.PageBarHeight);
         var header = _personnelBack.transform.parent;
@@ -76,21 +98,18 @@ public sealed class CountryDefensePanel : MonoBehaviour
         Theme.NormalizeFooterButton(_back.transform, 0f);
         Theme.NormalizeFooterButton(_save.transform);
         Theme.NormalizeFooterButton(_personnelBack.transform);
-        if (_footerTitle.TryGetComponent<TextMeshProUGUI>(out var titleTmp))
-        {
-            titleTmp.fontSize = 30;
-            titleTmp.fontStyle = FontStyles.Bold;
-            titleTmp.color = Theme.Text;
-            titleTmp.alignment = TextAlignmentOptions.MidlineLeft;
-        }
-        Theme.AddFooterTitleAccent(_footerTitle, 44f);
+        CountryShine.Attach((RectTransform)_save.transform);
+        _saveLabel.fontSize = 32;
+        _footerTitle.gameObject.SetActive(false);
         header.gameObject.SetActive(false);
         var background = new GameObject("FooterBackground", typeof(RectTransform), typeof(Image));
         _footerBackground = (RectTransform)background.transform;
         _footerBackground.SetParent(_formation.transform, false); _footerBackground.SetAsFirstSibling();
         var footerImage = _footer.GetComponent<Image>();
         var backgroundImage = background.GetComponent<Image>();
-        backgroundImage.color = Theme.Panel; backgroundImage.raycastTarget = false;
+        backgroundImage.raycastTarget = false;
+        Theme.StyleFooter(_footerBackground, _back);
+        CountrySafeArea.FitBottomBand(_footerBackground, _footer, _footer.rect.height);
         footerImage.enabled = false;
         _summary.rectTransform.anchorMin = new Vector2(.30f, 0);
         _summary.rectTransform.anchorMax = new Vector2(.68f, 1);
@@ -102,33 +121,6 @@ public sealed class CountryDefensePanel : MonoBehaviour
         var main = (RectTransform)_formation.transform.Find("Main");
         main.offsetMin = new Vector2(main.offsetMin.x, CountryGovernmentTheme.PageBarHeight + 16);
         main.offsetMax = new Vector2(main.offsetMax.x, -24);
-        _equipmentPopup = new CountryEquipmentPopup(_view, _equipment, _shell, _window.transform, ChooseEquipment);
-        _tokens = new CountryRosterRow[_roster.Soldiers.Count];
-        _emptySlots = new GameObject[_tokens.Length];
-        for (int i = 0; i < _tokens.Length; i++)
-        {
-            int id = i;
-            _tokens[i] = Instantiate(_tokenPrefab, _members); _tokens[i].name = $"Defender{i + 1:00}";
-            _tokens[i].SetCaptionVisible(true); _tokens[i].Bind(() => _view.SelectSoldier(id));
-            _tokens[i].gameObject.SetActive(false);
-        }
-        for (int i = 0; i < _emptySlots.Length; i++) _emptySlots[i] = Instantiate(_emptySlotPrefab, _members);
-        _view.EnableMemberDrag((RectTransform)_members.parent);
-        for (int i = 0; i < _tokens.Length; i++)
-        {
-            int id = i;
-            _view.BindMemberClicks(_tokens[i], id, memberSlot: true);
-            _tokens[i].EnableDrag(_view.ListViewport, () => { if (_draft != null && _draft.Contains(id) && _equipmentSoldier < 0) { _view.SelectSoldier(id); Choose(); } });
-        }
-        _raidTokens = new CountryRosterRow[_tokens.Length];
-        for (int i = 0; i < _raidTokens.Length; i++)
-        {
-            var token = Instantiate(_tokenPrefab, _raidMembers);
-            token.SetCaptionVisible(true); token.GetComponent<Button>().enabled = false;
-            foreach (var graphic in token.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
-            token.gameObject.SetActive(false); _raidTokens[i] = token;
-        }
-        _raidEmpty = Instantiate(_emptySlotPrefab, _raidMembers);
         _state.RaidStarted += OpenRaid;
         _state.RaidDefeated += ShowDefeat;
         if (_state.Pending != null) OpenRaid();
@@ -152,39 +144,24 @@ public sealed class CountryDefensePanel : MonoBehaviour
             _window.SetActive(true); _escape.Enable();
             var canvas = _window.GetComponent<Canvas>(); canvas.overrideSorting = true; canvas.sortingOrder = 70;
         }
-        _equipmentSoldier = -1; _formation.SetActive(formation); _alert.SetActive(!formation);
-        _view.ShowSoldiers(); Refresh();
-        if (formation) _back.Select(); else _edit.Select();
+        _formation.SetActive(formation); _alert.SetActive(!formation);
+        if (!formation) UiSoundPlayer.Play(UiSoundKind.Alert);
+        Refresh();
+        if (formation) EventSystem.current?.SetSelectedGameObject(null); else _edit.Select();
     }
 
     private void EditRaid() => Show(true);
-    private void ChooseEquipment()
+    private void Choose(int replace, int soldier)
     {
-        if (_equipmentSoldier >= 0)
-        {
-            _view.SelectSoldier(_equipmentSoldier); _equipmentSoldier = -1; _equipmentPopup.Close(); _view.ShowSoldiers(); Refresh(); return;
-        }
-        if (_roster.Soldiers[_view.SelectedSoldier].Expedition != null) return;
-        _equipmentSoldier = _view.SelectedSoldier; _equipmentPopup.Open(); _view.ShowWeapons(); Refresh();
+        if (PlayDataManager.Instance.Battle != null || !_roster.CanDeploy(soldier)) return;
+        if (replace >= 0) _draft.Replace(replace, soldier);
+        else if (!_draft.Contains(soldier)) _draft.Toggle(soldier);
+        _view.Select(soldier);
+        Changed();
     }
 
-    private void Choose()
+    private void Changed()
     {
-        if (PlayDataManager.Instance.Battle != null) return;
-        if (_equipmentSoldier >= 0)
-        {
-            int weapon = _view.SelectedWeapon;
-            if (!_roster.IsUsableWeapon(weapon)) return;
-            int owner = _roster.WeaponOwner(weapon);
-            if (owner >= 0 && _roster.Soldiers[owner].Expedition != null) return;
-            if (_roster.TryEquip(_equipmentSoldier, weapon)) ChooseEquipment(); else Refresh();
-        }
-        else
-        {
-            int soldier = _view.SelectedSoldier;
-            if (!_draft.Contains(soldier) && !_roster.CanDeploy(soldier)) return;
-            _draft.Toggle(soldier);
-        }
         if (_state.Pending != null) _state.TryRegister(_draft.Members, _draft.Weapons(), out _);
         Refresh();
     }
@@ -202,40 +179,13 @@ public sealed class CountryDefensePanel : MonoBehaviour
     {
         if (!IsOpen || _draft == null) return;
         bool raid = _state.Pending != null;
-        _context.text = _equipmentSoldier >= 0 ? $"{_roster.Data.Soldiers[_equipmentSoldier].Name}の武器を選ぶ"
-            : raid ? $"{_data.Regions[_state.Pending.Region].Name}の防衛編成" : "防衛メンバーの登録";
-        _count.text = $"防衛メンバー　{_draft.Members.Count} / 26人";
+        _view.Show(_draft.Members, _data.DefensePercent(PlayDataManager.Instance.NationalPower));
         _personnelBack.gameObject.SetActive(!raid);
         float backWidth = raid ? 260 : Theme.PageBarBackWidth;
         Theme.PlacePageItem((RectTransform)_back.transform, 0, 0, backWidth, Theme.PageBarBackY, Theme.PageBarBackHeight);
-        Theme.PlacePageItem(_footerTitle, 0, backWidth + 24, 240, Theme.PageBarBackY, Theme.PageBarBackHeight);
         _back.GetComponentInChildren<TextMeshProUGUI>().text = raid ? "‹ 襲撃へ戻る" : Theme.CountryReturnText;
+        Theme.PlacePageItem((RectTransform)_save.transform, 1, -Theme.PageBarInset, raid ? 304 : 280);
         _saveLabel.text = raid ? "この編成で防衛" : "登録する";
-        for (int i = 0; i < _tokens.Length; i++)
-        {
-            bool selected = _draft.Contains(i); _tokens[i].gameObject.SetActive(selected);
-            if (!selected) continue;
-            int weapon = _draft.Weapon(i);
-            _tokens[i].Refresh(_roster.Data.Soldiers[i].Name, _roster.Data.Soldiers[i].Icon,
-                weapon < 0 ? "武器を選ぶ" : _roster.Weapon(weapon).Name, _view.SelectedSoldier == i, !_roster.CanDeploy(i) || weapon < 0);
-        }
-        for (int i = 0; i < _emptySlots.Length; i++) _emptySlots[i].SetActive(i < _tokens.Length - _draft.Members.Count);
-        _view.PreviewEquipment(_draft, "防衛メンバー");
-        _view.PreviewWeapon(_equipmentSoldier, _view.SelectedWeapon);
-        _equipment.GetComponentInChildren<TextMeshProUGUI>().text = _equipmentSoldier >= 0 ? "‹ 兵士に戻る" : "武器を変更";
-        _equipment.interactable = _equipmentSoldier >= 0 || _roster.Soldiers[_view.SelectedSoldier].Expedition == null;
-        if (_equipmentSoldier >= 0)
-        {
-            int owner = _roster.WeaponOwner(_view.SelectedWeapon);
-            bool available = _roster.IsUsableWeapon(_view.SelectedWeapon) && (owner < 0 || _roster.Soldiers[owner].Expedition == null);
-            _view.SetAction("この武器を装備", available, available ? "選択すると装備を変更する" : "帰還まで持ち出し中");
-        }
-        else
-        {
-            int soldier = _view.SelectedSoldier; bool selected = _draft.Contains(soldier), available = _roster.CanDeploy(soldier);
-            _view.SetAction(selected ? "メンバーから外す" : "防衛メンバーに加える", selected || available,
-                available ? "兵士と武器を組み合わせて登録する" : "遠征中・訓練中・復活待ちは参加できない", chooseMember: true);
-        }
         bool valid = _state.Validate(_draft.Members, _draft.Weapons(), out string reason);
         bool canFight = valid && _draft.Members.Count > 0;
         _save.interactable = raid ? canFight : valid;
@@ -243,37 +193,55 @@ public sealed class CountryDefensePanel : MonoBehaviour
         _saveFrame.color = _save.interactable ? Theme.Accent : Theme.Border;
         _saveLabel.color = _save.interactable ? Theme.Ink : CountryGovernmentTheme.DisabledText;
         _saveLabel.fontStyle = FontStyles.Bold;
-        _summary.text = !valid ? reason : raid ? "変更は自動登録" : "登録した編成は次の防衛戦で使う";
+        _summary.text = !valid ? reason
+            : Time.unscaledTime < _autoNoticeUntil && !string.IsNullOrEmpty(_autoNotice) ? _autoNotice
+            : raid ? "変更は自動登録" : "登録した編成は次の防衛戦で使う";
         _fight.interactable = canFight;
         if (!raid) return;
         _raidTitle.text = $"{_data.Regions[_state.Pending.Region].Name}に襲撃";
         _raidBody.text = $"{_state.Pending.Date}　領内に敵部隊が侵入\n防衛メンバーを確認し、迎撃せよ";
         _raidSummary.text = valid ? "" : reason;
-        for (int i = 0; i < _raidTokens.Length; i++)
+        while (_raidTokens.Count < _draft.Members.Count) _raidTokens.Add(RaidToken());
+        for (int i = 0; i < _raidTokens.Count; i++)
         {
-            bool present = i < _draft.Members.Count; var token = _raidTokens[i];
-            token.gameObject.SetActive(present);
+            bool present = i < _draft.Members.Count;
+            _raidTokens[i].Icon.transform.parent.parent.parent.gameObject.SetActive(present);
             if (!present) continue;
             var soldier = _roster.Data.Soldiers[_draft.Members[i]];
-            token.Refresh(soldier.Name, soldier.Icon, soldier.Name, false);
-            token.transform.Find("State").GetComponent<TextMeshProUGUI>().color = new Color32(52, 38, 34, 255);
+            _raidTokens[i].Icon.sprite = soldier.Icon; _raidTokens[i].Name.text = soldier.Name;
         }
-        _raidEmpty.SetActive(_draft.Members.Count == 0);
         _raidEmptyMessage.SetActive(_draft.Members.Count == 0);
+    }
+
+    private (Image, TextMeshProUGUI) RaidToken()
+    {
+        var kit = _view.UiKit;
+        var token = CountryUiKit.Node("Defender", _raidMembers);
+        token.gameObject.AddComponent<LayoutElement>().preferredWidth = 176;
+        var icon = kit.Portrait(token, "Portrait", 88, out var ring);
+        ring.color = Theme.Accent;
+        CountryUiKit.Place((RectTransform)icon.transform.parent.parent, new Vector2(.5f, 1), new Vector2(0, -4), new Vector2(88, 88));
+        var name = kit.Label(token, "Name", 28, Theme.Ink, TextAlignmentOptions.Center, true);
+        CountryUiKit.Place(name.rectTransform, new Vector2(.5f, 0), new Vector2(0, 0), new Vector2(176, 36));
+        return (icon, name);
     }
 
     private void Save()
     {
         if (_state.Pending != null) { Fight(); return; }
         if (!_state.Validate(_draft.Members, _draft.Weapons(), out _)) { Refresh(); return; }
+        string body = $"この編成を次回の防衛メンバーとして登録する。\n\n{MemberSummary()}";
         string warnings = BattleWarnings();
-        if (warnings.Length == 0) Register();
-        else _confirmation.Show("防衛メンバーを登録", warnings, "登録する", Register);
+        if (warnings.Length > 0) body += "\n\n" + warnings;
+        _confirmation.Show("防衛メンバーを登録", body, "登録する", Register);
         void Register()
         {
             if (_state.TryRegister(_draft.Members, _draft.Weapons(), out _)) Close(); else Refresh();
         }
     }
+
+    private string MemberSummary() => string.Join("\n", _draft.Members.Select(id =>
+        $"{_roster.Data.Soldiers[id].Name}　{_roster.Weapon(_draft.Weapon(id)).Name}"));
 
     private string BattleWarnings() => string.Join("\n", _draft.Members
         .Select(id => _roster.BattleWarning(id, _draft.Weapon(id), _state.CPCost)).Where(text => text.Length > 0));
@@ -281,10 +249,8 @@ public sealed class CountryDefensePanel : MonoBehaviour
     private void Fight()
     {
         if (_state.Pending == null || !_state.Validate(_draft.Members, _draft.Weapons(), out _) || _draft.Members.Count == 0) { Refresh(); return; }
-        string members = string.Join("\n", _draft.Members.Select(id =>
-            $"{_roster.Data.Soldiers[id].Name}　{_roster.Weapon(_draft.Weapon(id)).Name}"));
         string body = $"1人につきCP{_state.CPCost}・武器耐久1を消費する。\n\n" +
-            members + "\n\nこの編成を次回の防衛メンバーにも登録する。";
+            MemberSummary() + "\n\nこの編成を次回の防衛メンバーにも登録する。";
         string warnings = BattleWarnings();
         if (warnings.Length > 0) body += "\n\n" + warnings;
         _confirmation.Show("防衛に出撃", body, "防衛する", () => {
@@ -307,8 +273,6 @@ public sealed class CountryDefensePanel : MonoBehaviour
 
     private void ShowResult(string title, string body)
     {
-        var notices = _roster.TakeBattleNotices();
-        if (notices.Count > 0) body += "\n\n" + string.Join("\n", notices);
         _showingResult = true;
         _alert.SetActive(false);
         _formation.SetActive(false);
@@ -317,17 +281,16 @@ public sealed class CountryDefensePanel : MonoBehaviour
 
     private void Back()
     {
-        if (_equipmentSoldier >= 0) { ChooseEquipment(); return; }
         if (_state.Pending != null) { Show(false); return; }
         Close();
     }
 
     public void Close()
     {
-        _equipmentPopup?.Close();
+        _weapons?.Close(); _picker?.Close();
         if (!IsOpen) return;
         _showingResult = false;
-        _confirmation.Close(); _window.SetActive(false); _escape?.Disable(); _view.PreviewEquipment(null); _draft = null;
+        _confirmation.Close(); _window.SetActive(false); _escape?.Disable(); _draft = null;
         if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
         if (_government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_returnFocus != null && _returnFocus.activeInHierarchy ? _returnFocus : null);
@@ -335,6 +298,11 @@ public sealed class CountryDefensePanel : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (!string.IsNullOrEmpty(_autoNotice) && Time.unscaledTime >= _autoNoticeUntil)
+        {
+            _autoNotice = null;
+            Refresh();
+        }
         if (IsOpen && _formation.activeSelf && _footerBackground != null)
             CountrySafeArea.FitBottomBand(_footerBackground, _footer, _footer.rect.height);
     }
@@ -344,6 +312,7 @@ public sealed class CountryDefensePanel : MonoBehaviour
     private void OnDestroy()
     {
         _escape?.Dispose();
+        if (_roster != null) _roster.Changed -= Refresh;
         if (_state == null) return;
         _state.RaidStarted -= OpenRaid;
         _state.RaidDefeated -= ShowDefeat;

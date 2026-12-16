@@ -11,14 +11,15 @@ public sealed class CountryWorldMapData : ScriptableObject
     [Min(1)] public int BattleCPCost = 20;
     [Min(1)] public int DefenseBattleCPCost = 15;
     [Min(1)] public int RaidMinDays = 20, RaidMaxDays = 30;
-    [Range(1, 200)] public int DefenseEnemyStartPercent = 85;
-    [Range(0, 100)] public int EnemyMonthlyGrowthPercent = 5;
-    [Range(0, 120)] public int EnemyGrowthMonths = 24;
-    [Min(1)] public int EnemySkillIntervalMonths = 3;
+    [Min(1)] public int DefenseBasePower = 9350;
+    [Range(1, 500)] public int DefenseMinPercent = 85, DefenseMaxPercent = 200;
+    [Range(0, 5)] public int DefenseSkillLevel = 2;
     [Min(1)] public int BattleTimeLimitSeconds = 300;
     public CountryWorldNation[] Nations = Array.Empty<CountryWorldNation>();
     public CountryWorldRegion[] Regions = Array.Empty<CountryWorldRegion>();
     public int Capital(int nation) => nation == 0 ? HomeRegion : Nations[nation].CapitalRegion >= 0 ? Nations[nation].CapitalRegion : Array.FindIndex(Regions, region => region.InitialOwner == nation);
+
+    public int DefensePercent(int power) => Math.Clamp((int)((long)power * 100 / DefenseBasePower), DefenseMinPercent, DefenseMaxPercent);
 
     public int TravelDays(int region)
     {
@@ -55,11 +56,10 @@ public sealed class CountryWorldMapData : ScriptableObject
     {
         if (BattleCPCost < 1 || DefenseBattleCPCost < 1 || RaidMinDays < 1 || RaidMaxDays < RaidMinDays)
             throw new ArgumentException("Battle CP cost and raid intervals must be positive.");
-        if (DefenseEnemyStartPercent < 1 || DefenseEnemyStartPercent > 200)
-            throw new ArgumentException("The starting raid enemy stat percentage must be between 1 and 200.");
-        if (EnemyMonthlyGrowthPercent < 0 || EnemyMonthlyGrowthPercent > 100 ||
-            EnemyGrowthMonths < 0 || EnemyGrowthMonths > 120 || EnemySkillIntervalMonths < 1)
-            throw new ArgumentException("Enemy growth must have a nonnegative rate, a bounded duration and a positive skill interval.");
+        if (DefenseBasePower < 1 || DefenseMinPercent < 1 || DefenseMaxPercent < DefenseMinPercent || DefenseSkillLevel < 0 || DefenseSkillLevel > 5)
+            throw new ArgumentException("Raid enemies need a positive base power, an ordered percentage range and a skill level from 0 to 5.");
+        if (Regions.Any(region => region.EnemyPercent < 1 || region.EnemySkillLevel < 0 || region.EnemySkillLevel > 5))
+            throw new ArgumentException("Region enemies need a positive stat percentage and a skill level from 0 to 5.");
         if (BattleTimeLimitSeconds < 1) throw new ArgumentException("Battle time limit must be positive.");
         if (Nations.Length < 2 || HomeRegion < 0 || HomeRegion >= Regions.Length || Regions[HomeRegion].InitialOwner != 0)
             throw new ArgumentException("World map requires a player home region and at least two nations.");
@@ -96,4 +96,6 @@ public sealed class CountryWorldRegion
     public int InitialOwner;
     public Vector2 Center;
     public Vector2[] Polygon;
+    [Min(1)] public int EnemyPercent = 100;
+    [Range(0, 5)] public int EnemySkillLevel;
 }

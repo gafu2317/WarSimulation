@@ -15,7 +15,7 @@ public static class CountryGovernmentBuilder
     private const string DataPath = "Assets/Data/Country/CountryGovernmentExample.asset";
     private const string FontPath = "Assets/Fonts/Noto_Sans_JP/static/NotoSansJP-Regular SDF.asset";
     private const float Outline = 2.5f;
-    internal const float ScrollSensitivity = 18;
+    internal const float ScrollSensitivity = UiScroll.Sensitivity;
     private static readonly Color Background = Theme.Background, Panel = Theme.Panel, Face = Theme.Face;
     private static readonly Color TextColor = Theme.Text, Muted = Theme.Muted, Gold = Theme.Accent;
     private static readonly Color Border = Theme.Border, Recess = Theme.Recess;
@@ -27,8 +27,6 @@ public static class CountryGovernmentBuilder
         if (EditorApplication.isPlaying || scene.path != "Assets/Scenes/Country.unity")
             throw new InvalidOperationException("Open the Country scene outside Play mode first.");
         var data = BuildData();
-        SavePrefab("CountryGovernmentChoice", BuildChoice);
-        SavePrefab("CountryGovernmentAllocationRow", BuildAllocation);
         SavePrefab("CountryGovernment", root => BuildWindow(root, data));
         using (var scope = new PrefabUtility.EditPrefabContentsScope(Folder + "/CountryHud.prefab"))
         {
@@ -96,56 +94,6 @@ public static class CountryGovernmentBuilder
     private static CountryGovernmentCost Cost(int money, int wood, int ore, int months, string effect)
         => new() { Money = money, Wood = wood, Ore = ore, Months = months, Effect = effect };
 
-    private static void BuildChoice(GameObject root)
-    {
-        var rect = root.GetComponent<RectTransform>(); rect.sizeDelta = new Vector2(420, 128);
-        Layout(rect, 128);
-        var button = Add<UnityEngine.UI.Button>(root);
-        var frame = Image(rect, Color.clear); frame.raycastTarget = true;
-        button.targetGraphic = Image(Fill(rect, "Surface"), Color.white);
-        ButtonColors(button, Panel);
-        button.targetGraphic.transform.SetAsFirstSibling();
-        var symbol = Symbol(Top(rect, "Symbol", 16, 36, 56, 56), "戦士学校");
-        var name = Label(TopFill(rect, "Name", 16, 56, 88, 12), "戦士学校", 36);
-        var value = Label(TopFill(rect, "Value", 72, 40, 88, 12), "Lv.1", 26, Gold);
-        var marker = Fill(rect, "Selected", Vector2.zero, new Vector2(0, 0));
-        marker.anchorMax = new Vector2(0, 1); marker.sizeDelta = new Vector2(4, -28); marker.anchoredPosition = new Vector2(4, 0);
-        Image(marker, Gold);
-        Image(BottomFill(rect, "Divider", 1), Theme.Line);
-        Focus(rect);
-        Set(Add<CountryGovernmentChoice>(root), ("_button", button), ("_frame", frame), ("_name", name), ("_value", value), ("_selected", marker.gameObject), ("_symbol", symbol));
-        CountryGovernmentControlsBuilder.FacilityChoice(root);
-    }
-
-    private static void BuildAllocation(GameObject root)
-    {
-        var rect = root.GetComponent<RectTransform>(); rect.sizeDelta = new Vector2(1840, 224); Layout(rect, 224);
-        var layout = Add<UnityEngine.UI.HorizontalLayoutGroup>(root);
-        layout.padding = new RectOffset(8, 12, 16, 16); layout.spacing = 40;
-        layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = false; layout.childForceExpandHeight = true;
-        var identity = Child(rect, "Facility"); Column(identity, 396, 0);
-        var symbol = Symbol(Top(identity, "Symbol", 0, 34, 72, 72), "戦士学校");
-        var name = Label(TopFill(identity, "Name", 28, 72, 92), "戦士学校", 36);
-        var minimum = Label(TopFill(identity, "Minimum", 102, 48, 92), "最低必要額 100", 28, Muted);
-        var funding = Child(rect, "Funding"); Column(funding, 500, 1);
-        Label(TopFill(funding, "Caption", 0, 56, 0, 160), "配分額", 28, Muted);
-        var amount = Label(Right(funding, "Amount", 0, 0, 160, 72), "200", 48, Gold); amount.alignment = TextAlignmentOptions.MidlineRight;
-        var slider = Slider(TopFill(funding, "Slider", 48, 112));
-        var maximum = Label(TopFill(funding, "Maximum", 146, 44), "配分可能額 350", 26, Muted); maximum.alignment = TextAlignmentOptions.MidlineRight;
-        var effect = Child(rect, "Effect"); Column(effect, 520, 1);
-        var effectButton = Button(MiddleFill(effect, "Details", 144), "", Face);
-        InformationButton(effectButton);
-        Label(TopFill(effectButton.transform, "Caption", 8, 40, 24, 136), "施設の役割", 26, Muted);
-        var effectText = Label(TopFill(effectButton.transform, "EffectText", 48, 80, 24, 136), "剣・盾の技を学ぶ訓練", 32);
-        effectText.textWrappingMode = TextWrappingModes.Normal;
-        Hide(effectButton.transform, "DetailLink");
-        var more = Label(Right(effectButton.transform, "More", 20, 46, 64, 52), "詳細 ›", 24, Gold); more.alignment = TextAlignmentOptions.Center; more.transform.SetAsLastSibling();
-        var divider = BottomFill(rect, "Divider", 1); Image(divider, Theme.Line); Add<UnityEngine.UI.LayoutElement>(divider.gameObject).ignoreLayout = true;
-        Set(Add<CountryGovernmentAllocationRow>(root), ("_name", name), ("_minimum", minimum), ("_amount", amount), ("_maximum", maximum), ("_effect", effectText), ("_slider", slider), ("_details", effectButton), ("_symbol", symbol));
-        CountryGovernmentArtBuilder.ApplyAllocation(root);
-        CountryGovernmentControlsBuilder.Allocation(root);
-    }
-
     private static void BuildWindow(GameObject root, CountryGovernmentData data)
     {
         Stretch(root.GetComponent<RectTransform>());
@@ -162,7 +110,7 @@ public static class CountryGovernmentBuilder
         var date = Label(Child(header, "Date"), "1月1日", 34, Gold); Column(date.rectTransform, 192, 0);
         var navigation = Child(header, "Navigation"); Column(navigation, 900, 1); Horizontal(navigation, 8);
         var navLayout = navigation.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>(); navLayout.padding = new RectOffset();
-        string[] names = { "Income", "Budget", "Construction", "Training" }, labels = { "収入", "配分", "建設", "育成" }, icons = { "budget-v1", "budget-v1", "construction-v1", "training-v1" };
+        string[] names = { "Income", "Budget", "Construction", "Training" }, labels = { "報告", "予算", "建設", "育成" }, icons = { "budget-v1", "budget-v1", "construction-v1", "training-v1" };
         var tabs = new UnityEngine.UI.Button[4];
         for (int i = 0; i < tabs.Length; i++)
         {
@@ -174,13 +122,10 @@ public static class CountryGovernmentBuilder
         }
         var wallet = Child(header, "Treasury"); Column(wallet, 224, 0);
         Icon(Top(wallet, "Icon", 0, 30, 52, 52), "budget-v1");
-        var treasuryCaption = Label(Top(wallet, "Caption", 64, 6, 160, 44), "計画後国庫", 26, Muted);
-        Set(controller, ("_treasuryCaption", treasuryCaption));
         var treasury = Label(Top(wallet, "Value", 64, 44, 160, 68), "0", 42);
         var main = Fill(shell, "Main", new Vector2(0, 128), new Vector2(0, -112));
         var pages = names.Select(name => Fill(main, name).gameObject).ToArray();
         BuildIncome(pages[0].transform, controller);
-        BuildBudget(pages[1].transform, controller);
         BuildConstruction(pages[2].transform, controller);
         BuildTraining(pages[3].transform, controller);
         var footer = BottomFill(shell, "Footer", 128); Image(footer, Panel);
@@ -191,17 +136,14 @@ public static class CountryGovernmentBuilder
         var next = footer.Find("Next");
         if (next != null) Object.DestroyImmediate(next.gameObject);
         var status = Label(Fill(footer, "Status", new Vector2(292, 8), new Vector2(-408, -8)), "", 28, Muted); status.textWrappingMode = TextWrappingModes.Normal;
-        BuildDetails(window, controller);
         CountryGovernmentArtBuilder.Apply(root);
         Set(controller, ("_data", data), ("_window", window.gameObject), ("_shell", group), ("_dateText", date), ("_treasuryText", treasury), ("_status", status),
-            ("_backButton", back), ("_confirmButton", confirm), ("_confirmFrame", confirm.transform.Find("Frame").GetComponent<CountryGovernmentPlate>()), ("_confirmLabel", confirm.GetComponentInChildren<TextMeshProUGUI>()),
-            ("_allocationPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/CountryGovernmentAllocationRow.prefab").GetComponent<CountryGovernmentAllocationRow>()),
-            ("_choicePrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/CountryGovernmentChoice.prefab").GetComponent<CountryGovernmentChoice>()));
+            ("_backButton", back), ("_confirmButton", confirm), ("_confirmFrame", confirm.transform.Find("Frame").GetComponent<CountryGovernmentPlate>()), ("_confirmLabel", confirm.GetComponentInChildren<TextMeshProUGUI>()));
         SetArray(controller, "_tabs", tabs); SetArray(controller, "_pages", pages);
         CountryGovernmentControlsBuilder.Government(root);
         string glyphs = string.Concat(root.GetComponentsInChildren<TextMeshProUGUI>(true).Select(t => t.text))
             + string.Concat(data.Facilities.Select(f => f.Name + f.EffectName + f.Construction.Effect + f.Upgrade.Effect))
-            + "受取済みまだはない月分使用中税収内戻確定計画案保存不足資金必要人追加種類今回変化閉じる未建設強化訓練停止効果の配分政務終える0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ%＋→／・（）〈〉か月✓›‹";
+            + "受取済みまだはない月分使用中税収内戻確定計画案保存不足資金必要人追加種類今回変化閉じる未建設強化訓練停止効果の配分政務終える第〔〕詳細完了する決定する計画を外す補填着工取り消す登録する防衛メンバー工期用次回編成として解除0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ%＋→／・（）〈〉か月✓›‹";
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         if (!font.HasCharacters(glyphs) && !font.TryAddCharacters(glyphs, out string missing)) throw new InvalidOperationException("Missing government glyphs: " + missing);
         EditorUtility.SetDirty(font);
@@ -211,122 +153,22 @@ public static class CountryGovernmentBuilder
 
     private static void BuildIncome(Transform root, CountryGovernmentPanel panel)
     {
-        Image((RectTransform)root, Background);
-        var heading = Label(TopFill(root, "Title", 72, 80, 72, 72), "1月の収入", 48);
-        var state = Label(TopFill(root, "State", 152, 56, 72, 72), "まだ受取はない", 30, Muted);
-        var row = Fill(root, "Resources", new Vector2(72, 140), new Vector2(-72, -264)); Horizontal(row, 32, true);
-        var gains = new TextMeshProUGUI[3]; var stocks = new TextMeshProUGUI[3];
-        string[] names = { "Tax", "Wood", "Ore" }, labels = { "今月の税収", "木材", "鉱石" }, icons = { "budget-v1", "wood-v1", "ore-v1" };
-        for (int i = 0; i < 3; i++)
-        {
-            var item = Child(row, names[i]); Column(item, 420, 1);
-            Plate(Fill(item, "Surface"), Panel, 6).transform.SetAsFirstSibling();
-            var edge = TopFill(item, "Accent", 0, 3, 32, 32); Image(edge, i == 0 ? Gold : Theme.Border);
-            Icon(Top(item, "Icon", 32, 64, 120, 120), icons[i]);
-            Label(TopFill(item, "Caption", 56, 56, 180, 24), labels[i], 34);
-            gains[i] = Label(TopFill(item, "Gain", 100, 132, 180, 24), "＋0", 68, i == 0 ? Gold : Theme.Positive);
-            var divider = BottomFill(item, "Divider", 1); divider.anchoredPosition = new Vector2(32, 136); divider.sizeDelta = new Vector2(-64, 1); Image(divider, Theme.Line);
-            var stock = BottomFill(item, "Stock", 104); stock.anchoredPosition = new Vector2(32, 20); stock.sizeDelta = new Vector2(-64, 104);
-            stocks[i] = Label(stock, i == 0 ? "国庫 0" : "0", 28, Muted);
-        }
-        Set(panel, ("_incomeTitle", heading), ("_incomeState", state), ("_taxGain", gains[0]), ("_woodGain", gains[1]), ("_oreGain", gains[2]), ("_taxStock", stocks[0]), ("_woodStock", stocks[1]), ("_oreStock", stocks[2]));
+        SetArray(panel, "_resourceIcons", new[] { "budget-v1", "wood-v1", "ore-v1" }
+            .Select(name => AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Images/Icons/Country/" + name + ".png")).ToArray<Object>());
         var world = AssetDatabase.LoadAssetAtPath<CountryWorldMapData>("Assets/Data/Country/CountryWorldMap.asset");
         if (world != null) CountryExpeditionBuilder.ApplyReport(panel.gameObject, world);
     }
 
-    private static void BuildBudget(Transform root, CountryGovernmentPanel panel)
-    {
-        PageGuide(root, "予算配分", "金額を調整し、適用月を確認して決定");
-        root.Find("Guide").gameObject.SetActive(false);
-        var bar = TopFill(root, "Summary", 0, 112, 40, 40); Image(bar, Panel);
-        Icon(Top(bar, "TaxIcon", 24, 30, 52, 52), "budget-v1");
-        var tax = Label(Top(bar, "Tax", 96, 0, 344, 112), "今月の税収 0", 34);
-        var total = Label(Top(bar, "Total", 480, 0, 280, 112), "配分 0", 34);
-        var flow = Label(Top(bar, "Remainder", 800, 0, 360, 112), "国庫へ 0", 34, Gold);
-        var toggleRect = Right(bar, "UseTreasury", 32, 0, 360, 112);
-        var toggleHit = Image(toggleRect, new Color(1, 1, 1, .001f)); toggleHit.sprite = null; toggleHit.raycastTarget = true;
-        var toggle = Add<UnityEngine.UI.Toggle>(toggleRect.gameObject);
-        var box = Top(toggleRect, "Box", 0, 34, 44, 44); var boxImage = Image(box, Border); boxImage.raycastTarget = true; toggle.targetGraphic = boxImage;
-        Image(Fill(box, "Inset", Vector2.one * Outline, Vector2.one * -Outline), Recess).transform.SetAsFirstSibling();
-        toggle.graphic = CheckMark(box);
-        var toggleLabel = Label(Fill(toggleRect, "Label", new Vector2(64, 0), Vector2.zero), "国庫も使う OFF", 30);
-        var scroll = Scroll(Fill(root, "Facilities", new Vector2(40, 24), new Vector2(-40, -136)));
-        Set(panel, ("_fundingBasis", root.Find("Guide/Instruction").GetComponent<TextMeshProUGUI>()), ("_budgetTitle", root.Find("Guide/Title").GetComponent<TextMeshProUGUI>()), ("_taxBudget", tax), ("_fundingTotal", total), ("_cashFlow", flow), ("_useTreasury", toggle), ("_treasuryToggleLabel", toggleLabel), ("_budgetContent", scroll.content));
-    }
-
     private static void BuildConstruction(Transform root, CountryGovernmentPanel panel)
     {
-        PageGuide(root, "建設", "施設を選び、費用・工期を確認して決定");
         var modes = TopFill(root, "Modes", 96, 112, 40, 40); Image(modes, Color.clear);
-        Label(Top(modes, "Caption", 0, 0, 172, 112), "建設の種類", 28, Muted);
-        Hide(modes, "SelectorFrame");
-        var upgrade = Button(Top(modes, "Upgrade", 184, 0, 220, 112), "強化", Panel); Tab(upgrade, true);
-        var build = Button(Top(modes, "New", 412, 0, 220, 112), "新築", Panel); Tab(build, true);
-        var count = Label(Right(modes, "Count", 0, 0, 300, 112), "建設計画 0件", 28, Muted); count.alignment = TextAlignmentOptions.MidlineRight;
-        var split = Fill(root, "Content", new Vector2(40, 24), new Vector2(-40, -232));
-        var left = LeftColumn(split);
-        Label(TopFill(left, "Caption", 0, 56, 0, 20), "施設を選ぶ", 28, Muted);
-        var scroll = Scroll(Fill(left, "FacilityList", Vector2.zero, new Vector2(-20, -72)));
-        var detail = RightColumn(split);
-        Plate(Fill(detail, "Surface"), Panel, 0).transform.SetAsFirstSibling();
-        var content = Fill(detail, "Detail", new Vector2(32, 24), new Vector2(-32, -24));
-        var layout = Add<UnityEngine.UI.VerticalLayoutGroup>(content.gameObject); layout.spacing = 24; layout.childAlignment = TextAnchor.UpperLeft;
-        layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
-        var titleRow = Child(content, "Title"); Layout(titleRow, 104);
-        var symbol = Symbol(Top(titleRow, "Symbol", 0, 4, 88, 88), "戦士学校");
-        var title = Label(Fill(titleRow, "Name", new Vector2(116, 0), new Vector2(-300, 0)), "戦士学校", 44);
-        var level = Label(Right(titleRow, "Level", 0, 0, 300, 104), "Lv.1 → Lv.2", 32, Gold); level.alignment = TextAlignmentOptions.MidlineRight;
-        var costs = Child(content, "Costs"); Layout(costs, 152); Horizontal(costs, 20, true);
-        var values = new TextMeshProUGUI[4]; string[] captions = { "費用", "木材", "鉱石", "工期" }, icons = { "budget-v1", "wood-v1", "ore-v1" };
-        for (int i = 0; i < 4; i++)
-        {
-            var item = Child(costs, "Cost" + i); Column(item, 220, 1);
-            if (i < 3) Icon(Top(item, "Icon", 0, 60, 56, 56), icons[i]);
-            else Symbol(Top(item, "Icon", 0, 60, 56, 56), "工期");
-            Label(TopFill(item, "Caption", 0, 48), captions[i], 28, Muted);
-            values[i] = Label(TopFill(item, "Value", 52, 80, 76), i == 3 ? "1か月" : "0", 44, i == 3 ? Gold : TextColor);
-            Image(BottomFill(item, "Divider", 1), Theme.Line);
-        }
-        var effect = Button(Child(content, "Effect"), "", Face); Layout((RectTransform)effect.transform, 152);
-        InformationButton(effect); Hide(effect.transform, "DetailLink");
-        Label(TopFill(effect.transform, "Caption", 10, 48, 24, 112), "完成後の効果", 28, Muted);
-        var effectLabel = Label(TopFill(effect.transform, "Description", 62, 76, 24, 112), "施設の機能を強化する", 34); effectLabel.textWrappingMode = TextWrappingModes.Normal;
-        var more = Label(Right(effect.transform, "More", 20, 50, 80, 52), "詳細 ›", 26, Gold); more.alignment = TextAlignmentOptions.Center; more.transform.SetAsLastSibling();
-        var empty = Label(Fill(detail, "Empty"), "強化できる施設はない", 40, Muted);
-        Set(panel, ("_constructionTitle", root.Find("Guide/Title").GetComponent<TextMeshProUGUI>()), ("_upgradeButton", upgrade), ("_newButton", build), ("_constructionContent", scroll.content), ("_constructionScroll", scroll),
-            ("_constructionName", title), ("_constructionSymbol", symbol), ("_level", level), ("_moneyCost", values[0]), ("_woodCost", values[1]), ("_oreCost", values[2]), ("_months", values[3]),
-            ("_constructionEffect", effectLabel), ("_orderCount", count), ("_constructionDetailsButton", effect), ("_constructionDetail", content.gameObject), ("_constructionEmpty", empty));
+        var upgrade = Button(Top(modes, "Upgrade", 0, 0, 220, 112), "強化", Panel); Tab(upgrade, true);
+        var build = Button(Top(modes, "New", 228, 0, 220, 112), "新築", Panel); Tab(build, true);
+        var symbol = Symbol(Top(root, "Symbol", 0, 0, 0, 0), "戦士学校"); symbol.gameObject.SetActive(false);
+        Set(panel, ("_upgradeButton", upgrade), ("_newButton", build), ("_constructionSymbol", symbol));
     }
 
     private static void BuildTraining(Transform root, CountryGovernmentPanel panel) => CountrySoldierBuilder.ApplyTraining(root, panel);
-
-    private static void PageGuide(Transform root, string title, string instruction)
-    {
-        var guide = TopFill(root, "Guide", 0, 96, 40, 40);
-        Label(Top(guide, "Title", 0, 0, 360, 96), title, 36);
-        var hint = Label(Fill(guide, "Instruction", new Vector2(384, 0), Vector2.zero), instruction, 28, Muted);
-        hint.alignment = TextAlignmentOptions.MidlineRight;
-    }
-
-    private static void BuildDetails(Transform root, CountryGovernmentPanel panel)
-    {
-        var modal = Fill(root, "Details");
-        var dimRect = Fill(modal, "Dim");
-        var dim = Image(dimRect, new Color(.04f, .08f, .12f, .82f)); dim.raycastTarget = true;
-        var dismiss = Add<UnityEngine.UI.Button>(dimRect.gameObject); dismiss.targetGraphic = dim; dismiss.transition = UnityEngine.UI.Selectable.Transition.None;
-        Wire(dismiss, panel.CloseDetails);
-        var card = Child(modal, "Card"); card.anchorMin = card.anchorMax = card.pivot = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(1320, 720);
-        Image(card, Border).raycastTarget = true;
-        var surface = Fill(card, "Surface", Vector2.one * Outline, Vector2.one * -Outline);
-        Plate(surface, Panel, 0).transform.SetAsFirstSibling();
-        Image(TopFill(card, "Accent", 0, 3, 48, 48), Gold);
-        var title = Label(TopFill(card, "Title", 32, 88, 48, 48), "配分の効果", 48);
-        var body = Label(Fill(card, "Body", new Vector2(48, 160), new Vector2(-48, -144)), "", 36);
-        body.alignment = TextAlignmentOptions.TopLeft; body.textWrappingMode = TextWrappingModes.Normal;
-        var close = Button(Right(card, "Close", 48, 576, 200, 112), "閉じる", Face);
-        Set(panel, ("_detailModal", modal.gameObject), ("_detailTitle", title), ("_detailBody", body), ("_detailClose", close));
-        modal.gameObject.SetActive(false);
-    }
 
     internal static UnityEngine.UI.ScrollRect Scroll(RectTransform root, bool verticalLayout = true)
     {
@@ -351,24 +193,6 @@ public static class CountryGovernmentBuilder
         scroll.viewport = viewport; scroll.content = content; scroll.verticalScrollbar = bar;
         scroll.verticalScrollbarVisibility = UnityEngine.UI.ScrollRect.ScrollbarVisibility.AutoHide;
         return scroll;
-    }
-
-    private static UnityEngine.UI.Slider Slider(RectTransform root)
-    {
-        var hit = Image(root, new Color(1, 1, 1, .001f)); hit.sprite = null; hit.raycastTarget = true;
-        RoundedImage(MiddleFill(root, "Track", 6), Theme.Line);
-        var fillArea = MiddleFill(root, "FillArea", 6);
-        var fill = RoundedImage(Fill(fillArea, "Fill"), Gold);
-        var handleArea = MiddleFill(root, "HandleArea", 0); handleArea.sizeDelta = new Vector2(-28, 0);
-        var handle = Child(handleArea, "Handle"); handle.anchorMin = handle.anchorMax = handle.pivot = new Vector2(0, .5f); handle.sizeDelta = new Vector2(28, 44);
-        Plate(handle, Gold, 6).raycastTarget = true;
-        var handleImage = Plate(Fill(handle, "Surface", Vector2.one * 1.5f, Vector2.one * -1.5f), Color.white, 5);
-        Hide(handle, "Grip");
-        var slider = Add<UnityEngine.UI.Slider>(root.gameObject); slider.fillRect = fill.rectTransform; slider.handleRect = handle;
-        slider.targetGraphic = handleImage; slider.wholeNumbers = true; slider.minValue = 0; slider.maxValue = 100;
-        Theme.Colors(slider, Gold);
-        CountryGovernmentControlsBuilder.Slider(root);
-        return slider;
     }
 
     internal static void SavePrefab(string name, Action<GameObject> build)
@@ -412,10 +236,6 @@ public static class CountryGovernmentBuilder
     {
         var rect = Child(parent, name); rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.right; rect.pivot = Vector2.zero; rect.sizeDelta = new Vector2(0, height); rect.anchoredPosition = Vector2.zero; return rect;
     }
-    private static RectTransform MiddleFill(Transform parent, string name, float height)
-    {
-        var rect = Child(parent, name); rect.anchorMin = new Vector2(0, .5f); rect.anchorMax = new Vector2(1, .5f); rect.pivot = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(0, height); rect.anchoredPosition = Vector2.zero; return rect;
-    }
     internal static RectTransform LeftColumn(Transform parent) { var rect = Fill(parent, "Left"); rect.anchorMax = new Vector2(.25f, 1); rect.offsetMax = new Vector2(-24, 0); return rect; }
     internal static RectTransform RightColumn(Transform parent) { var rect = Fill(parent, "Right"); rect.anchorMin = new Vector2(.25f, 0); rect.offsetMin = new Vector2(24, 0); return rect; }
     internal static void Layout(RectTransform rect, float height) { var layout = Add<UnityEngine.UI.LayoutElement>(rect.gameObject); layout.minHeight = layout.preferredHeight = height; layout.flexibleHeight = 0; }
@@ -429,11 +249,6 @@ public static class CountryGovernmentBuilder
     {
         var image = Add<UnityEngine.UI.Image>(rect.gameObject); image.sprite = null;
         image.type = UnityEngine.UI.Image.Type.Simple; image.color = tint; image.raycastTarget = false; return image;
-    }
-    private static UnityEngine.UI.Image RoundedImage(RectTransform rect, Color tint)
-    {
-        var image = Image(rect, tint); image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Folder + "/Shapes/RoundedPanel.png");
-        image.type = UnityEngine.UI.Image.Type.Sliced; return image;
     }
     internal static CountryGovernmentPlate Plate(RectTransform rect, Color tint, float cut = 6, float stroke = 0)
     {
@@ -533,20 +348,6 @@ public static class CountryGovernmentBuilder
         Focus(rect);
         Fill(rect, "Focus", new Vector2(0, 12), new Vector2(0, -12));
         CountryGovernmentControlsBuilder.TabArtwork(button);
-    }
-    private static void InformationButton(UnityEngine.UI.Button button)
-    {
-        button.GetComponent<UnityEngine.UI.Image>().color = Color.clear;
-        Hide(button.transform, "Outline");
-        var face = Fill(button.transform, "Surface"); face.SetAsFirstSibling();
-        Hide(button.transform, "InformationEdge");
-    }
-    private static UnityEngine.UI.Graphic CheckMark(Transform parent)
-    {
-        var rect = Fill(parent, "Checked", Vector2.one * 4, Vector2.one * -4);
-        if (rect.TryGetComponent<UnityEngine.UI.Image>(out var old)) Object.DestroyImmediate(old);
-        if (rect.TryGetComponent<TextMeshProUGUI>(out var text)) Object.DestroyImmediate(text);
-        return Symbol(rect, "選択");
     }
     private static void ButtonColors(UnityEngine.UI.Button button, Color normal)
     {

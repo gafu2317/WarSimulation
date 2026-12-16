@@ -445,6 +445,15 @@ public sealed class CombatPartyMemberView : MonoBehaviour
         _showingCastSkill = false;
     }
 
+    public Sprite GetWeaponSprite(WeaponKind kind)
+    {
+        ResolveWeaponIcons();
+        int index = (int)kind;
+        if (index < 0 || index >= _weaponIcons.Length) return null;
+        GameObject iconObject = _weaponIcons[index];
+        return iconObject != null ? iconObject.GetComponent<Image>()?.sprite : null;
+    }
+
     private void ResolveWeaponIcons()
     {
         if (_weaponIconRoot == null)

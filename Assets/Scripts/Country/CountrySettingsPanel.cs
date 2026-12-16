@@ -52,6 +52,7 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         }
         _escape = new InputAction("Close settings", InputActionType.Button, "<Keyboard>/escape");
         _escape.performed += _ => Close();
+        CountryPopIn.Attach(_window, _window.transform.Find("Panel") as RectTransform, _window.transform.Find("Dim")?.GetComponent<UnityEngine.UI.Graphic>());
     }
 
     private void Start()
@@ -80,6 +81,7 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         _window.SetActive(true);
         var canvas = _window.GetComponent<Canvas>(); canvas.overrideSorting = true; canvas.sortingOrder = 60;
         _escape.Enable(); Validate(); _cancelButton.Select();
+        UiSoundPlayer.Play(UiSoundKind.Click);
     }
 
     private static void PlaceFooter(UnityEngine.UI.Button button, float left, float width)
@@ -136,6 +138,7 @@ public sealed class CountrySettingsPanel : MonoBehaviour
     {
         if (!IsOpen) return;
         _window.SetActive(false); _escape?.Disable();
+        UiSoundPlayer.Play(UiSoundKind.Cancel);
         if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
         if (_government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_returnFocus != null && _returnFocus.activeInHierarchy ? _returnFocus : null);

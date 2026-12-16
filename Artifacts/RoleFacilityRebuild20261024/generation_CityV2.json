@@ -2773,6 +2773,74 @@
         "style brief",
         "distance-readable identity"
       ]
+    },
+    {
+      "style": "CityV2",
+      "name": "Bank",
+      "label": "金融屋",
+      "staged": "Artifacts/RoleFacilityRebuild20261024/Generated/CityV2/Bank.fbx",
+      "fbx": "Assets/Models/Kingdom/CityV2/Models/Bank.fbx",
+      "materials": [
+        "Brass",
+        "Bronze_Fittings",
+        "Carved_Limestone",
+        "Door_Oak",
+        "Fieldstone",
+        "Glazing_Blue",
+        "Iron",
+        "Oak",
+        "Plaster",
+        "Roof_Slate"
+      ],
+      "min": [
+        -9.239,
+        0.0,
+        -7.985449
+      ],
+      "max": [
+        9.239,
+        12.175,
+        7.818556
+      ],
+      "vertices": 15724,
+      "faces": 3796,
+      "features": [
+        "EntranceSteps",
+        "ExchangeCounter",
+        "ExchangeHall",
+        "Landmark_CoinBalance",
+        "RoomPlinth",
+        "SecureVault",
+        "SecureVault_Roof",
+        "SignCorbels"
+      ],
+      "markers": {
+        "Entrance": [
+          0,
+          0,
+          -7.577098500000002
+        ],
+        "Sign": [
+          0,
+          9.08,
+          -7.105449
+        ]
+      },
+      "triangles": 8132,
+      "mesh_parts": 25,
+      "blend": "Art/RoleFacilities/Bank.blend",
+      "coordinateSystem": "X right, Y up, Z back",
+      "geometryHash": "1d76fe8e4461b66a44f436d28f5baa0290474f86e17ea9f8edc81c954b3098e2",
+      "fromScratch": true,
+      "landmarks": [
+        "CoinBalance"
+      ],
+      "sourceInputs": [
+        "facility function",
+        "plot dimensions",
+        "style brief",
+        "distance-readable identity"
+      ]
     }
   ]
 }

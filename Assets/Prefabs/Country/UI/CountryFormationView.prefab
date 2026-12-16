@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5483016446424003128
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5580590606417513508}
+  - component: {fileID: 3220536722977286474}
+  m_Layer: 5
+  m_Name: CountryFormationView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5580590606417513508
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483016446424003128}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3220536722977286474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483016446424003128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77255d060206b41ebb9b984bc4e97b10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WarSimulation.Runtime::CountryFormationView
+  _data: {fileID: 11400000, guid: 5d6fd92da3ad04308ab9cc2d36d75300, type: 2}
+  _font: {fileID: 11400000, guid: b23c7cacab96446749d20c4835e528a1, type: 2}
+  _rounded: {fileID: 21300000, guid: d6970310738e64c6788e9a3a20c21dfa, type: 3}
+  _weaponIcons:
+  - {fileID: 21300000, guid: 0419d5b3acfcf496a83870d9a47d93eb, type: 3}
+  - {fileID: 21300000, guid: 4695387b8e2c145d184eab35a033a55a, type: 3}
+  - {fileID: 21300000, guid: 726aabcefe4dc4ada98686a7654dcabd, type: 3}
+  - {fileID: 21300000, guid: 198a05a8a45124dfc99fddf08a6ac74f, type: 3}
+  - {fileID: 21300000, guid: 22bfe1578c3014c3ea349e19b378eb17, type: 3}
+  - {fileID: 21300000, guid: 19cea8333538947939e379aaaca664de, type: 3}
+  Ledger: 0
+  CanAdd: 0
+  CanChangeWeapon: 1
+  Compact: 0

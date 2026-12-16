@@ -9,12 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 from build_country_redesign import BRIDGES, ROOT, coords, rectangle, route_boxes
 
 
-COLORS = {
-    'Royal precinct':'#3f6683', 'Cathedral close':'#457474', 'Civic quarter':'#5c777a',
-    'Academy quarter':'#435b88', 'Entertainment quarter':'#89546a', 'Gate ward':'#6d7463',
-    'Tournament quarter':'#8c5b4d', 'Market quarter':'#977448', 'Craft and freight quarter':'#8b745d',
-    'Military quarter':'#786a59', 'Residential':'#c6a584', 'Western residential':'#9d8263', 'Mill quay':'#8c7560',
-}
+COLORS = {'royal':'#3e5c80','learn':'#46548c','spirit':'#42704f','faith':'#407676',
+          'trade':'#a06c34','craft':'#585452','arms':'#8c4640','plaza':'#968c78'}
 FONTS = ROOT / 'Assets/Fonts/Noto_Sans_JP/static'
 SCALE = 3.5
 ORIGIN = 1266, 118
@@ -51,6 +47,8 @@ def draw_plan(plan):
         box(rectangle(square),'#ddd1b6')
     for green in plan['greens']:
         box(rectangle(green),'#b4be94')
+    for garden in plan.get('gardens',[]):
+        box(rectangle(garden),'#9c7f58')
     half = plan['riverWidth']/2
     z = plan['riverZ']
     d.rectangle((*xy(-120,z+half),*xy(120,z-half)),fill='#81a9ae')
@@ -99,7 +97,6 @@ def draw_plan(plan):
         x,y = xy(gate['x'],gate['z'])
         d.rectangle((x-8,y-8,x+8,y+8),fill='#a78853',outline='#f5f1e8',width=2)
         text(x+offset[0],y+offset[1],label,21,'Bold',ink,'mm')
-    text(*xy(-15,-28.6),'市場',19,'Bold','#4f452e','mm')
 
     x,y = 1704,155
     d.polygon(((x,y-26),(x-8,y-5),(x+8,y-5)),fill=ink)
@@ -112,25 +109,24 @@ def draw_plan(plan):
         d.line((xx,y-5,xx,y+5),fill=ink,width=2)
     text(x+15*SCALE,y+21,'30 m',18,fill=light,anchor='mm')
 
-    text(92,90,'城壁都市の新配置',62,'Bold')
-    text(96,185,'店先と路地に生活の道具を置く',30,'Medium',light)
+    text(92,90,'城壁都市の配置',62,'Bold')
+    text(96,185,'骨格は直線、自然さは土地の使い方で出す',30,'Medium',light)
     d.line((98,256,723,256),fill='#c8bdaa',width=2)
-    section(98,315,kinds['avenue'],'南北大通り 12 m',('南門から市場と中央橋を経て王城へ。',))
-    section(98,456,kinds['avenue'],'東門大通り 9 m',('東門と市場を結び、美術館と', '演芸館の正面を通る。'))
-    section(98,641,kinds['district'],'扉と階段への道',('戸口・門・階段に舗装をつなぐ。','戦士学校は訓練人形の脇を通る。'))
-    section(98,825,kinds['lane'],'住宅の路地と庭',('玄関脇に壺や籠、裏庭に薪や物干し。','井戸とベンチは通り沿いに置く。'))
+    section(98,315,kinds['avenue'],'街道 10 m',('南門から市場と橋を経て王城へ。','橋は街道の1本だけ。'))
+    section(98,456,COLORS['trade'],'渡り場の市場',('橋の南詰めで東西の市場通りと','出会い、酒場と金融屋が面する。'))
+    section(98,641,kinds['district'],'通りに顔を向ける家',('家は通りに沿って並び、','内側は柵で分けた裏庭。'))
+    section(98,825,'#c4b070','空き地の使い道',('街区の中庭に井戸、角に小広場。','裏庭の一部は家庭菜園、残りは共同の庭。'))
     d.line((98,1010,723,1010),fill='#c8bdaa',width=2)
     count = plan['counts']
     text(98,1044,f'住宅 {count["houses"]}軒   ／   戸口への道 {count["accessPaths"]}本',25,'Medium')
-    kinds = len({p['name'] for p in plan['props']})
-    text(98,1087,f'小物 {kinds}種類   ／   {count["props"]:,}点',25,'Medium')
+    text(98,1087,f'井戸 {count["wells"]}   ／   木 {count["trees"]}   ／   ベンチ {count["benches"]}',25,'Medium')
 
-    section(1786,168,COLORS['Academy quarter'],'三つの学校',('戦士学校は西、魔法学校は東。', '精霊使役学校は王城の東の街区。'))
-    section(1786,348,COLORS['Entertainment quarter'],'歓楽施設',('舞踏館は西、仮面のサロンは川の北。', '南の街区に演芸館・中庭館・カジノ。'))
-    section(1786,529,COLORS['Civic quarter'],'公共施設',('教会は西、診療所は川の北。', '美術館は東門側、図書館は北東。'))
-    section(1786,709,COLORS['Market quarter'],'市場と荷捌き',('露店の脇に商品、通路の外に荷車。', '倉庫側に樽・木箱・麻袋をまとめる。'))
+    section(1786,168,COLORS['learn'],'城下',('学問・文化の施設と','精霊使役学校。'))
+    section(1786,348,COLORS['faith'],'橋の北詰め',('教会と診療所。',))
+    section(1786,529,COLORS['arms'],'南西',('闘技場・戦士学校、','南門の内側に衛兵所。'))
+    section(1786,709,COLORS['craft'],'東門寄り',('鍛冶場は川下、','カジノは東門通り。'))
     d.line((1786,887,2422,887),fill='#c8bdaa',width=2)
-    for row,(color,name) in enumerate((('#2d6372','井戸'),('#728a56','木'),('#825f41','ベンチ'),('#775f48','小物'))):
+    for row,(color,name) in enumerate((('#2d6372','井戸'),('#728a56','木'),('#825f41','ベンチ'),('#9c7f58','菜園'))):
         x = 1788+row*154
         d.rounded_rectangle((x,933,x+19,952),radius=4,fill=color)
         text(x+32,929,name,24,fill=light)

@@ -64,11 +64,6 @@ public static class CountryPaletteBuilder
         }
         foreach (var panel in root.GetComponentsInChildren<CountryGovernmentPanel>(true))
         {
-            var paper = panel.transform.Find("Window/Shell/Main/Income");
-            if (paper != null)
-                foreach (var text in paper.GetComponentsInChildren<TMP_Text>(true)) { text.color = Theme.Ink; Record(text); }
-            foreach (string name in new[] { "_taxGain", "_woodGain", "_oreGain" }) FieldColor(panel, name, Theme.PositiveInk);
-            FieldColor(panel, "_incomeState", Theme.PaperMuted);
         }
         foreach (var defense in root.GetComponentsInChildren<CountryDefensePanel>(true))
         {
@@ -101,21 +96,13 @@ public static class CountryPaletteBuilder
         var image = face as UnityEngine.UI.Image;
         string art = image != null && image.sprite != null ? image.sprite.texture.name : "";
         if (art == "RoundedPanel" && button.name is ("Back" or "ReturnToCountry")) return;
-        bool row = button.GetComponent<CountryRosterRow>() != null || button.GetComponent<CountryGovernmentChoice>() != null;
-        if (button.GetComponent<CountryGovernmentChoice>() != null)
-        {
-            var marker = (RectTransform)button.transform.Find("Selected");
-            marker.anchoredPosition = new Vector2(4, marker.anchoredPosition.y); Record(marker);
-        }
         bool menu = button.transform.parent != null && button.transform.parent.name == "Buttons";
         bool tab = art == "GameTab-v1";
         bool paper = art == "CommandMotifParts-v1" || art == "TrainingPennantParts-v1";
         bool material = paper || art == "ConstructionSignParts-v1" || art == "ExpeditionParts-v1" || art == "MapSymbols-v1" || art == "Capital-Crown-v1";
         bool information = button.name == "Details" || face.transform.parent != null && face.transform.parent.name == "Art";
         Color normal = Theme.Face, label = Theme.Ink;
-        if (row || information) { normal = Color.white; label = Theme.Text; }
-        if (row) { face.color = Color.white; normal = Theme.Panel; }
-        else if (information) face.color = Theme.Panel;
+        if (information) { normal = Color.white; label = Theme.Text; face.color = Theme.Panel; }
         else face.color = Color.white;
         if (material) { normal = Color.white; label = paper ? Theme.Ink : Theme.Text; }
         if (menu) label = Theme.Text;

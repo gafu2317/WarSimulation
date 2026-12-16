@@ -140,6 +140,20 @@ public sealed class CountryExpeditionState
         return true;
     }
 
+    public IReadOnlyList<string> DepartureProblems(int target, IReadOnlyList<int> members, IReadOnlyList<int> weapons)
+    {
+        var problems = new List<string>();
+        string Name(int soldier) => _roster.Data.Soldiers[soldier].Name;
+        if (!CanTarget(target)) problems.Add("行き先：自領に隣接する遠征先を選ぶ");
+        if (members.Count == 0) problems.Add("メンバー：1人以上選ぶ");
+        var unarmed = members.Where((_, i) => !_roster.IsUsableWeapon(weapons[i])).Select(Name).ToArray();
+        if (unarmed.Length > 0) problems.Add($"武器：{string.Join("、", unarmed)}の武器を設定する");
+        foreach (int soldier in members)
+            if (!CanSelect(soldier, target, out string reason)) problems.Add($"{Name(soldier)}：{reason}");
+        if (problems.Count == 0 && !ValidateDeparture(target, members, weapons, out string rest)) problems.Add(rest);
+        return problems;
+    }
+
     public bool TryDepart(int target, IReadOnlyList<int> members, IReadOnlyList<int> weapons, out string reason)
     {
         if (!ValidateDeparture(target, members, weapons, out reason)) return false;

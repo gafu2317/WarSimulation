@@ -23,14 +23,14 @@ public sealed class CountryWorldMapTests
         }).ToArray();
     }
     [TearDown] public void TearDown() => Object.DestroyImmediate(_map);
-    [TestCase(-1, 24, 3)] [TestCase(101, 24, 3)]
-    [TestCase(5, -1, 3)] [TestCase(5, 121, 3)] [TestCase(5, 24, 0)]
-    public void InvalidEnemyGrowthSettingsAreRejected(int rate, int months, int interval)
+    [Test]
+    public void InvalidEnemyStrengthSettingsAreRejected()
     {
         _map.Validate();
-        _map.EnemyMonthlyGrowthPercent = rate;
-        _map.EnemyGrowthMonths = months;
-        _map.EnemySkillIntervalMonths = interval;
+        _map.DefenseMaxPercent = _map.DefenseMinPercent - 1;
+        Assert.Throws<ArgumentException>(_map.Validate);
+        _map.DefenseMaxPercent = 200;
+        _map.Regions[0].EnemySkillLevel = 6;
         Assert.Throws<ArgumentException>(_map.Validate);
     }
 

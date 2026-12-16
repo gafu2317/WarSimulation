@@ -908,21 +908,6 @@ namespace WarSimulation.CountryComparison.Editor
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
         }
 
-        [MenuItem("WarSim/Country/Write Rendering Diagnostics")]
-        public static void RenderingDiagnostics()
-        {
-            var current=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            var quality=QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
-            var sun=RenderSettings.sun;
-            File.WriteAllText(ReportRoot+"/rendering_diagnostics.txt",string.Join("\n",new[]{
-                "Current pipeline: "+(current==null?"null":current.name+" shadows="+current.shadowDistance),
-                "Quality pipeline: "+(quality==null?"null":quality.name+" shadows="+quality.shadowDistance),
-                "Sun: "+(sun==null?"null":sun.name+" active="+sun.isActiveAndEnabled+" shadows="+sun.shadows+" intensity="+sun.intensity),
-                "Frame: "+Time.frameCount+" Playing: "+Application.isPlaying,
-                "Quality shadows: "+QualitySettings.shadows
-            }));
-        }
-
         [MenuItem("WarSim/Country/Validate Saved Comparison")]
         public static void ValidateSaved()
         {
@@ -966,21 +951,6 @@ namespace WarSimulation.CountryComparison.Editor
             File.WriteAllText(ReportRoot+"/saved_scene_validation.txt",text);
             if(failures.Count>0)throw new InvalidOperationException(text);
             Debug.Log(text);
-        }
-
-        static double validationUntil;
-        [MenuItem("WarSim/Country/Keep Validation Running")]
-        public static void KeepValidationRunning()
-        {
-            validationUntil=EditorApplication.timeSinceStartup+90;
-            EditorApplication.update-=ValidationTick;EditorApplication.update+=ValidationTick;
-        }
-
-        static void ValidationTick()
-        {
-            if(!EditorApplication.isPlaying || EditorApplication.timeSinceStartup>validationUntil)
-            {EditorApplication.update-=ValidationTick;return;}
-            EditorApplication.QueuePlayerLoopUpdate();
         }
 
         public static void CaptureCamera(Camera camera,string path)

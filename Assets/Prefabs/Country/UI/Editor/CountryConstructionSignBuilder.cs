@@ -12,7 +12,6 @@ public static class CountryConstructionSignBuilder
 {
     internal const string Atlas = "Assets/Images/UI/Country/Buttons/ConstructionSignParts-v1.png";
     internal const string Prefab = "Assets/Prefabs/Country/UI/CountryConstructionCommand.prefab";
-    internal const string Records = "Artifacts/CountryUI/ConstructionSign-v1";
     private static Sprite Part(string name) => AssetDatabase.LoadAllAssetsAtPath(Atlas).OfType<Sprite>().Single(sprite => sprite.name == name);
 
     [MenuItem("WarSim/Country/Set Up Construction Sign")]

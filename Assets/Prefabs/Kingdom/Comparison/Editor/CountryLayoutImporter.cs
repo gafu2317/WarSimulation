@@ -11,10 +11,12 @@ using UnityEngine.Rendering;
 
 namespace WarSimulation.CountryComparison.Editor
 {
-    [ScriptedImporter(2, "townlayout")]
+    [ScriptedImporter(8, "townlayout")]
     public sealed class CountryLayoutImporter : ScriptedImporter
     {
         const int Magic = 20261117;
+        public const string GroundWeights = "Assets/Models/Kingdom/CityV2/TownGround_Weights.png";
+        const string Textures = "Assets/Models/Kingdom/CityV2/Textures/";
 
         [Serializable] sealed class Town
         {
@@ -29,10 +31,13 @@ namespace WarSimulation.CountryComparison.Editor
         [Serializable] sealed class Surface
         {
             public string name, @base, normal;
-            public float[] color, roofShade, roofEdge;
+            public float[] color, roofShade, roofEdge, emissionColor;
             public float bump, roughness, metallic, opacity, emission;
-            public bool roof, tone, cutout;
+            public bool roof, tone, cutout, ground;
         }
+
+        [Serializable] sealed class Outline { public Point[] wallOutline; }
+        [Serializable] sealed class Point { public float x, z; }
 
         [Serializable] sealed class Picture { public string key; public int size; }
         [Serializable] sealed class Geometry { public int vertices; public int[] indices; }
@@ -90,7 +95,8 @@ namespace WarSimulation.CountryComparison.Editor
                     var authored = AssetDatabase.LoadAssetAtPath<Material>(path);
                     if (authored != null) return authored;
                 }
-                var material = CreateSurface(source, GetTexture(source.@base), GetTexture(source.normal));
+                var material = source.ground ? CreateGround(town.plan, GetTexture)
+                    : CreateSurface(source, GetTexture(source.@base), GetTexture(source.normal));
                 context.AddObjectToAsset("material/" + index, material);
                 return material;
             }).ToArray();
@@ -128,12 +134,30 @@ namespace WarSimulation.CountryComparison.Editor
                     entrance.localPosition = Vector(model.entrance);
                 }
             }
+            AddKerbs(context, town.plan, root.transform);
             context.AddObjectToAsset("town", root);
             context.AddObjectToAsset("plan", new TextAsset(town.plan) { name = "Town layout plan" });
             context.SetMainObject(root);
         }
 
-        static Transform Group(string path, Dictionary<string, Transform> groups)
+        static void AddKerbs(AssetImportContext context, string plan, Transform root)
+        {
+            context.DependsOnSourceAsset(GroundWeights);
+            var mesh = TownCurbs.Build(plan, File.ReadAllBytes(GroundWeights));
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Kerb stone", enableInstancing = true };
+            material.SetColor("_BaseColor", new Color(.6f, .58f, .52f));
+            material.SetFloat("_Smoothness", .12f);
+            context.AddObjectToAsset("mesh/kerbs", mesh);
+            context.AddObjectToAsset("material/kerbs", material);
+            var kerbs = new GameObject("Kerbs", typeof(MeshFilter), typeof(MeshRenderer));
+            kerbs.transform.SetParent(root, false);
+            kerbs.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = kerbs.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+                static Transform Group(string path, Dictionary<string, Transform> groups)
         {
             if (groups.TryGetValue(path, out var existing)) return existing;
             int slash = path.LastIndexOf('/');
@@ -177,6 +201,29 @@ namespace WarSimulation.CountryComparison.Editor
             return mesh;
         }
 
+        static Material CreateGround(string plan, Func<string, Texture2D> texture)
+        {
+            var wall = JsonUtility.FromJson<Outline>(plan).wallOutline;
+            float x = wall.Min(p => p.x), z = wall.Min(p => p.z);
+            var material = new Material(GroundShader()) { name = "Town ground", enableInstancing = true };
+            material.SetTexture("_Splat", texture(GroundWeights));
+            material.SetVector("_SplatRect", new Vector4(x, z, wall.Max(p => p.x) - x, wall.Max(p => p.z) - z));
+            SetGroundLayers(material, texture);
+            return material;
+        }
+
+        static Shader GroundShader() => Shader.Find("WarSimulation/Town Ground")
+            ?? throw new InvalidDataException("Missing town shader WarSimulation/Town Ground");
+
+        static void SetGroundLayers(Material material, Func<string, Texture2D> texture)
+        {
+            foreach (var (layer, source) in new[] { ("Earth", "TownEarth"), ("Stone", "Cobble") })
+            {
+                material.SetTexture("_" + layer + "Map", texture(Textures + source + "_BaseColor.png"));
+                material.SetTexture("_" + layer + "Normal", texture(Textures + source + "_Normal.png"));
+            }
+        }
+
         static Material CreateSurface(Surface source, Texture2D albedo, Texture2D normal)
         {
             bool transparent = source.opacity < .99f;
@@ -211,8 +258,15 @@ namespace WarSimulation.CountryComparison.Editor
             else if (source.emission > 0)
             {
                 material.EnableKeyword("_EMISSION");
-                material.SetTexture("_EmissionMap", albedo);
-                material.SetColor("_EmissionColor", color * source.emission);
+                if (source.emissionColor is { Length: >= 3 })
+                {
+                    material.SetColor("_EmissionColor", new Color(source.emissionColor[0], source.emissionColor[1], source.emissionColor[2], 1f) * source.emission);
+                }
+                else
+                {
+                    material.SetTexture("_EmissionMap", albedo);
+                    material.SetColor("_EmissionColor", color * source.emission);
+                }
             }
             if (source.cutout)
             {

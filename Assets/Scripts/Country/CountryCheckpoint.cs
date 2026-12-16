@@ -42,7 +42,6 @@ internal sealed class CountryCheckpoint
         public Soldier[] Soldiers;
         public Weapon[] Weapons;
         public int LastForgeMonth;
-        public string[] BattleNotices;
     }
 
     [Serializable]

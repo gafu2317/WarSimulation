@@ -17,6 +17,10 @@ public static class CountryFacilityBuilder
     private const string PopupPath = Folder + "/CountryFacilityPopup.prefab";
     private const string LayerPath = Folder + "/CountryFacilityLayer.prefab";
     private const string Personality = "キャラクターの性格に関わる施設。";
+    private const string TopLevel = "_Lv5";
+    private const string LevelGroup = "Facility levels";
+    private const string SiteGroup = "Market, yards and street life/Construction site ";
+    private const string LevelPrefabs = "Assets/Prefabs/Kingdom/CityV2/Prefabs";
     private static readonly (string model, string name, string category, string description)[] Definitions =
     {
         ("WarriorAcademy_Lv5", "戦士学校", "職業施設", "戦士のための学校。"),
@@ -31,7 +35,7 @@ public static class CountryFacilityBuilder
         ("Clinic", "診療所", "性格施設", Personality),
         ("Casino", "カジノ", "性格施設", Personality),
         ("Guardhouse", "衛兵所", "性格施設", Personality),
-        ("Entertainment quarter", "歓楽街", "性格施設", Personality),
+        ("Bank", "金融屋", "性格施設", Personality),
         ("SpiritAcademy_Lv5", "精霊使役学校", "精霊施設", "ステータスを上昇させる施設。"),
         ("Blacksmith", "鍛冶場", "武器製作施設", "施設レベルを上げると、より良い武器を製作できる。")
     };
@@ -78,20 +82,31 @@ public static class CountryFacilityBuilder
             var transforms = city.GetComponentsInChildren<Transform>(true);
             var plots = city.transform.Find("Buildings and courtyards");
             var placed = plots.Cast<Transform>().SelectMany(zone => zone.Cast<Transform>()).ToArray();
-            var entertainment = plots.Find("Entertainment quarter");
-            var isApprovedTown = PrefabUtility.IsAnyPrefabInstanceRoot(city);
+            bool approved = WarSimulation.CountryComparison.Editor.CountryLayoutInstaller.IsApproved(city);
+            if (approved)
+            {
+                var oldLevels = city.transform.Find(LevelGroup);
+                if (oldLevels != null) Undo.DestroyObjectImmediate(oldLevels.gameObject);
+            }
             foreach (var definition in Definitions)
             {
-                var building = definition.model == "Entertainment quarter"
-                    ? (isApprovedTown ? entertainment.Find("CrimsonRowhouse") ?? entertainment : entertainment)
-                    : placed.SingleOrDefault(t => t.name == definition.model) ??
-                      transforms.Single(t => t.name == definition.model && PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject));
+                var building = placed.SingleOrDefault(t => t.name == definition.model) ??
+                    transforms.Single(t => t.name == definition.model && PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject));
                 if (building == null) throw new InvalidOperationException("Missing facility: " + city.name + "/" + definition.model);
-                var renderers = building.GetComponentsInChildren<MeshRenderer>(true);
-                Bounds bounds = renderers[0].bounds;
-                foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+                var levels = !approved && definition.model.EndsWith(TopLevel) ? AddLevels(city.transform, building) : Array.Empty<GameObject>();
+                var top = building;
+                if (levels.Length > 0) building = levels[0].transform.parent;
+                var anchors = levels.Select(level => building.InverseTransformPoint(Roof(level.transform))).ToArray();
+                foreach (var level in levels.SkipLast(1)) level.SetActive(false);
+                var site = city.transform.Find(SiteGroup + definition.model)?.gameObject;
+                if (site != null)
+                {
+                    Undo.RecordObject(site, "Hide the construction site");
+                    site.SetActive(false);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(site);
+                }
                 targets.Add(new CountryFacilityTarget {
-                    building = building, localAnchor = building.InverseTransformPoint(new Vector3(bounds.center.x, bounds.max.y + 1, bounds.center.z)),
+                    building = building, site = site, localAnchor = building.InverseTransformPoint(Roof(top)), levels = levels, levelAnchors = anchors,
                     name = definition.name, category = definition.category, description = definition.description, accent = Accent(definition.category)
                 });
             }
@@ -107,6 +122,47 @@ public static class CountryFacilityBuilder
                 country = cities.First(c => t.building.IsChildOf(c.transform)).name,
                 anchor = t.building.TransformPoint(t.localAnchor) }).ToArray()
         }, true));
+    }
+
+    private static Vector3 Roof(Transform building)
+    {
+        var renderers = building.GetComponentsInChildren<MeshRenderer>(true);
+        Bounds bounds = renderers[0].bounds;
+        foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+        return new Vector3(bounds.center.x, bounds.max.y + 1, bounds.center.z);
+    }
+
+    // 取り込んだ街にはLv5しか無く、区画は配置表と照合されるため、Lv1〜4は区画の外にまとめる。
+    private static GameObject[] AddLevels(Transform city, Transform top)
+    {
+        string school = top.name[..^TopLevel.Length];
+        var group = city.Find(LevelGroup);
+        if (group == null)
+        {
+            group = new GameObject(LevelGroup).transform;
+            Undo.RegisterCreatedObjectUndo(group.gameObject, "Add facility levels");
+            group.SetParent(city, false);
+        }
+        var old = group.Find(school);
+        if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
+        var root = new GameObject(school).transform;
+        Undo.RegisterCreatedObjectUndo(root.gameObject, "Add facility levels");
+        root.SetParent(group, false);
+        root.SetPositionAndRotation(top.position, top.rotation);
+        float front = root.InverseTransformPoint(top.Find("Entrance").position).z;
+        WarSimulation.CountryComparison.Editor.CountryRoofPalette.BeginBuild();
+        var levels = new List<GameObject>();
+        for (int level = 1; level < 5; level++)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{LevelPrefabs}/{school}_Lv{level}.prefab");
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
+            var entrance = instance.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Entrance");
+            instance.transform.localPosition = new Vector3(0, 0, front - root.InverseTransformPoint(entrance.position).z);
+            WarSimulation.CountryComparison.Editor.CountryRoofPalette.Apply(instance, top.name, top.position.x, top.position.z);
+            levels.Add(instance);
+        }
+        levels.Add(top.gameObject);
+        return levels.ToArray();
     }
 
     [Serializable] private sealed class TargetReport { public int cities, facilitiesPerCity; public TargetEntry[] entries; }

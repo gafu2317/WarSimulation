@@ -13,7 +13,7 @@ namespace WarSimulation.CountryComparison.Editor
 {
     public static class CityV2SupportInstaller
     {
-        const string Report = CityV2QualityReview.Report;
+        internal const string Report = "Artifacts/CityV2Quality20261030";
         const string Prefabs = CountryComparisonImporter.PrefabRoot;
         sealed class Placement
         {
