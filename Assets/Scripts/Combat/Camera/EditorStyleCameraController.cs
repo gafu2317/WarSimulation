@@ -301,6 +301,7 @@ public class EditorStyleCameraController : MonoBehaviour
     internal void UpdateTouchControls()
     {
         bool touchAvailable = Touchscreen.current != null && !CombatAudioSettingsView.IsOpen
+            && !CombatBattleHudView.IsBlockingModalOpen
             && !CombatBattleFlow.IsEnded
             && (PlayDataManager.Instance?.Battle == null || CombatBattleFlow.IsRunning);
         if (!touchAvailable)
@@ -373,6 +374,11 @@ public class EditorStyleCameraController : MonoBehaviour
         innerGraphic.color = new Color(0.82f, 0.87f, 0.94f, 0.42f);
         innerGraphic.raycastTarget = false;
 
+        AddStickDirection(baseRect, "UpChevron", new Vector2(0f, 58f), 0f);
+        AddStickDirection(baseRect, "DownChevron", new Vector2(0f, -58f), 180f);
+        AddStickDirection(baseRect, "LeftChevron", new Vector2(-58f, 0f), 90f);
+        AddStickDirection(baseRect, "RightChevron", new Vector2(58f, 0f), -90f);
+
         GameObject stickObject = new GameObject(
             "MoveStick",
             typeof(RectTransform),
@@ -392,12 +398,47 @@ public class EditorStyleCameraController : MonoBehaviour
         CountryCircleGraphic knob = stickObject.GetComponent<CountryCircleGraphic>();
         knob.color = new Color(0.86f, 0.90f, 0.96f, 0.72f);
 
+        var knobRimObj = new GameObject("KnobRim", typeof(RectTransform), typeof(CountryCircleGraphic));
+        var knobRimRect = knobRimObj.GetComponent<RectTransform>();
+        knobRimRect.SetParent(rect, false);
+        knobRimRect.anchorMin = knobRimRect.anchorMax = new Vector2(0.5f, 0.5f);
+        knobRimRect.sizeDelta = new Vector2(76f, 76f);
+        var knobRim = knobRimObj.GetComponent<CountryCircleGraphic>();
+        knobRim.Configure(2f, false);
+        knobRim.color = new Color(1f, 0.98f, 0.92f, 0.72f);
+        knobRim.raycastTarget = false;
+
+        var knobDimpleObj = new GameObject("KnobDimple", typeof(RectTransform), typeof(CountryCircleGraphic));
+        var knobDimpleRect = knobDimpleObj.GetComponent<RectTransform>();
+        knobDimpleRect.SetParent(rect, false);
+        knobDimpleRect.anchorMin = knobDimpleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        knobDimpleRect.sizeDelta = new Vector2(26f, 26f);
+        var knobDimple = knobDimpleObj.GetComponent<CountryCircleGraphic>();
+        knobDimple.Configure();
+        knobDimple.color = new Color(0.18f, 0.24f, 0.32f, 0.38f);
+        knobDimple.raycastTarget = false;
+
         OnScreenStick screenStick = stickObject.GetComponent<OnScreenStick>();
         screenStick.controlPath = "<Gamepad>/leftStick";
         screenStick.movementRange = 54f;
         screenStick.behaviour = OnScreenStick.Behaviour.RelativePositionWithStaticOrigin;
         screenStick.useIsolatedInputActions = true;
         stickObject.SetActive(true);
+    }
+
+    private static void AddStickDirection(RectTransform parent, string name, Vector2 pos, float rotationZ)
+    {
+        var obj = new GameObject(name, typeof(RectTransform), typeof(UiOrnamentGraphic));
+        var rt = obj.GetComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = new Vector2(14f, 14f);
+        rt.localEulerAngles = new Vector3(0f, 0f, rotationZ);
+        var chev = obj.GetComponent<UiOrnamentGraphic>();
+        chev.Configure(UiOrnamentGraphic.OrnamentShape.Chevron);
+        chev.color = new Color(0.84f, 0.90f, 0.96f, 0.42f);
+        chev.raycastTarget = false;
     }
 
     private void CreateTouchKey(

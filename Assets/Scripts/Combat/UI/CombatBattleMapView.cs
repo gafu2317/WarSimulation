@@ -25,6 +25,7 @@ public sealed class CombatBattleMapView : MonoBehaviour, IPointerClickHandler, I
     public static CombatBattleMapView Create(RectTransform area)
     {
         var view = area.gameObject.AddComponent<CombatBattleMapView>();
+        if (area.GetComponent<RectMask2D>() == null) area.gameObject.AddComponent<RectMask2D>();
         view._image = Rect("Map", area).gameObject.AddComponent<RawImage>();
         view._image.gameObject.AddComponent<Mask>().showMaskGraphic = true;
         return view;
@@ -120,12 +121,13 @@ public sealed class CombatBattleMapView : MonoBehaviour, IPointerClickHandler, I
         Vector2 size = Map.Height.WorldSize;
         if (local.x < 0 || local.z < 0 || local.x > size.x || local.z > size.y) return;
         RectTransform rect = Rect(stone ? "StoneMarker" : "CharacterMarker", ImageRect);
-        rect.sizeDelta = new Vector2(18, 18);
+        rect.sizeDelta = stone ? new Vector2(22, 26) : new Vector2(18, 18);
         if (stone)
         {
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
+            var crystal = rect.gameObject.AddComponent<UiOrnamentGraphic>();
+            crystal.Configure(UiOrnamentGraphic.OrnamentShape.MagicCrystal, new Color(0.02f, 0.03f, 0.06f, 0.96f));
+            crystal.color = color;
+            crystal.raycastTarget = false;
         }
         else
         {

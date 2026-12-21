@@ -132,19 +132,15 @@ public sealed class CountryReportView : MonoBehaviour
         if (entry.Open != null)
         {
             var hit = row.gameObject.AddComponent<Image>();
-            hit.color = Color.white;
+            hit.color = Color.clear;
             var button = row.gameObject.AddComponent<Button>();
             button.targetGraphic = hit;
-            var colors = button.colors;
-            colors.normalColor = colors.selectedColor = Color.clear;
-            colors.highlightedColor = new Color(.38f, .32f, .24f, .1f);
-            colors.pressedColor = new Color(.38f, .32f, .24f, .2f);
-            button.colors = colors;
+            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => entry.Open());
             var motion = row.gameObject.AddComponent<UiButtonMotion>();
-            motion.Configure(transparentTarget: true, soundOverride: UiSoundKind.Click);
-            var more = Text(row, "More", 26, Muted, Align.MidlineRight);
-            Kit.Place(more.rectTransform, new Vector2(1, .5f), new Vector2(-36, 0), new Vector2(132, 44));
+            motion.Configure(transparentTarget: true, soundOverride: UiSoundKind.Click, overlayTint: new Color(.38f, .32f, .24f, 1f));
+            var more = Text(row, "More", 26, Muted, Align.Center);
+            Kit.Place(more.rectTransform, new Vector2(1, .5f), new Vector2(-28, 0), new Vector2(140, 46));
             more.text = "〔詳 細〕";
             CombatHudTheme.EnsureBorderFrame(more.rectTransform, new Color(Border.r, Border.g, Border.b, .65f));
         }
@@ -197,8 +193,8 @@ public sealed class CountryReportView : MonoBehaviour
     {
         var mark = Kit.Place(Kit.Node("Ornament", parent), anchor, position, Vector2.one * size);
         mark.pivot = Vector2.one * .5f;
-        mark.localEulerAngles = new Vector3(0, 0, 45);
-        var image = mark.gameObject.AddComponent<Image>();
+        var image = mark.gameObject.AddComponent<UiOrnamentGraphic>();
+        image.Configure(UiOrnamentGraphic.OrnamentShape.FacetedDiamond);
         image.color = color; image.raycastTarget = false;
     }
 

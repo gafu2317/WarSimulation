@@ -124,7 +124,8 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         var kit = new CountryUiKit(_status.font, _training.View.Rounded);
         var footer = (RectTransform)_backButton.transform.parent;
         _budget.Build(kit, _data, footer, coin, _lockIcon, purse, _constructionSymbol.IconOf,
-            (id, value) => { _draft.SetFunding(id, value); Feedback(""); Refresh(); }, () => SetTreasury(!_draft.UseTreasury));
+            (id, value) => { _draft.SetFunding(id, value); Feedback(""); Refresh(); }, () => SetTreasury(!_draft.UseTreasury),
+            ShowBudgetFacilityDetails);
         _report = _pages[(int)Page.Income].AddComponent<CountryReportView>();
         _report.Build(kit, _reportPaper, _resourceIcons, _reportSeal);
         var hammer = _constructionCommand.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite;
@@ -420,12 +421,15 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
 
     private string BuildBudgetSummary()
     {
+        var receipt = _resources.LastIncomeReceipt;
+        string taxLabel = _monthlyFlow && _date.CurrentDay == 1 && receipt.Recorded ? "税収" : "税収見込";
         var lines = new List<string> {
-            $"使える額　{CountryResourceDisplay.Format(_draft.FundingBasis)}",
-            $"施設へ配分　{CountryResourceDisplay.Format(_draft.FundingTotal)}",
+            $"{taxLabel}　{CountryResourceDisplay.Format(_draft.Tax)}",
+            $"施設へ配分　−{CountryResourceDisplay.Format(_draft.FundingTotal)}",
             _draft.TreasuryUsed > 0
                 ? $"国庫から補填　−{CountryResourceDisplay.Format(_draft.TreasuryUsed)}"
                 : $"国庫へ　+{CountryResourceDisplay.Format(_draft.RemainingTax)}",
+            $"国庫　{CountryResourceDisplay.Format(_draft.TreasuryBefore)} → {CountryResourceDisplay.Format(_draft.TreasuryForecast)}",
             ""
         };
         for (int i = 0; i < _data.Facilities.Length; i++)
@@ -493,7 +497,7 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         var receipt = _resources.LastIncomeReceipt;
         if (_page == Page.Income) RefreshReport();
         if (_page == Page.Budget)
-            _budget.Refresh(_draft, $"{MonthLabel(FundingStart)} {FundingStart.Month}月の予算", _monthlyFlow && _date.CurrentDay == 1 && receipt.Recorded ? "税収" : "税収見込", FundingEffect);
+            _budget.Refresh(_draft, $"{MonthLabel(FundingStart)} {FundingStart.Month}月の予算", _monthlyFlow && _date.CurrentDay == 1 && receipt.Recorded ? "税収" : "税収見込");
         RefreshConstruction();
         _training.Refresh();
         bool ordered = _building >= 0 && _draft.IsOrdered(_building);
@@ -564,13 +568,33 @@ public sealed class CountryGovernmentPanel : MonoBehaviour
         static CountryConstructionView.Change Change(string label, string before, string after) => new() { Label = label, Before = before, After = after };
     }
 
-    private string FundingEffect(int id)
+    private void ShowBudgetFacilityDetails(int id)
     {
         var facility = _data.Facilities[id];
-        if (facility.Name != CountryGovernmentData.Blacksmith || _resources.Roster == null) return facility.Role;
-        if (_draft.Funding(id) < facility.Minimum) return "配分不足・製作なし";
-        float chance = _resources.Roster.HighestTierChance(_draft.Level(id), _draft.Funding(id), facility.Minimum);
-        return $"最高段階の出現率　{chance:P0}";
+        int level = _draft.Level(id);
+        int amount = _draft.Funding(id);
+        var lines = new List<string>();
+        if (!string.IsNullOrEmpty(facility.Role)) lines.Add(facility.Role);
+        if (facility.Name == CountryGovernmentData.Blacksmith && _resources.Roster != null)
+        {
+            lines.Add(amount < facility.Minimum
+                ? "配分不足・製作なし"
+                : $"最高段階の出現率　{_resources.Roster.HighestTierChance(level, amount, facility.Minimum):P0}");
+        }
+        else if (facility.TrainingSchool)
+        {
+            lines.Add($"訓練定員　{Mathf.Min(7, level + 2)}人");
+            lines.Add($"習得できる学校Lv　{level}");
+        }
+        else if (facility.Name == CountryGovernmentData.SpiritSchool)
+        {
+            lines.Add($"全員の最大CP　+{CountryGovernmentData.SpiritCPBonus(level)}");
+        }
+        if (lines.Count > 0) lines.Add("");
+        lines.Add($"現在の配分　{CountryResourceDisplay.Format(amount)}（最低 {CountryResourceDisplay.Format(facility.Minimum)}）");
+        if (amount > facility.Minimum)
+            lines.Add($"最低額からの増額　+{CountryResourceDisplay.Format(amount - facility.Minimum)}");
+        _details.ShowDetails($"{facility.Name}　Lv.{level}", string.Join("\n", lines));
     }
 
     private void Feedback(string message, bool error = false)

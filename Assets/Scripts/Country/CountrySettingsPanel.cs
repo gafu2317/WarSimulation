@@ -20,6 +20,9 @@ public sealed class CountrySettingsPanel : MonoBehaviour
     [SerializeField] private UnityEngine.UI.Toggle _raids;
     [SerializeField] private TextMeshProUGUI _raidsLabel;
     private UnityEngine.UI.Button _monthEnd;
+    private CountrySlantGraphic _raidTrack, _raidThumb;
+    private float _raidThumbT, _raidThumbTarget;
+    private bool _raidAnimated;
     private PlayDataManager _resources;
     private DateManager _date;
     private InputAction _escape;
@@ -37,11 +40,12 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         _monthEnd.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
         _monthEnd.onClick.AddListener(AdvanceMonth);
         _monthEnd.GetComponentInChildren<TextMeshProUGUI>().text = "月末に飛ばす";
-        PlaceFooter(_cancelButton, 0, 264);
+        PlaceFooter(_cancelButton, 0, 344);
         _cancelButton.GetComponentInChildren<TextMeshProUGUI>().text = "閉じる";
-        PlaceFooter(_combat, 288, 320);
-        PlaceFooter(_monthEnd, 632, 320);
-        _raids.onValueChanged.AddListener(value => { RefreshRaids(); if (_resources != null) _resources.SetRaidsEnabled(value); });
+        PlaceFooter(_combat, 368, 344);
+        PlaceFooter(_monthEnd, 736, 344);
+        SetupRaidSwitch();
+        _raids.onValueChanged.AddListener(_ => { RefreshRaids(snap: false); UiSoundPlayer.Play(UiSoundKind.Tab); if (_resources != null) _resources.SetRaidsEnabled(_raids.isOn); });
         foreach (var button in new[] { _cancelButton, _close, _dismiss }) button.onClick.AddListener(Close);
         for (int i = 0; i < _fields.Length; i++)
         {
@@ -52,7 +56,7 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         }
         _escape = new InputAction("Close settings", InputActionType.Button, "<Keyboard>/escape");
         _escape.performed += _ => Close();
-        CountryPopIn.Attach(_window, _window.transform.Find("Panel") as RectTransform, _window.transform.Find("Dim")?.GetComponent<UnityEngine.UI.Graphic>());
+        CountryPopIn.Attach(_window, _window.transform.Find("Panel") as RectTransform, _window.transform.Find("Dim")?.GetComponent<UnityEngine.UI.Graphic>(), addTrim: false);
     }
 
     private void Start()
@@ -77,7 +81,7 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         int[] values = { _resources.Population, _resources.Treasury, _resources.Wood, _resources.Ore };
         for (int i = 0; i < _fields.Length; i++) _fields[i].SetTextWithoutNotify(values[i].ToString(CultureInfo.InvariantCulture));
         _raids.SetIsOnWithoutNotify(_resources.RaidsEnabled);
-        RefreshRaids();
+        RefreshRaids(snap: true);
         _window.SetActive(true);
         var canvas = _window.GetComponent<Canvas>(); canvas.overrideSorting = true; canvas.sortingOrder = 60;
         _escape.Enable(); Validate(); _cancelButton.Select();
@@ -90,7 +94,51 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
         rect.anchoredPosition = new Vector2(left, 0); rect.sizeDelta = new Vector2(width, 112);
         var label = button.GetComponentInChildren<TextMeshProUGUI>();
-        label.fontSize = 26;
+        label.fontSize = 32;
+    }
+
+    private void SetupRaidSwitch()
+    {
+        var check = _raids.targetGraphic != null ? _raids.targetGraphic.transform as RectTransform : null;
+        if (check == null) return;
+        _raids.transition = UnityEngine.UI.Selectable.Transition.None;
+        if (_raids.targetGraphic is UnityEngine.UI.Image checkImg) checkImg.color = Color.clear;
+        var frame = check.Find("Frame");
+        if (frame != null) frame.gameObject.SetActive(false);
+
+        _raidTrack = CountryUiKit.Slant(check, "SwitchTrack", CountryGovernmentTheme.Recess, 12);
+        CountryUiKit.Place(_raidTrack.rectTransform, new Vector2(1, .5f), Vector2.zero, new Vector2(136, 60));
+        _raidTrack.transform.SetAsFirstSibling();
+
+        if (_raidsLabel != null)
+        {
+            _raidsLabel.transform.SetParent(_raidTrack.transform, false);
+            _raidsLabel.fontSize = 26;
+            _raidsLabel.fontStyle = FontStyles.Bold;
+            _raidsLabel.alignment = TextAlignmentOptions.Center;
+            _raidsLabel.rectTransform.sizeDelta = new Vector2(72, 60);
+        }
+
+        _raidThumb = CountryUiKit.Slant(_raidTrack.transform, "Thumb", CountryGovernmentTheme.Face, 10);
+        _raidThumb.rectTransform.sizeDelta = new Vector2(58, 48);
+    }
+
+    private void LateUpdate()
+    {
+        if (!Application.isPlaying || !_raidAnimated || _raidTrack == null || !IsOpen) return;
+        if (Mathf.Approximately(_raidThumbT, _raidThumbTarget)) return;
+        _raidThumbT = Mathf.MoveTowards(_raidThumbT, _raidThumbTarget, Time.unscaledDeltaTime * 12f);
+        ApplyRaidSwitch(_raidThumbT);
+    }
+
+    private void ApplyRaidSwitch(float t)
+    {
+        if (_raidTrack == null || _raidThumb == null) return;
+        _raidTrack.color = Color.Lerp(CountryGovernmentTheme.Recess, CountryGovernmentTheme.Accent, t);
+        _raidThumb.color = Color.Lerp(CountryGovernmentTheme.Face, CountryGovernmentTheme.Paper, t);
+        var thumbRect = _raidThumb.rectTransform;
+        thumbRect.anchorMin = thumbRect.anchorMax = thumbRect.pivot = new Vector2(t, .5f);
+        thumbRect.anchoredPosition = new Vector2(Mathf.Lerp(6f, -6f, t), 0f);
     }
 
     private void AdvanceMonth()
@@ -112,11 +160,24 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         return valid;
     }
 
-    private void RefreshRaids()
+    private void RefreshRaids(bool snap = false)
     {
-        _raidsLabel.text = _raids.isOn ? "ON" : "OFF";
-        _raidsLabel.color = CountryGovernmentTheme.Text;
-        _raids.targetGraphic.color = _raids.isOn ? CountryGovernmentTheme.PositiveFace : CountryGovernmentTheme.Recess;
+        bool on = _raids.isOn;
+        _raidsLabel.text = on ? "ON" : "OFF";
+        _raidsLabel.color = on ? CountryGovernmentTheme.Ink : CountryGovernmentTheme.Muted;
+        if (_raidTrack != null)
+        {
+            CountryUiKit.Place(_raidsLabel.rectTransform, new Vector2(on ? 0 : 1, .5f), Vector2.zero, _raidsLabel.rectTransform.sizeDelta);
+            _raidThumbTarget = on ? 1f : 0f;
+            if (snap || !Application.isPlaying || !_raidAnimated)
+            {
+                _raidThumbT = _raidThumbTarget;
+                ApplyRaidSwitch(_raidThumbT);
+            }
+            _raidAnimated = true;
+            return;
+        }
+        _raids.targetGraphic.color = on ? CountryGovernmentTheme.PositiveFace : CountryGovernmentTheme.Recess;
     }
 
     private void UpdateResource(int index)

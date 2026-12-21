@@ -26,15 +26,21 @@ public sealed class CountryPopIn : MonoBehaviour
         glow.offsetMin = new Vector2(0, -120); glow.offsetMax = Vector2.zero;
         var surface = card.Find("Frame") ?? card.Find("Face");
         glow.SetSiblingIndex(surface != null ? surface.GetSiblingIndex() + 1 : 0);
-        var trim = CountryUiKit.Place(CountryUiKit.Node("Trim", card), new Vector2(.5f, 1), Vector2.zero, Vector2.zero);
+        var trim = CountryUiKit.Node("Trim", card);
+        trim.anchorMin = new Vector2(0, 1); trim.anchorMax = Vector2.one; trim.pivot = new Vector2(.5f, 1);
+        trim.offsetMin = new Vector2(16, -6); trim.offsetMax = new Vector2(-16, 0);
         foreach (float side in new[] { -1f, 1f })
         {
             var line = CountryUiKit.Slant(trim, "Line", CountryGovernmentTheme.Accent, 0, 0).rectTransform;
-            line.pivot = new Vector2(0, .5f); line.anchoredPosition = new Vector2(0, -3);
-            line.sizeDelta = new Vector2(card.rect.width * .5f - 16, 4); line.localScale = new Vector3(side, 1, 1);
+            line.anchorMin = new Vector2(side < 0 ? 0f : .5f, .5f);
+            line.anchorMax = new Vector2(side < 0 ? .5f : 1f, .5f);
+            line.pivot = new Vector2(.5f, .5f);
+            line.offsetMin = new Vector2(side < 0 ? 0f : 14f, -2f);
+            line.offsetMax = new Vector2(side < 0 ? -14f : 0f, 2f);
+            line.localScale = new Vector3(side, 1, 1);
         }
-        var gem = CountryUiKit.Place(CountryUiKit.Node("Gem", trim), new Vector2(.5f, .5f), new Vector2(0, -3), new Vector2(22, 22)).gameObject.AddComponent<Image>();
-        gem.rectTransform.localEulerAngles = new Vector3(0, 0, 45);
+        var gem = CountryUiKit.Place(CountryUiKit.Node("Gem", trim), new Vector2(.5f, .5f), Vector2.zero, new Vector2(22, 22)).gameObject.AddComponent<UiOrnamentGraphic>();
+        gem.Configure(UiOrnamentGraphic.OrnamentShape.FacetedDiamond, new Color(0.18f, 0.14f, 0.08f, 0.9f));
         gem.color = CountryGovernmentTheme.AccentText; gem.raycastTarget = false;
     }
 

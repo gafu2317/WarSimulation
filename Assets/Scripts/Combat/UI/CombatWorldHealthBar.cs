@@ -141,12 +141,19 @@ public sealed class CombatWorldHealthBar : MonoBehaviour
         canvasRect.sizeDelta = new Vector2(_barWidth * 100f, _barHeight * 100f);
         canvasRect.localScale = Vector3.one * 0.01f;
 
-        _fillImage = CreateBarImage(root.transform, "Fill", _fillColor, Image.Type.Filled, anchorMin: new Vector2(0f, 0f), anchorMax: Vector2.one);
-        _delayFillImage = CreateBarImage(root.transform, "DelayFill", new Color(0.98f, 0.85f, 0.42f, 0.92f), Image.Type.Filled, anchorMin: Vector2.zero, anchorMax: Vector2.one, siblingIndex: 0);
-        CreateBarImage(root.transform, "Background", new Color(0.06f, 0.08f, 0.11f, 0.92f), Image.Type.Simple, anchorMin: Vector2.zero, anchorMax: Vector2.one, siblingIndex: 0);
-        Image border = CreateBarImage(root.transform, "Border", new Color(0.02f, 0.03f, 0.05f, 0.96f), Image.Type.Simple, anchorMin: Vector2.zero, anchorMax: Vector2.one, siblingIndex: 0);
+        Image border = CreateBarImage(root.transform, "Border", new Color(0.02f, 0.03f, 0.05f, 0.96f), Image.Type.Sliced, anchorMin: Vector2.zero, anchorMax: Vector2.one);
+        border.sprite = CombatHudTheme.PillFillSprite;
+        border.pixelsPerUnitMultiplier = 1f;
         border.rectTransform.offsetMin = new Vector2(-3f, -3f);
         border.rectTransform.offsetMax = new Vector2(3f, 3f);
+
+        Image background = CreateBarImage(root.transform, "Background", new Color(0.06f, 0.08f, 0.11f, 0.92f), Image.Type.Sliced, anchorMin: Vector2.zero, anchorMax: Vector2.one);
+        background.sprite = CombatHudTheme.PillFillSprite;
+        background.pixelsPerUnitMultiplier = 1f;
+        background.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+
+        _delayFillImage = CreateBarImage(background.transform, "DelayFill", new Color(0.98f, 0.85f, 0.42f, 0.92f), Image.Type.Filled, anchorMin: Vector2.zero, anchorMax: Vector2.one);
+        _fillImage = CreateBarImage(background.transform, "Fill", _fillColor, Image.Type.Filled, anchorMin: Vector2.zero, anchorMax: Vector2.one);
     }
 
     private static Image CreateBarImage(
@@ -175,6 +182,7 @@ public sealed class CombatWorldHealthBar : MonoBehaviour
         Image image = imageObject.GetComponent<Image>();
         image.sprite = GetWhiteSprite();
         image.type = imageType;
+        image.raycastTarget = false;
         if (imageType == Image.Type.Filled)
         {
             image.fillMethod = Image.FillMethod.Horizontal;

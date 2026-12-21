@@ -41,7 +41,7 @@ namespace WarSimulation.Combat.Map
             bool requirePreview = true)
         {
             if (definition == null)
-                return Unavailable(CombatMapUnavailableReason.NoMapSelected, "マップが登録されていません");
+                return Unavailable(CombatMapUnavailableReason.NoMapSelected, "戦場が選ばれていません");
             if (definition.SharedConfig == null)
                 return Unavailable(CombatMapUnavailableReason.MissingSharedConfig, "共通マップ設定がありません");
 
@@ -85,9 +85,9 @@ namespace WarSimulation.Combat.Map
             if (requirePreview)
             {
                 if (definition.BakedPreview == null)
-                    return Unavailable(CombatMapUnavailableReason.MissingPreview, "プレビューが未生成です");
+                    return Unavailable(CombatMapUnavailableReason.MissingPreview, "戦場の地図を表示できません");
                 if (!definition.HasValidBakedPreview)
-                    return Unavailable(CombatMapUnavailableReason.StalePreview, "マップ変更後にプレビューが再生成されていません");
+                    return Unavailable(CombatMapUnavailableReason.StalePreview, "戦場の地図を表示できません");
             }
             if (!definition.HasValidBakedRuntimeScene)
                 return Unavailable(

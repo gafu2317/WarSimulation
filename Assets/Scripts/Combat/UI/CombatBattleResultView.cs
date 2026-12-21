@@ -273,10 +273,10 @@ public sealed class CombatBattleResultView : MonoBehaviour
             _lines.Add(Half(_bandRoot, "BottomLine", side, -66f, 900f, 4f, 0f));
             _flashes.Add(Half(_bandRoot, "Flash", side, 0f, 760f, 132f, 0f));
             _lines.Add(Half(_banner, "Rule", side, 0f, 300f, 3f, 230f));
-            var gem = Node("Gem", _banner).gameObject.AddComponent<Image>();
+            var gem = Node("Gem", _banner).gameObject.AddComponent<UiOrnamentGraphic>();
             gem.rectTransform.anchoredPosition = new Vector2(212f * side, 0f);
-            gem.rectTransform.sizeDelta = new Vector2(20f, 20f);
-            gem.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+            gem.rectTransform.sizeDelta = new Vector2(22f, 22f);
+            gem.Configure(UiOrnamentGraphic.OrnamentShape.FacetedDiamond);
             gem.raycastTarget = false;
             _lines.Add(gem);
         }
@@ -284,12 +284,12 @@ public sealed class CombatBattleResultView : MonoBehaviour
         _sparks = new RectTransform[14];
         for (int i = 0; i < _sparks.Length; i++)
         {
-            var spark = Node("Spark", _banner).gameObject.AddComponent<Image>();
+            var spark = Node("Spark", _banner).gameObject.AddComponent<UiOrnamentGraphic>();
+            spark.Configure(UiOrnamentGraphic.OrnamentShape.FourPointStar);
             spark.raycastTarget = false;
-            float size = 8f + (i * 7 % 5) * 3f;
+            float size = 10f + (i * 7 % 5) * 3.5f;
             spark.rectTransform.sizeDelta = new Vector2(size, size);
             spark.rectTransform.anchoredPosition = new Vector2(-660f + 1320f * ((i * 0.618f) % 1f), 0f);
-            spark.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
             _sparks[i] = spark.rectTransform;
         }
 

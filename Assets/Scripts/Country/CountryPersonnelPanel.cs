@@ -161,7 +161,10 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
             var button = kit.Button(items, "Filter" + i, Color.clear, 24);
             button.onClick.AddListener(() => { _filter = filter; ShowMembers(); });
             _filters[i] = (UnityEngine.UI.Image)button.targetGraphic;
-            _filterLabels[i] = kit.Caption(button, "", 28, Theme.Text);
+            var label = kit.Caption(button, "", 28, Theme.Text);
+            label.enableAutoSizing = true; label.fontSizeMin = 20; label.fontSizeMax = 28;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            _filterLabels[i] = label;
             var line = kit.Box(button.transform, "Selected", Theme.Accent, 0);
             line.rectTransform.anchorMin = Vector2.zero; line.rectTransform.anchorMax = new Vector2(1, 0);
             line.rectTransform.offsetMin = new Vector2(16, 2); line.rectTransform.offsetMax = new Vector2(-16, 6);
@@ -188,7 +191,7 @@ public sealed class CountryPersonnelPanel : MonoBehaviour
         {
             int count = all.Count(id => Matches(id, i));
             bool selected = i == _filter;
-            _filterLabels[i].text = $"{FilterNames[i]}  <size=36>{count}</size>";
+            _filterLabels[i].text = $"{FilterNames[i]} <size=122%>{count}</size>";
             _filterLabels[i].color = selected ? Theme.AccentText : count > 0 ? Theme.Text : Kit.Faint;
             _filters[i].color = selected ? new Color(1, 1, 1, .1f) : Color.clear;
             _filterLines[i].enabled = selected;

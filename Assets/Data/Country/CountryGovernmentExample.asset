@@ -17,7 +17,7 @@ MonoBehaviour:
     EffectName: "\u8A13\u7DF4\u52B9\u679C"
     InitialLevel: 1
     Minimum: 100
-    Funding: 130
+    Funding: 100
     TrainingSchool: 1
     Construction:
       Money: 350
@@ -31,11 +31,17 @@ MonoBehaviour:
       Ore: 150
       Months: 1
       Effect: "\u8A13\u7DF4\u52B9\u679C 100% \u2192 120%"
+    PreviewPrefabs:
+    - {fileID: 8519064712221791616, guid: 93703543e08d44996adb7eec071ee5bf, type: 3}
+    - {fileID: 1784599706784893277, guid: 96b02161d3f1a4fbe9bdb33f5b879e99, type: 3}
+    - {fileID: 4292422253579216725, guid: 9b72a4da24d664ab3a65883cf74508a5, type: 3}
+    - {fileID: 3385636791654193744, guid: 4f4af2a9c5a944b31b52ed671a70e6de, type: 3}
+    - {fileID: 8527389435734928923, guid: 227e5d64b3b8845d6a32f77d65af347d, type: 3}
   - Name: "\u9B54\u6CD5\u5B66\u6821"
     EffectName: "\u8A13\u7DF4\u52B9\u679C"
     InitialLevel: 1
     Minimum: 80
-    Funding: 105
+    Funding: 80
     TrainingSchool: 1
     Construction:
       Money: 400
@@ -49,11 +55,17 @@ MonoBehaviour:
       Ore: 230
       Months: 1
       Effect: "\u8A13\u7DF4\u52B9\u679C 100% \u2192 120%"
+    PreviewPrefabs:
+    - {fileID: 3726070185552297602, guid: f8d52f4cf1cc54fb290622d6bf0c6529, type: 3}
+    - {fileID: 1589663848556747357, guid: f5102c005effd453798875fa02ae120b, type: 3}
+    - {fileID: 8919100956719896534, guid: cd16774e80b7248beb041395ceaf6a84, type: 3}
+    - {fileID: 1488293897168809969, guid: 82cd55ed35fdd4ba1b38aed2510a3424, type: 3}
+    - {fileID: 1930142015861834868, guid: 47e37c1fdc03342e8a1d30b4cb8b22e3, type: 3}
   - Name: "\u6559\u4F1A"
     EffectName: "\u8A13\u7DF4\u52B9\u679C"
     InitialLevel: 1
     Minimum: 60
-    Funding: 75
+    Funding: 60
     TrainingSchool: 1
     Construction:
       Money: 300
@@ -67,11 +79,13 @@ MonoBehaviour:
       Ore: 100
       Months: 1
       Effect: "\u8A13\u7DF4\u52B9\u679C 100% \u2192 120%"
+    PreviewPrefabs:
+    - {fileID: 7413487779509137051, guid: 62d392df4172e4939855e42145939fbe, type: 3}
   - Name: "\u7CBE\u970A\u4F7F\u5F79\u5B66\u6821"
     EffectName: "\u65BD\u8A2D\u52B9\u679C"
     InitialLevel: 1
     Minimum: 90
-    Funding: 105
+    Funding: 90
     TrainingSchool: 0
     Construction:
       Money: 450
@@ -85,11 +99,17 @@ MonoBehaviour:
       Ore: 255
       Months: 1
       Effect: "\u7CBE\u970A\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 4443803782900244922, guid: d229defbb60464f8fb9808e2634f03f5, type: 3}
+    - {fileID: 746163020698046399, guid: 777b7620b12894f7388312228adf8e3b, type: 3}
+    - {fileID: 4973262889583749498, guid: d80b6f906c4f14979be40a22b889097b, type: 3}
+    - {fileID: 1152015236039967684, guid: 056e15b6a286a4a1ea25215815780078, type: 3}
+    - {fileID: 7502039258679527625, guid: e4c21f689e0da4e689012f76649eb757, type: 3}
   - Name: "\u935B\u51B6\u5834"
     EffectName: "\u6B66\u5668\u88FD\u4F5C\u306E\u54C1\u8CEA"
     InitialLevel: 1
     Minimum: 70
-    Funding: 85
+    Funding: 70
     TrainingSchool: 0
     Construction:
       Money: 380
@@ -103,11 +123,13 @@ MonoBehaviour:
       Ore: 220
       Months: 1
       Effect: "\u88FD\u4F5C\u3067\u304D\u308B\u6B66\u5668\u306E\u54C1\u8CEA\u304C\u4E0A\u304C\u308B"
+    PreviewPrefabs:
+    - {fileID: 7901378052923860595, guid: 069e51d4d97374509ad96e483f744606, type: 3}
   - Name: "\u56F3\u66F8\u9928"
     EffectName: "\u65BD\u8A2D\u52B9\u679C"
     InitialLevel: 0
     Minimum: 80
-    Funding: 0
+    Funding: 80
     TrainingSchool: 0
     Construction:
       Money: 350
@@ -121,11 +143,13 @@ MonoBehaviour:
       Ore: 60
       Months: 1
       Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 2782801528388767352, guid: 98d06cdf41968410aa47088e27ef9b87, type: 3}
   - Name: "\u5929\u6587\u53F0"
     EffectName: "\u65BD\u8A2D\u52B9\u679C"
     InitialLevel: 0
     Minimum: 80
-    Funding: 0
+    Funding: 80
     TrainingSchool: 0
     Construction:
       Money: 470
@@ -139,3 +163,165 @@ MonoBehaviour:
       Ore: 100
       Months: 1
       Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 1009720605538739468, guid: 18d5d6109327d44ab9bf92e04bb03de8, type: 3}
+  - Name: "\u5E83\u5834"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 360
+      Wood: 160
+      Ore: 140
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 520
+      Wood: 140
+      Ore: 120
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 6895184123926066293, guid: 1975302c8549a4940b2ce6b7d38f6b1b, type: 3}
+  - Name: "\u9152\u5834"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 340
+      Wood: 240
+      Ore: 70
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 500
+      Wood: 160
+      Ore: 70
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 146807341569900063, guid: de4bb91c25f8b40a6b73e7e9d6fc7bad, type: 3}
+  - Name: "\u95D8\u6280\u5834"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 460
+      Wood: 180
+      Ore: 200
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 660
+      Wood: 150
+      Ore: 180
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 8129936654764126385, guid: cd91ce8d4c8c64d91ba279afe34a536f, type: 3}
+  - Name: "\u7F8E\u8853\u9928"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 440
+      Wood: 190
+      Ore: 150
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 620
+      Wood: 140
+      Ore: 130
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 7486084145328643065, guid: 40e1797c7a8cd498db0f1152a9580828, type: 3}
+  - Name: "\u8A3A\u7642\u6240"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 380
+      Wood: 200
+      Ore: 90
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 540
+      Wood: 150
+      Ore: 80
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 2295840165478662814, guid: 4d7c3281114814b9284b91d036722919, type: 3}
+  - Name: "\u30AB\u30B8\u30CE"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 480
+      Wood: 180
+      Ore: 140
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 680
+      Wood: 140
+      Ore: 120
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 8932285959313368008, guid: 8b6be60947d6f4246aba58795e4e5d97, type: 3}
+  - Name: "\u885B\u5175\u6240"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 360
+      Wood: 150
+      Ore: 180
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 520
+      Wood: 120
+      Ore: 160
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 347407515745433125, guid: a027e03fccd79465bb8c9b52f678b4ba, type: 3}
+  - Name: "\u91D1\u878D\u5C4B"
+    EffectName: "\u65BD\u8A2D\u52B9\u679C"
+    InitialLevel: 0
+    Minimum: 80
+    Funding: 80
+    TrainingSchool: 0
+    Construction:
+      Money: 450
+      Wood: 170
+      Ore: 160
+      Months: 2
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5229\u7528\u3067\u304D\u308B"
+    Upgrade:
+      Money: 650
+      Wood: 130
+      Ore: 140
+      Months: 1
+      Effect: "\u65BD\u8A2D\u306E\u6A5F\u80FD\u3092\u5F37\u5316\u3059\u308B"
+    PreviewPrefabs:
+    - {fileID: 5467184678920846439, guid: ffb11b535cdf744f695a5210c55c53c2, type: 3}

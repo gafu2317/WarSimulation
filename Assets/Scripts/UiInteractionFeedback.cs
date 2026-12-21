@@ -16,6 +16,7 @@ public sealed class UiButtonMotion : MonoBehaviour,
     private UiSoundKind _soundKind = UiSoundKind.Click;
     private bool _hasSoundOverride;
     private bool _soundEnabled = true;
+    private Color _overlayTint = Color.white;
     private Color _disabledTextColor = CountryGovernmentTheme.DisabledText;
     private readonly List<(TMP_Text Text, Color EnabledColor)> _trackedTexts = new();
     private bool _pressed;
@@ -30,7 +31,8 @@ public sealed class UiButtonMotion : MonoBehaviour,
     public void Configure(
         bool transparentTarget,
         Color? disabledTextColor = null,
-        UiSoundKind? soundOverride = null)
+        UiSoundKind? soundOverride = null,
+        Color? overlayTint = null)
     {
         _transparentTarget = transparentTarget;
         if (transparentTarget)
@@ -50,6 +52,7 @@ public sealed class UiButtonMotion : MonoBehaviour,
             _soundKind = soundOverride.Value;
             _hasSoundOverride = true;
         }
+        if (overlayTint.HasValue) _overlayTint = overlayTint.Value;
 
         EnsureOverlay();
         RefreshDisabledState(force: true);
@@ -183,7 +186,7 @@ public sealed class UiButtonMotion : MonoBehaviour,
     {
         if (_overlay == null) return;
         float alpha = Mathf.Max(hover * 0.06f, press * 0.14f);
-        _overlay.color = new Color(1f, 1f, 1f, alpha);
+        _overlay.color = new Color(_overlayTint.r, _overlayTint.g, _overlayTint.b, alpha);
     }
 
     private void CacheTrackedTexts()
@@ -240,10 +243,14 @@ public sealed class UiScrollEdgeFade : MonoBehaviour
     private const float FadeHeight = 28f;
     private static Texture2D s_topTexture;
     private static Texture2D s_bottomTexture;
+    private static Texture2D s_leftTexture;
+    private static Texture2D s_rightTexture;
 
     private ScrollRect _scroll;
     private RawImage _topFade;
     private RawImage _bottomFade;
+    private RawImage _leftFade;
+    private RawImage _rightFade;
     private Color _fadeColor = CountryGovernmentTheme.Background;
 
     public static UiScrollEdgeFade Attach(ScrollRect scroll, Color? backgroundColor = null)
@@ -264,12 +271,44 @@ public sealed class UiScrollEdgeFade : MonoBehaviour
         UpdateOpacity();
     }
 
+    private bool IsHorizontalOnly => _scroll != null && _scroll.horizontal && !_scroll.vertical;
+
     private void EnsureFades()
     {
         if (_scroll == null || _scroll.viewport == null) return;
 
+        if (IsHorizontalOnly)
+        {
+            if (_leftFade == null) _leftFade = CreateHorizontalEdge("LeftEdgeFade", left: true);
+            if (_rightFade == null) _rightFade = CreateHorizontalEdge("RightEdgeFade", left: false);
+            return;
+        }
+
         if (_topFade == null) _topFade = CreateEdge("TopEdgeFade", top: true);
         if (_bottomFade == null) _bottomFade = CreateEdge("BottomEdgeFade", top: false);
+    }
+
+    private RawImage CreateHorizontalEdge(string name, bool left)
+    {
+        Transform existing = _scroll.viewport.Find(name);
+        if (existing != null && existing.TryGetComponent(out RawImage found)) return found;
+
+        var go = new GameObject(name, typeof(RectTransform), typeof(RawImage), typeof(LayoutElement));
+        var rect = go.GetComponent<RectTransform>();
+        rect.SetParent(_scroll.viewport, false);
+        rect.SetAsLastSibling();
+        rect.anchorMin = left ? new Vector2(0f, 0f) : new Vector2(1f, 0f);
+        rect.anchorMax = left ? new Vector2(0f, 1f) : new Vector2(1f, 1f);
+        rect.pivot = left ? new Vector2(0f, 0.5f) : new Vector2(1f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(FadeHeight, 0f);
+        go.GetComponent<LayoutElement>().ignoreLayout = true;
+
+        var image = go.GetComponent<RawImage>();
+        image.raycastTarget = false;
+        image.texture = GetHorizontalGradientTexture(left);
+        image.color = Color.clear;
+        return image;
     }
 
     private RawImage CreateEdge(string name, bool top)
@@ -303,6 +342,32 @@ public sealed class UiScrollEdgeFade : MonoBehaviour
     private void UpdateOpacity()
     {
         if (_scroll == null || _scroll.viewport == null || _scroll.content == null) return;
+        EnsureFades();
+
+        if (IsHorizontalOnly)
+        {
+            if (_leftFade == null || _rightFade == null) return;
+            _leftFade.transform.SetAsLastSibling();
+            _rightFade.transform.SetAsLastSibling();
+
+            float contentWidth = _scroll.content.rect.width;
+            float viewWidth = _scroll.viewport.rect.width;
+            float overflow = contentWidth - viewWidth;
+            if (overflow <= 4f)
+            {
+                _leftFade.color = Color.clear;
+                _rightFade.color = Color.clear;
+                return;
+            }
+
+            float pos = Mathf.Clamp01(_scroll.horizontalNormalizedPosition);
+            float leftAlpha = Mathf.Clamp01(pos * (overflow / 24f));
+            float rightAlpha = Mathf.Clamp01((1f - pos) * (overflow / 24f));
+            _leftFade.color = new Color(_fadeColor.r, _fadeColor.g, _fadeColor.b, leftAlpha * 0.92f);
+            _rightFade.color = new Color(_fadeColor.r, _fadeColor.g, _fadeColor.b, rightAlpha * 0.92f);
+            return;
+        }
+
         if (_topFade == null || _bottomFade == null) return;
 
         _topFade.transform.SetAsLastSibling();
@@ -310,19 +375,44 @@ public sealed class UiScrollEdgeFade : MonoBehaviour
 
         float contentHeight = _scroll.content.rect.height;
         float viewHeight = _scroll.viewport.rect.height;
-        float overflow = contentHeight - viewHeight;
-        if (overflow <= 4f)
+        float vOverflow = contentHeight - viewHeight;
+        if (vOverflow <= 4f)
         {
             _topFade.color = Color.clear;
             _bottomFade.color = Color.clear;
             return;
         }
 
-        float pos = Mathf.Clamp01(_scroll.verticalNormalizedPosition);
-        float topAlpha = Mathf.Clamp01((1f - pos) * (overflow / 24f));
-        float bottomAlpha = Mathf.Clamp01(pos * (overflow / 24f));
+        float vPos = Mathf.Clamp01(_scroll.verticalNormalizedPosition);
+        float topAlpha = Mathf.Clamp01((1f - vPos) * (vOverflow / 24f));
+        float bottomAlpha = Mathf.Clamp01(vPos * (vOverflow / 24f));
         _topFade.color = new Color(_fadeColor.r, _fadeColor.g, _fadeColor.b, topAlpha * 0.92f);
         _bottomFade.color = new Color(_fadeColor.r, _fadeColor.g, _fadeColor.b, bottomAlpha * 0.92f);
+    }
+
+    private static Texture2D GetHorizontalGradientTexture(bool left)
+    {
+        if (left && s_leftTexture != null) return s_leftTexture;
+        if (!left && s_rightTexture != null) return s_rightTexture;
+
+        const int width = 32;
+        var tex = new Texture2D(width, 1, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.HideAndDontSave,
+        };
+        for (int x = 0; x < width; x++)
+        {
+            float t = x / (float)(width - 1);
+            float alpha = left ? 1f - t : t;
+            tex.SetPixel(x, 0, new Color(1f, 1f, 1f, alpha * alpha));
+        }
+
+        tex.Apply();
+        if (left) s_leftTexture = tex;
+        else s_rightTexture = tex;
+        return tex;
     }
 
     private static Texture2D GetGradientTexture(bool top)

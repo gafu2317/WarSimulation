@@ -7,7 +7,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(RectTransform))]
 public sealed class CombatPartyMemberView : MonoBehaviour
 {
-    private static readonly Color FocusBackgroundColor = new(1f, 0.85f, 0.1f, 1f);
+    private static readonly Color FocusBackgroundColor = new(0.96f, 0.85f, 0.54f, 1f);
 
     [SerializeField, Min(0.1f)] private float _skillDisplaySeconds = 2.2f;
     [SerializeField] private CombatCharacterAppearanceView _appearanceView;
@@ -222,7 +222,9 @@ public sealed class CombatPartyMemberView : MonoBehaviour
         int hp = _health != null ? _health.HP : 0;
         int maxHp = _health != null ? Mathf.Max(1, _health.MaxHP) : 1;
         _hpText.text = $"HP {hp}/{maxHp}";
-        _hpFillImage.fillAmount = Mathf.Clamp01(hp / (float)maxHp);
+        float ratio = Mathf.Clamp01(hp / (float)maxHp);
+        _hpFillImage.fillAmount = ratio;
+        _hpFillImage.color = CombatHudTheme.HpColor(ratio);
     }
 
     public void RefreshWeaponIcon()
@@ -275,6 +277,11 @@ public sealed class CombatPartyMemberView : MonoBehaviour
             _focusButton.targetGraphic = _backgroundImage;
             _focusButton.onClick.RemoveListener(OnFocusClicked);
             _focusButton.onClick.AddListener(OnFocusClicked);
+        }
+        if (GetComponent<UiButtonMotion>() == null)
+        {
+            var motion = gameObject.AddComponent<UiButtonMotion>();
+            motion.Configure(transparentTarget: false, soundOverride: UiSoundKind.Tab);
         }
     }
 

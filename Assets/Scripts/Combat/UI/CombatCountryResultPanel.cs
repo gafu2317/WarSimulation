@@ -267,14 +267,14 @@ public sealed class CombatCountryResultPanel
         }
 
         Caption(body, "CP", -134f);
-        var cpTrack = _kit.Box(body, "CpBar", CountryUiKit.Track, 0f);
+        var cpTrack = _kit.Box(body, "CpBar", CountryUiKit.Track, 4f);
         CountryUiKit.Place(cpTrack.rectTransform, new Vector2(0f, 1f), new Vector2(104f, -141f), new Vector2(124f, 12f));
         float before = state.MaxCP > 0 ? (float)state.CPBefore / state.MaxCP : 0f;
         float now = state.MaxCP > 0 ? (float)state.CP / state.MaxCP : 0f;
-        var lost = _kit.Box(cpTrack.transform, "Lost", new Color(Danger.r, Danger.g, Danger.b, .55f), 0f);
+        var lost = _kit.Box(cpTrack.transform, "Lost", new Color(Danger.r, Danger.g, Danger.b, .55f), 4f);
         lost.rectTransform.anchorMin = new Vector2(now, 0f); lost.rectTransform.anchorMax = new Vector2(before, 1f);
         lost.rectTransform.offsetMin = lost.rectTransform.offsetMax = Vector2.zero;
-        var cpFill = _kit.Box(cpTrack.transform, "Fill", Color.Lerp(AllyColor, Color.white, .35f), 0f);
+        var cpFill = _kit.Box(cpTrack.transform, "Fill", Color.Lerp(AllyColor, Color.white, .35f), 4f);
         cpFill.rectTransform.anchorMin = Vector2.zero; cpFill.rectTransform.offsetMin = Vector2.zero;
         CountryUiKit.SetBar(cpFill, before);
         _drains.Add((cpFill, before, now, order));
@@ -285,7 +285,7 @@ public sealed class CombatCountryResultPanel
         for (int i = 0; i < state.MaxDurability; i++)
         {
             bool left = i < state.Durability, spent = !left && i < state.DurabilityBefore;
-            var pip = _kit.Box(body, "Pip", left ? Gold : spent ? Danger : CountryUiKit.Track, 0f);
+            var pip = _kit.Box(body, "Pip", left ? Gold : spent ? Danger : CountryUiKit.Track, 4f);
             CountryUiKit.Place(pip.rectTransform, new Vector2(0f, 1f), new Vector2(104f + i * step, -158f), new Vector2(step - 6f, 14f));
         }
         Value(body, -166f, state.DurabilityBefore, state.Durability);

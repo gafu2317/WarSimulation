@@ -65,6 +65,8 @@ public sealed class CombatBattleHudView : MonoBehaviour
         public float SkillHideAt = float.NegativeInfinity;
     }
 
+    private static readonly List<CombatBattleHudView> s_activeViews = new();
+
     private Button _menuButton;
     private Button _speedButton;
     private TMP_Text _speedText;
@@ -127,6 +129,29 @@ public sealed class CombatBattleHudView : MonoBehaviour
     public event Action SpeedRequested;
 
     public bool IsMenuVisible => _isPaused;
+    public static bool IsBlockingModalOpen
+    {
+        get
+        {
+            for (int i = s_activeViews.Count - 1; i >= 0; i--)
+            {
+                var view = s_activeViews[i];
+                if (view == null)
+                {
+                    s_activeViews.RemoveAt(i);
+                    continue;
+                }
+                if (view.isActiveAndEnabled && view.HasBlockingModalOpen) return true;
+            }
+            return false;
+        }
+    }
+
+    private bool HasBlockingModalOpen =>
+        _isPaused
+        || (_retreatConfirmOverlay != null && _retreatConfirmOverlay.activeSelf)
+        || (_magicView != null && _magicView.IsOpen)
+        || (_rockPlacementView != null && _rockPlacementView.IsOpen);
 
     private void Awake()
     {
@@ -135,6 +160,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
 
     private void OnEnable()
     {
+        if (!s_activeViews.Contains(this)) s_activeViews.Add(this);
         EnsureBuilt();
         AttachListeners();
         CombatPartyFocus.Changed -= RefreshDebugFocusVisuals;
@@ -145,10 +171,16 @@ public sealed class CombatBattleHudView : MonoBehaviour
 
     private void OnDisable()
     {
+        s_activeViews.Remove(this);
         ResetRockPlacement();
         DetachListeners();
         CombatPartyFocus.Changed -= RefreshDebugFocusVisuals;
         CombatSkillUseEvents.SkillUsed -= OnDebugSkillUsed;
+    }
+
+    private void OnDestroy()
+    {
+        s_activeViews.Remove(this);
     }
 
     private void Update()
@@ -166,6 +198,7 @@ public sealed class CombatBattleHudView : MonoBehaviour
 
     public void EnsureBuilt()
     {
+        if (isActiveAndEnabled && !s_activeViews.Contains(this)) s_activeViews.Add(this);
         _controlPanel ??= transform.Find("ControlPanel")?.gameObject;
         _menuButton ??= transform.Find("ControlPanel/Menu/Image")?.GetComponent<Button>();
         _speedButton ??= transform.Find("ControlPanel/Speed/Image")?.GetComponent<Button>();
@@ -589,11 +622,13 @@ public sealed class CombatBattleHudView : MonoBehaviour
             objectName,
             typeof(RectTransform),
             typeof(Image),
+            typeof(Mask),
             typeof(LayoutElement));
         RectTransform barRect = barObject.GetComponent<RectTransform>();
         barRect.SetParent(parent, false);
         Image backgroundImage = barObject.GetComponent<Image>();
         CombatHudTheme.ApplyRoundedFill(backgroundImage, CombatHudTheme.SurfaceRecess, pill: true);
+        barObject.GetComponent<Mask>().showMaskGraphic = true;
         barObject.GetComponent<LayoutElement>().preferredHeight = height;
 
         GameObject delayObject = new GameObject("DelayFill", typeof(RectTransform), typeof(Image));

@@ -626,4 +626,218 @@ public sealed class CountryGovernmentDraftTests
             Assert.That(status.textInfo.lineCount, Is.EqualTo(1));
         });
     }
+
+    [Test]
+    public void BudgetLedgerUnifiesTextStyleRemovesAvailableRowAndShowsTreasuryTransition()
+    {
+        RunBudgetViewTest((gov, budget, cam) =>
+        {
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var resources = PlayDataManager.Instance;
+            DateManager.Instance.Resume();
+            DateManager.Instance.AdvanceTime(1);
+            resources.SetResources(8500, 0, 500, 500);
+            typeof(CountryGovernmentPanel).GetMethod("ResourcesChanged", flags).Invoke(gov, null);
+            Canvas.ForceUpdateCanvases();
+
+            var ledger = (RectTransform)budget.transform.Find("Ledger");
+            Assert.That(ledger.Find("BasisCaption"), Is.Null);
+            foreach (var label in ledger.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
+                Assert.That(label.text, Does.Not.Contain("使える額"));
+
+            var taxCaption = (TMPro.TextMeshProUGUI)typeof(CountryBudgetView).GetField("_taxCaption", flags).GetValue(budget);
+            var tax = (TMPro.TextMeshProUGUI)typeof(CountryBudgetView).GetField("_tax", flags).GetValue(budget);
+            var spentCaption = ledger.Find("SpentCaption").GetComponent<TMPro.TextMeshProUGUI>();
+            var spent = (TMPro.TextMeshProUGUI)typeof(CountryBudgetView).GetField("_spent", flags).GetValue(budget);
+            var flowCaption = (TMPro.TextMeshProUGUI)typeof(CountryBudgetView).GetField("_flowCaption", flags).GetValue(budget);
+            var flow = (TMPro.TextMeshProUGUI)typeof(CountryBudgetView).GetField("_flow", flags).GetValue(budget);
+            var afterCaption = ledger.Find("AfterRow/AfterCaption").GetComponent<TMPro.TextMeshProUGUI>();
+            var after = (TMPro.TextMeshProUGUI)typeof(CountryBudgetView).GetField("_after", flags).GetValue(budget);
+
+            Assert.That(new[] { taxCaption.fontSize, spentCaption.fontSize, flowCaption.fontSize, afterCaption.fontSize }, Is.All.EqualTo(32f));
+            Assert.That(new[] { taxCaption.fontStyle, spentCaption.fontStyle, flowCaption.fontStyle, afterCaption.fontStyle }, Is.All.EqualTo(TMPro.FontStyles.Normal));
+            Assert.That(new[] { tax.fontSize, spent.fontSize, flow.fontSize, after.fontSizeMax }, Is.All.EqualTo(40f));
+            Assert.That(new[] { tax.fontStyle, spent.fontStyle, flow.fontStyle, after.fontStyle }, Is.All.EqualTo(TMPro.FontStyles.Bold));
+
+            var draft = gov.Draft;
+            Assert.That(draft.TreasuryBefore, Is.Zero);
+            Assert.That(draft.TreasuryBefore + draft.RemainingTax - draft.TreasuryUsed, Is.EqualTo(draft.TreasuryForecast));
+            after.ForceMeshUpdate(true, true);
+            Assert.That(after.GetParsedText(), Is.EqualTo($"{draft.TreasuryBefore} → {draft.TreasuryForecast}"));
+
+            resources.SetResources(8500, 200, 500, 500);
+            typeof(CountryGovernmentPanel).GetMethod("SetTreasury", flags).Invoke(gov, new object[] { true });
+            draft = gov.Draft;
+            draft.SetFunding(0, draft.MaximumFunding(0));
+            typeof(CountryGovernmentPanel).GetMethod("Refresh", flags).Invoke(gov, null);
+            Canvas.ForceUpdateCanvases();
+            after.ForceMeshUpdate(true, true);
+
+            Assert.That(draft.TreasuryUsed, Is.GreaterThan(0));
+            Assert.That(draft.TreasuryBefore, Is.EqualTo(200));
+            Assert.That(draft.TreasuryForecast, Is.LessThan(200));
+            Assert.That(after.GetParsedText(), Is.EqualTo($"200 → {draft.TreasuryForecast}"));
+        });
+    }
+
+    [Test]
+    public void BudgetRowsHideDescriptionsAndScalePercentagesAlignCoinsAndOpenDetailsOnClick()
+    {
+        RunBudgetViewTest((gov, budget, cam) =>
+        {
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var resources = PlayDataManager.Instance;
+            DateManager.Instance.Resume();
+            DateManager.Instance.AdvanceTime(1);
+            resources.SetResources(8500, 500, 500, 500);
+            typeof(CountryGovernmentPanel).GetMethod("ResourcesChanged", flags).Invoke(gov, null);
+            var draft = gov.Draft;
+            var data = (CountryGovernmentData)typeof(CountryGovernmentPanel).GetField("_data", flags).GetValue(gov);
+            for (int i = 0; i < data.Facilities.Length; i++) draft.SetFunding(i, data.Facilities[i].Minimum);
+            draft.SetFunding(0, data.Facilities[0].Minimum + 30);
+            typeof(CountryGovernmentPanel).GetMethod("Refresh", flags).Invoke(gov, null);
+            Canvas.ForceUpdateCanvases();
+
+            foreach (var scale in budget.GetComponentsInChildren<CountrySliderScale>(true))
+                Assert.That(scale.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true), Is.Empty);
+
+            var rows = (System.Collections.IList)typeof(CountryBudgetView).GetField("_rows", flags).GetValue(budget);
+            float? coinX = null;
+            int activeCount = 0;
+            RectTransform fourthSlider = null, fourthCoin = null;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                var rowType = row.GetType();
+                var root = (GameObject)rowType.GetField("Root").GetValue(row);
+                if (!root.activeSelf) continue;
+
+                var facility = (CountryGovernmentFacility)rowType.GetField("Facility").GetValue(row);
+                var title = (TMPro.TextMeshProUGUI)rowType.GetField("Title").GetValue(row);
+                var amount = (TMPro.TextMeshProUGUI)rowType.GetField("Amount").GetValue(row);
+                var bonus = (TMPro.TextMeshProUGUI)rowType.GetField("Bonus").GetValue(row);
+                var coin = (RectTransform)rowType.GetField("Coin").GetValue(row);
+                if (activeCount == 3)
+                {
+                    fourthSlider = (RectTransform)((UnityEngine.UI.Slider)rowType.GetField("Slider").GetValue(row)).transform;
+                    fourthCoin = coin;
+                }
+                activeCount++;
+
+                if (!string.IsNullOrEmpty(facility.Role)) Assert.That(title.text, Does.Not.Contain(facility.Role));
+                float worldCoinX = coin.TransformPoint(coin.rect.center).x;
+                if (coinX.HasValue) Assert.That(worldCoinX, Is.EqualTo(coinX.Value).Within(0.001f));
+                else coinX = worldCoinX;
+
+                Assert.That(bonus.alignment, Is.EqualTo(TMPro.TextAlignmentOptions.MidlineRight));
+                Assert.That(amount.alignment, Is.EqualTo(TMPro.TextAlignmentOptions.MidlineLeft));
+                Assert.That(bonus.rectTransform.anchoredPosition.x, Is.LessThan(coin.anchoredPosition.x - coin.rect.width));
+                Assert.That(amount.rectTransform.anchoredPosition.x - amount.rectTransform.rect.width, Is.GreaterThan(coin.anchoredPosition.x));
+            }
+
+            var safeArea = budget.GetComponentInParent<Canvas>(true).rootCanvas.GetComponent<CountrySafeArea>();
+            Assert.That(safeArea, Is.Not.Null);
+            safeArea.Apply(new Rect(132, 63, 2268, 1107), new Vector2Int(2532, 1170));
+            Canvas.ForceUpdateCanvases();
+            budget.Scroll.verticalNormalizedPosition = 1f;
+            Canvas.ForceUpdateCanvases();
+
+            Assert.That(fourthSlider, Is.Not.Null);
+            Assert.That(fourthCoin, Is.Not.Null);
+            var viewportCorners = new Vector3[4];
+            var sliderCorners = new Vector3[4];
+            var coinCorners = new Vector3[4];
+            budget.Scroll.viewport.GetWorldCorners(viewportCorners);
+            fourthSlider.GetWorldCorners(sliderCorners);
+            fourthCoin.GetWorldCorners(coinCorners);
+            Assert.That(sliderCorners[1].y, Is.LessThan(viewportCorners[0].y));
+            Assert.That(coinCorners[0].y, Is.GreaterThan(viewportCorners[0].y));
+
+            var details = (CountryRosterConfirm)typeof(CountryGovernmentPanel).GetField("_details", flags).GetValue(gov);
+            var detailTitle = (TMPro.TextMeshProUGUI)typeof(CountryRosterConfirm).GetField("_title", flags).GetValue(details);
+            var detailBody = (TMPro.TextMeshProUGUI)typeof(CountryRosterConfirm).GetField("_body", flags).GetValue(details);
+            var firstRoot = (GameObject)rows[0].GetType().GetField("Root").GetValue(rows[0]);
+            var firstFacility = (CountryGovernmentFacility)rows[0].GetType().GetField("Facility").GetValue(rows[0]);
+
+            firstRoot.transform.Find("DetailButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(details.IsOpen, Is.True);
+            Assert.That(detailTitle.text, Does.Contain(firstFacility.Name));
+            Assert.That(detailBody.text, Does.Contain(firstFacility.Role).And.Contain("現在の配分"));
+            details.Close();
+
+            firstRoot.transform.Find("Symbol/SymbolButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(details.IsOpen, Is.True);
+        });
+    }
+
+    [Test]
+    public void DefaultGovernmentDataInitializesAllFacilitiesToMinimumFunding()
+    {
+        var data = UnityEditor.AssetDatabase.LoadAssetAtPath<CountryGovernmentData>(
+            "Assets/Data/Country/CountryGovernmentExample.asset");
+        Assert.That(data, Is.Not.Null);
+        Assert.That(data.Facilities, Is.Not.Empty);
+
+        var draft = new CountryGovernmentDraft(data);
+        for (int i = 0; i < data.Facilities.Length; i++)
+        {
+            var facility = data.Facilities[i];
+            Assert.That(facility.Funding, Is.EqualTo(facility.Minimum), facility.Name);
+            int expected = facility.InitialLevel > 0 ? facility.Minimum : 0;
+            Assert.That(draft.Funding(i), Is.EqualTo(expected), facility.Name);
+        }
+    }
+
+    [Test]
+    public void ConstructionViewShowsRotatable3DBuildingPreviewForEveryFacility()
+    {
+        var data = UnityEditor.AssetDatabase.LoadAssetAtPath<CountryGovernmentData>(
+            "Assets/Data/Country/CountryGovernmentExample.asset");
+        Assert.That(data, Is.Not.Null);
+        Assert.That(data.Facilities.Length, Is.EqualTo(15));
+        foreach (var facility in data.Facilities)
+        {
+            Assert.That(facility.PreviewPrefabs, Is.Not.Empty, facility.Name);
+            Assert.That(facility.PreviewPrefabFor(1), Is.Not.Null, facility.Name);
+            if (facility.Name == "戦士学校" || facility.Name == "魔法学校" || facility.Name == "精霊使役学校")
+                Assert.That(facility.PreviewPrefabs.Length, Is.EqualTo(5), facility.Name);
+        }
+
+        RunGovernmentViewTest(gov => gov.OpenConstruction(), (gov, cam) =>
+        {
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var cons = (CountryConstructionView)typeof(CountryGovernmentPanel).GetField("_construction", flags).GetValue(gov);
+            var preview = (CountryBuildingPreview)typeof(CountryConstructionView).GetField("_preview", flags).GetValue(cons);
+            Assert.That(preview, Is.Not.Null);
+
+            var raw = preview.GetComponent<UnityEngine.UI.RawImage>();
+            Assert.That(raw.enabled, Is.True);
+            Assert.That(raw.texture, Is.Not.Null);
+            Assert.That(preview.CurrentPrefab, Is.EqualTo(data.Facilities[0].PreviewPrefabFor(2)));
+
+            float startYaw = preview.Yaw;
+            float startPitch = preview.Pitch;
+            var drag = new UnityEngine.EventSystems.PointerEventData(null) { delta = new Vector2(120f, -40f) };
+            preview.OnBeginDrag(drag);
+            preview.OnDrag(drag);
+            preview.OnEndDrag(drag);
+            Assert.That(preview.Yaw, Is.GreaterThan(startYaw));
+            Assert.That(preview.Pitch, Is.GreaterThan(startPitch).And.LessThanOrEqualTo(42f));
+
+            var dragExtreme = new UnityEngine.EventSystems.PointerEventData(null) { delta = new Vector2(0f, -1000f) };
+            preview.OnDrag(dragExtreme);
+            Assert.That(preview.Pitch, Is.EqualTo(42f));
+
+            var newButton = (UnityEngine.UI.Button)typeof(CountryGovernmentPanel).GetField("_newButton", flags).GetValue(gov);
+            newButton.onClick.Invoke();
+            Canvas.ForceUpdateCanvases();
+            Assert.That(preview.CurrentPrefab, Is.EqualTo(data.Facilities[5].PreviewPrefabFor(1)));
+
+            var stage = (Transform)typeof(CountryBuildingPreview).GetField("_stage", flags).GetValue(preview);
+            Assert.That(stage, Is.Not.Null);
+            cons.gameObject.SetActive(false);
+            typeof(CountryBuildingPreview).GetMethod("OnDisable", flags).Invoke(preview, null);
+            Assert.That(stage.gameObject.activeSelf, Is.False);
+        });
+    }
 }

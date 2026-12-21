@@ -56,7 +56,7 @@ public abstract class CountryFormationSheet
         Ui.Caption(close, "閉じる", 32, Theme.Ink);
         close.onClick.AddListener(Close);
 
-        var radar = Kit.Place(Kit.Node("Radar", CompareRoot), new Vector2(.5f, 1), new Vector2(0, -184), new Vector2(172, 172));
+        var radar = Kit.Place(Kit.Node("Radar", CompareRoot), new Vector2(.5f, 1), new Vector2(0, -180), new Vector2(172, 172));
         _radar = radar.gameObject.AddComponent<CountryRadarGraphic>();
         _radar.color = new Color(1, 1, 1, .28f); _radar.raycastTarget = false;
         for (int i = 0; i < 5; i++)
@@ -66,10 +66,10 @@ public abstract class CountryFormationSheet
             Kit.Place(label.rectTransform, new Vector2(.5f, .5f), CountryRadarGraphic.Point(new Rect(-86, -86, 172, 172), i, 1.25f), new Vector2(96, 32));
             _radarLabels[i] = label;
         }
-        CountryFormationView.CreateRadarLegend(Ui, CompareRoot, new Vector2(.5f, 1), new Vector2(0, -394));
+        CountryFormationView.CreateRadarLegend(Ui, CompareRoot, new Vector2(.5f, 1), new Vector2(0, -390));
         for (int i = 0; i < 6; i++)
         {
-            float y = -440 - i * 46;
+            float y = -424 - i * 42;
             var stat = Ui.Label(CompareRoot, "Stat" + i, 28, Kit.Faint);
             Kit.Place(stat.rectTransform, new Vector2(0, 1), new Vector2(Margin, y), new Vector2(88, 48));
             stat.text = i < 5 ? StatNames[i] : "戦力";
@@ -362,6 +362,8 @@ public sealed class CountryWeaponSheet : CountryFormationSheet
         card.Tag = Tag(face, "Tag", Theme.Accent, Theme.Ink);
         card.Delta = DeltaBadge(face, out card.DeltaLabel);
         card.Name = Ui.Label(card.Button.transform, "Name", 28, Theme.Text, TextAlignmentOptions.Center, true);
+        card.Name.enableAutoSizing = true; card.Name.fontSizeMin = 20; card.Name.fontSizeMax = 28;
+        card.Name.overflowMode = TextOverflowModes.Ellipsis;
         Kit.Place(card.Name.rectTransform, new Vector2(.5f, 0), Vector2.zero, new Vector2(SlotSize + 16, 40));
         card.Button.onClick.AddListener(() =>
         {
@@ -443,15 +445,17 @@ public sealed class CountryMemberSheet : CountryFormationSheet
         toRing.color = Theme.Accent;
         Kit.Place((RectTransform)_to.transform.parent.parent, new Vector2(.5f, 1), new Vector2(136, -Margin), new Vector2(112, 112));
         _personalityCaption = Ui.Label(CompareRoot, "PersonalityCaption", 28, Kit.Faint);
-        Kit.Place(_personalityCaption.rectTransform, new Vector2(0, 1), new Vector2(Margin, -718), new Vector2(88, 48));
+        Kit.Place(_personalityCaption.rectTransform, new Vector2(0, 1), new Vector2(Margin, -694), new Vector2(88, 48));
         _personalityCaption.text = "性格";
         _fromPersonality = view.PersonalityTag(CompareRoot);
-        Kit.Place((RectTransform)_fromPersonality.transform.parent, new Vector2(0, 1), new Vector2(120, -722), new Vector2(160, 40));
+        ConfigurePersonalityTag(_fromPersonality);
+        Kit.Place((RectTransform)_fromPersonality.transform.parent, new Vector2(0, 1), new Vector2(120, -698), new Vector2(160, 40));
         _personalityArrow = Ui.Label(CompareRoot, "PersonalityArrow", 28, Kit.Faint, TextAlignmentOptions.Center);
-        Kit.Place(_personalityArrow.rectTransform, new Vector2(0, 1), new Vector2(300, -718), new Vector2(32, 48));
+        Kit.Place(_personalityArrow.rectTransform, new Vector2(0, 1), new Vector2(300, -694), new Vector2(28, 48));
         _personalityArrow.text = "›";
         _toPersonality = view.PersonalityTag(CompareRoot);
-        Kit.Place((RectTransform)_toPersonality.transform.parent, new Vector2(0, 1), new Vector2(344, -722), new Vector2(160, 40));
+        ConfigurePersonalityTag(_toPersonality);
+        Kit.Place((RectTransform)_toPersonality.transform.parent, new Vector2(0, 1), new Vector2(344, -698), new Vector2(160, 40));
         _scroll = Scroll("Soldiers", out var content);
         _grid = Grid(content, "Grid", new Vector2(184, 288));
         _emptyMessage = Ui.Label(_scroll.transform, "Empty", 34, Kit.Faint, TextAlignmentOptions.Center);
@@ -516,16 +520,56 @@ public sealed class CountryMemberSheet : CountryFormationSheet
         _personalityArrow.gameObject.SetActive(both);
         _toPersonality.transform.parent.gameObject.SetActive(shown >= 0);
         _personalityCaption.gameObject.SetActive(shown >= 0);
-        float x = 120;
+        float maxWidth = CompareWidth - 120f - Margin;
+        float x = 120f;
         if (both)
         {
             CountryFormationView.SetPersonality(_fromPersonality, _roster.Soldiers[_replace].Personality);
-            x += ((RectTransform)_fromPersonality.transform.parent).sizeDelta.x;
-            _personalityArrow.rectTransform.anchoredPosition = new Vector2(x, -718);
-            x += 32;
+            CountryFormationView.SetPersonality(_toPersonality, _roster.Soldiers[shown].Personality);
+            var fromRect = (RectTransform)_fromPersonality.transform.parent;
+            var toRect = (RectTransform)_toPersonality.transform.parent;
+            float availablePair = maxWidth - 28f;
+            if (fromRect.sizeDelta.x + toRect.sizeDelta.x > availablePair)
+            {
+                float capped = availablePair * 0.5f;
+                if (fromRect.sizeDelta.x > capped && toRect.sizeDelta.x > capped)
+                {
+                    fromRect.sizeDelta = new Vector2(capped, fromRect.sizeDelta.y);
+                    toRect.sizeDelta = new Vector2(capped, toRect.sizeDelta.y);
+                }
+                else if (fromRect.sizeDelta.x > capped)
+                {
+                    fromRect.sizeDelta = new Vector2(availablePair - toRect.sizeDelta.x, fromRect.sizeDelta.y);
+                }
+                else
+                {
+                    toRect.sizeDelta = new Vector2(availablePair - fromRect.sizeDelta.x, toRect.sizeDelta.y);
+                }
+            }
+            fromRect.anchoredPosition = new Vector2(x, -698);
+            x += fromRect.sizeDelta.x;
+            _personalityArrow.rectTransform.anchoredPosition = new Vector2(x, -694);
+            x += 28f;
+            toRect.anchoredPosition = new Vector2(x, -698);
         }
-        ((RectTransform)_toPersonality.transform.parent).anchoredPosition = new Vector2(x, -722);
-        if (shown >= 0) CountryFormationView.SetPersonality(_toPersonality, _roster.Soldiers[shown].Personality);
+        else if (shown >= 0)
+        {
+            CountryFormationView.SetPersonality(_toPersonality, _roster.Soldiers[shown].Personality);
+            var toRect = (RectTransform)_toPersonality.transform.parent;
+            if (toRect.sizeDelta.x > maxWidth)
+            {
+                toRect.sizeDelta = new Vector2(maxWidth, toRect.sizeDelta.y);
+            }
+            toRect.anchoredPosition = new Vector2(x, -698);
+        }
+    }
+
+    private static void ConfigurePersonalityTag(TextMeshProUGUI tag)
+    {
+        tag.enableAutoSizing = true;
+        tag.fontSizeMin = 18;
+        tag.fontSizeMax = 28;
+        tag.overflowMode = TextOverflowModes.Ellipsis;
     }
 
     private CountrySoldierStats Stats(int soldier) => _roster.BattleStats(soldier, _roster.EquippedWeapon(soldier));

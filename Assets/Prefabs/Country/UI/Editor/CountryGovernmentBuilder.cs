@@ -77,20 +77,33 @@ public static class CountryGovernmentBuilder
         if (!AssetDatabase.IsValidFolder("Assets/Data/Country")) AssetDatabase.CreateFolder("Assets/Data", "Country");
         data = ScriptableObject.CreateInstance<CountryGovernmentData>();
         data.Facilities = new[] {
-            Facility("戦士学校", 1, true, 100, 130, "訓練効果", Cost(350,120,60,2,"この学校でメンバーを訓練できる"), Cost(510,260,150,1,"訓練効果 100% → 120%")),
-            Facility("魔法学校", 1, true, 80, 105, "訓練効果", Cost(400,110,80,2,"この学校でメンバーを訓練できる"), Cost(580,170,230,1,"訓練効果 100% → 120%")),
-            Facility("教会", 1, true, 60, 75, "訓練効果", Cost(300,100,50,2,"この学校でメンバーを訓練できる"), Cost(340,160,100,1,"訓練効果 100% → 120%")),
-            Facility("精霊使役学校", 1, false, 90, 105, "施設効果", Cost(450,130,90,2,"ステータスを上昇させる"), Cost(630,250,255,1,"精霊施設の機能を強化する")),
-            Facility("鍛冶場", 1, false, 70, 85, "武器製作の品質", Cost(380,100,80,2,"武器を製作できる"), Cost(350,210,220,1,"製作できる武器の品質が上がる")),
-            Facility("図書館", 0, false, 80, 0, "施設効果", Cost(350,320,60,2,"施設の機能を利用できる"), Cost(620,120,60,1,"施設の機能を強化する")),
-            Facility("天文台", 0, false, 80, 0, "施設効果", Cost(470,170,175,2,"施設の機能を利用できる"), Cost(680,100,100,1,"施設の機能を強化する"))
+            Facility("戦士学校", 1, true, 100, 100, "訓練効果", Cost(350,120,60,2,"この学校でメンバーを訓練できる"), Cost(510,260,150,1,"訓練効果 100% → 120%"), PreviewLevels("WarriorAcademy")),
+            Facility("魔法学校", 1, true, 80, 80, "訓練効果", Cost(400,110,80,2,"この学校でメンバーを訓練できる"), Cost(580,170,230,1,"訓練効果 100% → 120%"), PreviewLevels("ArcaneAcademy")),
+            Facility("教会", 1, true, 60, 60, "訓練効果", Cost(300,100,50,2,"この学校でメンバーを訓練できる"), Cost(340,160,100,1,"訓練効果 100% → 120%"), PreviewSingle("Church")),
+            Facility("精霊使役学校", 1, false, 90, 90, "施設効果", Cost(450,130,90,2,"ステータスを上昇させる"), Cost(630,250,255,1,"精霊施設の機能を強化する"), PreviewLevels("SpiritAcademy")),
+            Facility("鍛冶場", 1, false, 70, 70, "武器製作の品質", Cost(380,100,80,2,"武器を製作できる"), Cost(350,210,220,1,"製作できる武器の品質が上がる"), PreviewSingle("Blacksmith")),
+            Facility("図書館", 0, false, 80, 80, "施設効果", Cost(350,320,60,2,"施設の機能を利用できる"), Cost(620,120,60,1,"施設の機能を強化する"), PreviewSingle("Library")),
+            Facility("天文台", 0, false, 80, 80, "施設効果", Cost(470,170,175,2,"施設の機能を利用できる"), Cost(680,100,100,1,"施設の機能を強化する"), PreviewSingle("Observatory")),
+            Facility("広場", 0, false, 80, 80, "施設効果", Cost(360,160,140,2,"施設の機能を利用できる"), Cost(520,140,120,1,"施設の機能を強化する"), PreviewSingle("Plaza")),
+            Facility("酒場", 0, false, 80, 80, "施設効果", Cost(340,240,70,2,"施設の機能を利用できる"), Cost(500,160,70,1,"施設の機能を強化する"), PreviewSingle("Tavern")),
+            Facility("闘技場", 0, false, 80, 80, "施設効果", Cost(460,180,200,2,"施設の機能を利用できる"), Cost(660,150,180,1,"施設の機能を強化する"), PreviewSingle("Arena")),
+            Facility("美術館", 0, false, 80, 80, "施設効果", Cost(440,190,150,2,"施設の機能を利用できる"), Cost(620,140,130,1,"施設の機能を強化する"), PreviewSingle("Museum")),
+            Facility("診療所", 0, false, 80, 80, "施設効果", Cost(380,200,90,2,"施設の機能を利用できる"), Cost(540,150,80,1,"施設の機能を強化する"), PreviewSingle("Clinic")),
+            Facility("カジノ", 0, false, 80, 80, "施設効果", Cost(480,180,140,2,"施設の機能を利用できる"), Cost(680,140,120,1,"施設の機能を強化する"), PreviewSingle("Casino")),
+            Facility("衛兵所", 0, false, 80, 80, "施設効果", Cost(360,150,180,2,"施設の機能を利用できる"), Cost(520,120,160,1,"施設の機能を強化する"), PreviewSingle("Guardhouse")),
+            Facility("金融屋", 0, false, 80, 80, "施設効果", Cost(450,170,160,2,"施設の機能を利用できる"), Cost(650,130,140,1,"施設の機能を強化する"), PreviewSingle("Bank"))
         };
         AssetDatabase.CreateAsset(data, DataPath);
         return data;
     }
 
-    private static CountryGovernmentFacility Facility(string name, int level, bool school, int minimum, int funding, string effect, CountryGovernmentCost construction, CountryGovernmentCost upgrade)
-        => new() { Name = name, InitialLevel = level, TrainingSchool = school, Minimum = minimum, Funding = funding, EffectName = effect, Construction = construction, Upgrade = upgrade };
+    private static GameObject[] PreviewLevels(string prefix)
+        => Enumerable.Range(1, 5).Select(lv => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Kingdom/CityV2/Prefabs/{prefix}_Lv{lv}.prefab")).ToArray();
+    private static GameObject[] PreviewSingle(string name)
+        => new[] { AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Kingdom/CityV2/Prefabs/{name}.prefab") };
+
+    private static CountryGovernmentFacility Facility(string name, int level, bool school, int minimum, int funding, string effect, CountryGovernmentCost construction, CountryGovernmentCost upgrade, GameObject[] previews = null)
+        => new() { Name = name, InitialLevel = level, TrainingSchool = school, Minimum = minimum, Funding = funding, EffectName = effect, Construction = construction, Upgrade = upgrade, PreviewPrefabs = previews ?? Array.Empty<GameObject>() };
     private static CountryGovernmentCost Cost(int money, int wood, int ore, int months, string effect)
         => new() { Money = money, Wood = wood, Ore = ore, Months = months, Effect = effect };
 

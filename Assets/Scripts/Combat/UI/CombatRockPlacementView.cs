@@ -65,7 +65,7 @@ public sealed class CombatRockPlacementView : MonoBehaviour, IPointerClickHandle
         SetTop(_title.rectTransform, 14, 42);
         _title.rectTransform.offsetMin = new Vector2(24, _title.rectTransform.offsetMin.y);
         _title.rectTransform.offsetMax = new Vector2(-24, _title.rectTransform.offsetMax.y);
-        TMP_Text legend = Label(panel, "Legend", "カメラ前方 ↑　青● 味方　赤● 敵　青■ 自軍魔石　赤■ 敵軍魔石", _font, 20);
+        TMP_Text legend = Label(panel, "Legend", "カメラ前方 ↑　青● 味方　赤● 敵　青◆ 自軍魔石　赤◆ 敵軍魔石", _font, 20);
         legend.color = CombatHudTheme.TextSecondary;
         SetTop(legend.rectTransform, 60, 32);
         legend.rectTransform.offsetMin = new Vector2(24, legend.rectTransform.offsetMin.y);
@@ -73,7 +73,7 @@ public sealed class CombatRockPlacementView : MonoBehaviour, IPointerClickHandle
         RectTransform mapArea = Rect("MapArea", panel);
         Stretch(mapArea, Vector2.zero, Vector2.one);
         mapArea.offsetMin = new Vector2(24, 142);
-        mapArea.offsetMax = new Vector2(-24, -104);
+        mapArea.offsetMax = new Vector2(-24, -108);
         _preview = CombatBattleMapView.Create(mapArea);
         _preview.PointChanged += point => { _point = point; RefreshSelection(); };
         RectTransform imageRect = _preview.ImageRect;

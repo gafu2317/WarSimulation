@@ -138,7 +138,7 @@ public sealed class CombatFloatingNumberSystem : MonoBehaviour
         if (!CombatBattleFlow.IsRunning || ev.Target == null || _font == null) return;
         if (ev.WasPrevented)
         {
-            Spawn(ev.Target.transform.position, "GUARD", GuardColor, 26f);
+            Spawn(ev.Target.transform.position, "防御", GuardColor, 26f);
             return;
         }
 
@@ -185,7 +185,7 @@ public sealed class CombatFloatingNumberSystem : MonoBehaviour
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(180f, 52f);
+        rect.sizeDelta = new Vector2(180f, 58f);
 
         TextMeshProUGUI shadow = CreateText(root.transform, "Shadow", new Vector2(2f, -2f));
         TextMeshProUGUI label = CreateText(root.transform, "Label", Vector2.zero);

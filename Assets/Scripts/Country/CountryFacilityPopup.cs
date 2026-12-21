@@ -28,8 +28,17 @@ public sealed class CountryFacilityPopup : MonoBehaviour
         _modalCanvas = _modal.GetComponent<Canvas>();
         if (_description != null) _descriptionFontSize = _description.fontSize;
         CountryPopIn.Attach(_modal, _modal.transform.Find("Panel") as RectTransform, _modal.transform.Find("Dim")?.GetComponent<UnityEngine.UI.Graphic>());
+        AttachCloseMotion(_closeButton);
+        AttachCloseMotion(_modal.transform.Find("Panel/CloseIcon")?.GetComponent<UnityEngine.UI.Button>());
         _cancel = new InputAction("Close facility", InputActionType.Button, "<Keyboard>/escape");
         _cancel.performed += _ => Close();
+    }
+
+    private static void AttachCloseMotion(UnityEngine.UI.Button button)
+    {
+        if (button == null || button.GetComponent<UiButtonMotion>() != null) return;
+        var motion = button.gameObject.AddComponent<UiButtonMotion>();
+        motion.Configure(transparentTarget: false, soundOverride: UiSoundKind.Cancel);
     }
 
     public void BindControls(CountryCameraController cameraControls, CountryComparisonView comparison)

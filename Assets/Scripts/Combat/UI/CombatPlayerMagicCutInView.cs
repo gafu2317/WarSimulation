@@ -8,10 +8,10 @@ public sealed class CombatPlayerMagicCutInView : MonoBehaviour
     private CanvasGroup _group;
     private RectTransform _band;
     private TMP_Text _label;
-    private Image _topLine;
-    private Image _bottomLine;
-    private Image _leftGem;
-    private Image _rightGem;
+    private CountrySlantGraphic _topLine;
+    private CountrySlantGraphic _bottomLine;
+    private UiOrnamentGraphic _leftGem;
+    private UiOrnamentGraphic _rightGem;
     private float _age = -1;
     private const float Duration = 1.2f;
     public bool IsVisible => gameObject.activeSelf && _age >= 0;
@@ -47,22 +47,23 @@ public sealed class CombatPlayerMagicCutInView : MonoBehaviour
         return view;
     }
 
-    private static Image CreateAccentLine(RectTransform parent, string name, Vector2 min, Vector2 max, float height)
+    private static CountrySlantGraphic CreateAccentLine(RectTransform parent, string name, Vector2 min, Vector2 max, float height)
     {
-        var line = Rect(name, parent).gameObject.AddComponent<Image>();
+        var line = Rect(name, parent).gameObject.AddComponent<CountrySlantGraphic>();
         Stretch(line.rectTransform, min, max);
         line.rectTransform.sizeDelta = new Vector2(0, height);
+        line.Configure(48f, 0.2f);
         line.raycastTarget = false;
         return line;
     }
 
-    private static Image CreateGem(RectTransform parent, string name, float xOffset)
+    private static UiOrnamentGraphic CreateGem(RectTransform parent, string name, float xOffset)
     {
-        var gem = Rect(name, parent).gameObject.AddComponent<Image>();
+        var gem = Rect(name, parent).gameObject.AddComponent<UiOrnamentGraphic>();
         gem.rectTransform.anchorMin = gem.rectTransform.anchorMax = new Vector2(.5f, .5f);
         gem.rectTransform.anchoredPosition = new Vector2(xOffset, 0);
-        gem.rectTransform.sizeDelta = new Vector2(18, 18);
-        gem.rectTransform.localEulerAngles = new Vector3(0, 0, 45f);
+        gem.rectTransform.sizeDelta = new Vector2(22, 22);
+        gem.Configure(UiOrnamentGraphic.OrnamentShape.FacetedDiamond);
         gem.raycastTarget = false;
         return gem;
     }
@@ -71,6 +72,9 @@ public sealed class CombatPlayerMagicCutInView : MonoBehaviour
     {
         if (!CombatPlayerMagicSettings.IsPlayerMagic(id)) return;
         _label.text = CombatPlayerMagicSettings.Label(id) + "発動";
+        float halfW = _label.GetPreferredValues(_label.text).x * 0.5f + 46f;
+        _leftGem.rectTransform.anchoredPosition = new Vector2(-halfW, 0f);
+        _rightGem.rectTransform.anchoredPosition = new Vector2(halfW, 0f);
         Color accentColor = Color.Lerp(SkillVfxArt.ColorFor(id), new Color(1f, 0.88f, 0.55f), 0.25f);
         _topLine.color = _bottomLine.color = _leftGem.color = _rightGem.color = accentColor;
         _label.color = Color.Lerp(SkillVfxArt.ColorFor(id), Color.white, 0.35f);

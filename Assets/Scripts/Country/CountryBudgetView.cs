@@ -8,7 +8,8 @@ using Center = TMPro.TextAlignmentOptions;
 
 public sealed class CountryBudgetView : MonoBehaviour
 {
-    private const float HeadHeight = 96, LedgerWidth = 540, Gap = 40, RowHeight = 224, IconSize = 128, SliderLeft = 168, AmountWidth = 260;
+    private const float HeadHeight = 96, LedgerWidth = 540, Gap = 40, RowHeight = 224, IconSize = 128, SliderLeft = 168;
+    private const float AmountRight = 24, AmountWidth = 168, CoinGap = 12, CoinSize = 48, BonusWidth = 160, TitleRightInset = 440;
 
     private static readonly Color[] FacilityPalette = {
         Theme.Accent,
@@ -38,9 +39,9 @@ public sealed class CountryBudgetView : MonoBehaviour
     private CountryGovernmentData _data;
     private Row[] _rows;
     private Segment[] _segments;
-    private TextMeshProUGUI _title, _taxCaption, _tax, _reserve, _basis, _spent, _flowCaption, _flow, _after, _switchState;
+    private TextMeshProUGUI _title, _taxCaption, _tax, _spent, _flowCaption, _flow, _after, _switchState;
     private Image _reservePurse;
-    private RectTransform _afterPurse, _bar, _reserveZone, _taxMark, _basisCoin, _thumb, _reserveRow, _lower;
+    private RectTransform _bar, _reserveZone, _taxMark, _thumb;
     private CountrySlantGraphic _track, _thumbFace;
     private float _thumbT, _thumbTarget, _lastStepSoundAt = -1f;
     private float[] _segFrom, _segTo, _segTargetFrom, _segTargetTo;
@@ -48,14 +49,14 @@ public sealed class CountryBudgetView : MonoBehaviour
 
     public ScrollRect Scroll { get; private set; }
 
-    public void Build(Kit kit, CountryGovernmentData data, RectTransform footer, Sprite coin, Sprite lockIcon, Sprite purse, Func<string, Sprite> icon, Action<int, int> funding, Action toggleTreasury)
+    public void Build(Kit kit, CountryGovernmentData data, RectTransform footer, Sprite coin, Sprite lockIcon, Sprite purse, Func<string, Sprite> icon, Action<int, int> funding, Action toggleTreasury, Action<int> inspect)
     {
         _kit = kit; _data = data;
         var root = (RectTransform)transform;
         var ledger = Kit.Node("Ledger", root);
         ledger.anchorMin = Vector2.zero; ledger.anchorMax = new Vector2(0, 1); ledger.pivot = new Vector2(0, .5f);
         ledger.offsetMin = Vector2.zero; ledger.offsetMax = new Vector2(LedgerWidth, 0);
-        BuildLedger(ledger, coin, purse, toggleTreasury);
+        BuildLedger(ledger, purse, toggleTreasury);
         BuildShare(footer, purse, icon);
 
         Scroll = kit.Scroll(root, "Rows", out var content);
@@ -64,7 +65,7 @@ public sealed class CountryBudgetView : MonoBehaviour
         for (int i = 0; i < _rows.Length; i++)
         {
             int id = i;
-            _rows[i] = BuildRow(content, data.Facilities[i], coin, lockIcon, icon(data.Facilities[i].Name));
+            _rows[i] = BuildRow(content, data.Facilities[i], coin, lockIcon, icon(data.Facilities[i].Name), () => inspect(id));
             _rows[i].Slider.onValueChanged.AddListener(value =>
             {
                 var current = _rows[id];
@@ -113,43 +114,34 @@ public sealed class CountryBudgetView : MonoBehaviour
         bar.gameObject.SetActive(isActiveAndEnabled);
     }
 
-    private void BuildLedger(RectTransform root, Sprite coin, Sprite purse, Action toggleTreasury)
+    private void BuildLedger(RectTransform root, Sprite purse, Action toggleTreasury)
     {
         var banner = Kit.Slant(root, "Banner", Theme.Panel, 28, 0);
         Kit.Place(banner.rectTransform, new Vector2(0, 1), Vector2.zero, new Vector2(LedgerWidth, 80));
         _title = _kit.Label(banner.transform, "Title", 36, Theme.Text, Center.MidlineLeft, true);
         Kit.Fill(_title.rectTransform, 24, 0, 0, 0);
 
-        _taxCaption = Text(root, "TaxCaption", 32, Theme.Muted, HeadHeight, 64);
-        _tax = Text(root, "Tax", 44, Theme.Text, HeadHeight, 64, true, Center.MidlineRight);
-        _reserveRow = Kit.Node("Treasury", root);
-        _reserveRow.anchorMin = new Vector2(0, 1); _reserveRow.anchorMax = Vector2.one; _reserveRow.pivot = new Vector2(.5f, 1);
-        _reserveRow.offsetMin = new Vector2(0, -HeadHeight - 128); _reserveRow.offsetMax = new Vector2(0, -HeadHeight - 64);
-        Icon(Kit.Place(Kit.Node("Purse", _reserveRow), new Vector2(0, .5f), Vector2.zero, new Vector2(48, 48)), purse, 48);
-        var reserveCaption = _kit.Label(_reserveRow, "Caption", 32, Theme.AccentText, Center.MidlineLeft);
-        Kit.Fill(reserveCaption.rectTransform, 64, 0, 0, 0);
-        reserveCaption.text = "国庫";
-        _reserve = Text(_reserveRow, "Value", 44, Theme.AccentText, 0, 64, true, Center.MidlineRight);
+        _taxCaption = Text(root, "TaxCaption", 32, Theme.Text, 104, 68);
+        _tax = Text(root, "Tax", 40, Theme.Text, 104, 68, true, Center.MidlineRight);
 
-        _lower = Kit.Node("Lower", root);
-        _lower.anchorMin = new Vector2(0, 1); _lower.anchorMax = Vector2.one; _lower.pivot = new Vector2(.5f, 1);
-        _lower.offsetMin = new Vector2(0, -520); _lower.offsetMax = Vector2.zero;
-        root = _lower;
-        Rule(root, 80);
-        Text(root, "BasisCaption", 32, Theme.Text, 104, 88, true).text = "使える額";
-        _basis = Text(root, "Basis", 72, Theme.Text, 104, 88, true, Center.MidlineRight);
-        _basisCoin = Icon(_basis.rectTransform, coin, 56).rectTransform;
-        _basisCoin.anchorMin = _basisCoin.anchorMax = _basisCoin.pivot = new Vector2(1, .5f);
+        Text(root, "SpentCaption", 32, Theme.Text, 180, 68).text = "施設へ配分";
+        _spent = Text(root, "Spent", 40, Theme.Text, 180, 68, true, Center.MidlineRight);
 
-        Text(root, "SpentCaption", 32, Theme.Muted, 208, 64).text = "施設へ配分";
-        _spent = Text(root, "Spent", 44, Theme.Text, 208, 64, true, Center.MidlineRight);
-        Rule(root, 288);
-        _flowCaption = Text(root, "FlowCaption", 32, Theme.Text, 312, 72, true);
-        _flow = Text(root, "Flow", 56, Kit.Gain, 312, 72, true, Center.MidlineRight);
-        _after = Text(root, "After", 32, Theme.Muted, 392, 56, false, Center.MidlineRight);
-        _afterPurse = Icon(_after.rectTransform, purse, 48).rectTransform;
-        _afterPurse.anchorMin = _afterPurse.anchorMax = _afterPurse.pivot = new Vector2(1, .5f);
-        root = (RectTransform)_lower.parent;
+        Rule(root, 268);
+
+        _flowCaption = Text(root, "FlowCaption", 32, Theme.Text, 288, 68);
+        _flow = Text(root, "Flow", 40, Kit.Gain, 288, 68, true, Center.MidlineRight);
+
+        var treasuryRow = Kit.Node("AfterRow", root);
+        treasuryRow.anchorMin = new Vector2(0, 1); treasuryRow.anchorMax = Vector2.one; treasuryRow.pivot = new Vector2(.5f, 1);
+        treasuryRow.offsetMin = new Vector2(0, -432); treasuryRow.offsetMax = new Vector2(0, -364);
+        Icon(Kit.Place(Kit.Node("Purse", treasuryRow), new Vector2(0, .5f), new Vector2(0, 0), new Vector2(44, 44)), purse, 44);
+        var treasuryCaption = _kit.Label(treasuryRow, "AfterCaption", 32, Theme.Text, Center.MidlineLeft);
+        Kit.Fill(treasuryCaption.rectTransform, 56, 0, 0, 0);
+        treasuryCaption.text = "国庫";
+        _after = Text(treasuryRow, "After", 40, Theme.Text, 0, 68, true, Center.MidlineRight);
+        _after.rectTransform.offsetMin = new Vector2(132, _after.rectTransform.offsetMin.y);
+        _after.enableAutoSizing = true; _after.fontSizeMin = 24; _after.fontSizeMax = 40;
 
         var button = Kit.Node("UseTreasury", root);
         button.anchorMin = Vector2.zero; button.anchorMax = new Vector2(1, 0); button.pivot = new Vector2(.5f, 0);
@@ -196,7 +188,7 @@ public sealed class CountryBudgetView : MonoBehaviour
         return image;
     }
 
-    private Row BuildRow(RectTransform content, CountryGovernmentFacility facility, Sprite coin, Sprite lockIcon, Sprite icon)
+    private Row BuildRow(RectTransform content, CountryGovernmentFacility facility, Sprite coin, Sprite lockIcon, Sprite icon, Action inspect)
     {
         var root = Kit.Node(facility.Name, content);
         root.sizeDelta = new Vector2(0, RowHeight);
@@ -204,26 +196,40 @@ public sealed class CountryBudgetView : MonoBehaviour
 
         var ribbon = Kit.Slant(root, "Ribbon", Theme.Panel, 28, 0);
         ribbon.rectTransform.anchorMin = new Vector2(0, 1); ribbon.rectTransform.anchorMax = Vector2.one; ribbon.rectTransform.pivot = new Vector2(.5f, 1);
-        ribbon.rectTransform.offsetMin = new Vector2(64, -96); ribbon.rectTransform.offsetMax = new Vector2(0, -16);
+        ribbon.rectTransform.offsetMin = new Vector2(64, -100); ribbon.rectTransform.offsetMax = new Vector2(0, -20);
 
-        Icon(Kit.Place(Kit.Node("Symbol", root), new Vector2(0, 1), new Vector2(16, -8), new Vector2(IconSize, IconSize)), icon, 112);
+        var symbol = Kit.Place(Kit.Node("Symbol", root), new Vector2(0, 1), new Vector2(16, -12), new Vector2(IconSize, IconSize));
+        Icon(symbol, icon, 112);
+        AddDetailButton(symbol, "SymbolButton", inspect);
+
         row.Minimum = _kit.Label(root, "Minimum", 26, Theme.Muted, Center.Center);
         row.Minimum.enableAutoSizing = true; row.Minimum.fontSizeMin = 18; row.Minimum.fontSizeMax = 26;
-        Kit.Place(row.Minimum.rectTransform, new Vector2(0, 1), new Vector2(0, -144), new Vector2(SliderLeft, 40));
+        Kit.Place(row.Minimum.rectTransform, new Vector2(0, 1), new Vector2(0, -150), new Vector2(SliderLeft, 40));
 
         row.Title = _kit.Label(root, "Title", 36, Theme.Text, Center.MidlineLeft, true);
         row.Title.overflowMode = TextOverflowModes.Ellipsis;
         var title = row.Title.rectTransform;
         title.anchorMin = new Vector2(0, 1); title.anchorMax = Vector2.one; title.pivot = new Vector2(0, 1);
-        title.offsetMin = new Vector2(SliderLeft, -96); title.offsetMax = new Vector2(0, -16);
+        title.offsetMin = new Vector2(SliderLeft, -100); title.offsetMax = new Vector2(-TitleRightInset, -20);
 
-        row.Amount = _kit.Label(root, "Amount", 56, Theme.Text, Center.MidlineRight, true);
-        Kit.Place(row.Amount.rectTransform, Vector2.one, new Vector2(-24, -16), new Vector2(AmountWidth, 80));
-        row.Coin = Kit.Place(Kit.Node("Coin", root), Vector2.one, Vector2.zero, new Vector2(48, 48));
+        var detailArea = Kit.Node("DetailButton", root);
+        detailArea.anchorMin = new Vector2(0, 1); detailArea.anchorMax = Vector2.one; detailArea.pivot = new Vector2(.5f, 1);
+        detailArea.offsetMin = new Vector2(152, -96); detailArea.offsetMax = new Vector2(-TitleRightInset, -20);
+        AddDetailButton(detailArea, null, inspect);
+
+        float coinRight = AmountRight + AmountWidth + CoinGap;
+        float bonusRight = coinRight + CoinSize + CoinGap;
+        row.Amount = _kit.Label(root, "Amount", 56, Theme.Text, Center.MidlineLeft, true);
+        row.Amount.enableAutoSizing = true; row.Amount.fontSizeMin = 32; row.Amount.fontSizeMax = 56;
+        Kit.Place(row.Amount.rectTransform, Vector2.one, new Vector2(-AmountRight, -20), new Vector2(AmountWidth, 80));
+
+        row.Coin = Kit.Place(Kit.Node("Coin", root), Vector2.one, new Vector2(-coinRight, -36), new Vector2(CoinSize, CoinSize));
         var mark = row.Coin.gameObject.AddComponent<Image>(); mark.sprite = coin; mark.preserveAspect = true; mark.raycastTarget = false;
 
         row.Bonus = _kit.Label(root, "Bonus", 32, Kit.Gain, Center.MidlineRight, true);
-        row.Bonus.rectTransform.sizeDelta = new Vector2(120, 80);
+        row.Bonus.enableAutoSizing = true; row.Bonus.fontSizeMin = 22; row.Bonus.fontSizeMax = 32;
+        Kit.Place(row.Bonus.rectTransform, Vector2.one, new Vector2(-bonusRight, -20), new Vector2(BonusWidth, 80));
+
         row.Slider = Slider(root, coin, lockIcon, out row.Scale, out row.Lock);
         var divider = Kit.Node("Divider", root).gameObject.AddComponent<Image>();
         divider.color = Theme.Line; divider.raycastTarget = false;
@@ -232,12 +238,26 @@ public sealed class CountryBudgetView : MonoBehaviour
         return row;
     }
 
+    private static void AddDetailButton(RectTransform area, string childName, Action inspect)
+    {
+        var target = string.IsNullOrEmpty(childName) ? area : Kit.Fill(Kit.Node(childName, area));
+        var hit = target.gameObject.AddComponent<Image>();
+        hit.color = Color.clear;
+        hit.raycastTarget = true;
+        var button = target.gameObject.AddComponent<Button>();
+        button.targetGraphic = hit;
+        button.transition = Selectable.Transition.None;
+        button.onClick.AddListener(() => inspect());
+        var motion = target.gameObject.AddComponent<UiButtonMotion>();
+        motion.Configure(transparentTarget: true);
+    }
+
     private Slider Slider(RectTransform row, Sprite coin, Sprite lockIcon, out CountrySliderScale scale, out Image lockMark)
     {
         const float handle = 72, track = 16;
         var root = Kit.Node("Slider", row);
         root.anchorMin = new Vector2(0, 1); root.anchorMax = Vector2.one; root.pivot = new Vector2(.5f, .5f);
-        root.offsetMin = new Vector2(SliderLeft, -128 - handle / 2); root.offsetMax = new Vector2(-40, -128 + handle / 2);
+        root.offsetMin = new Vector2(SliderLeft, -144 - handle / 2); root.offsetMax = new Vector2(-40, -144 + handle / 2);
         var hit = root.gameObject.AddComponent<Image>(); hit.color = Color.clear;
 
         var groove = Kit.Node("Track", root).gameObject.AddComponent<Image>();
@@ -251,12 +271,6 @@ public sealed class CountryBudgetView : MonoBehaviour
         var scaleRect = Kit.Fill(Kit.Node("Scale", root), handle / 2, 0, handle / 2, 0);
         scale = scaleRect.gameObject.AddComponent<CountrySliderScale>();
         scale.raycastTarget = false;
-        var labels = new TextMeshProUGUI[5];
-        for (int i = 0; i < labels.Length; i++)
-        {
-            labels[i] = _kit.Label(scaleRect, "Label" + i, 26, Theme.Muted);
-            labels[i].rectTransform.sizeDelta = new Vector2(120, 36);
-        }
 
         var area = Kit.Fill(Kit.Node("HandleArea", root), handle / 2, 0, handle / 2, 0);
         var knob = Kit.Node("Handle", area).gameObject.AddComponent<Image>();
@@ -269,7 +283,7 @@ public sealed class CountryBudgetView : MonoBehaviour
         slider.fillRect = fill.rectTransform; slider.handleRect = knob.rectTransform; slider.targetGraphic = knob;
         slider.minValue = 0;
         Theme.Colors(slider, Color.white);
-        scale.Configure(slider, labels);
+        scale.Configure(slider);
         return slider;
     }
 
@@ -280,7 +294,7 @@ public sealed class CountryBudgetView : MonoBehaviour
         return rect;
     }
 
-    public void Refresh(CountryGovernmentDraft draft, string title, string taxCaption, Func<int, string> effect)
+    public void Refresh(CountryGovernmentDraft draft, string title, string taxCaption)
     {
         if (_bar != null && gameObject.activeInHierarchy && !_bar.gameObject.activeSelf)
         {
@@ -288,21 +302,16 @@ public sealed class CountryBudgetView : MonoBehaviour
             LayoutRebuilder.ForceRebuildLayoutImmediate(_bar);
         }
         bool on = draft.UseTreasury, borrow = draft.TreasuryUsed > 0;
-        string extra = "+" + CountryResourceDisplay.Format(draft.TreasuryExtra);
+        string muted = ColorUtility.ToHtmlStringRGB(Theme.Muted);
         _title.text = title;
         _taxCaption.text = taxCaption;
         _tax.text = Mono(CountryResourceDisplay.Format(draft.Tax));
-        _reserve.text = Mono(extra);
-        _reserveRow.gameObject.SetActive(on);
-        _lower.anchoredPosition = new Vector2(0, -HeadHeight - (on ? 64 : 0));
-        _basis.text = Mono(CountryResourceDisplay.Format(draft.FundingBasis));
-        _basisCoin.anchoredPosition = new Vector2(-_basis.GetPreferredValues(_basis.text).x - 16, 0);
         _spent.text = Mono("−" + CountryResourceDisplay.Format(draft.FundingTotal));
         _flowCaption.text = borrow ? "国庫から補填" : "国庫へ";
         _flow.text = Mono(borrow ? "−" + CountryResourceDisplay.Format(draft.TreasuryUsed) : "+" + CountryResourceDisplay.Format(draft.RemainingTax));
         _flow.color = borrow ? Kit.Loss : Kit.Gain;
-        _after.text = Mono(CountryResourceDisplay.Format(draft.TreasuryForecast));
-        _afterPurse.anchoredPosition = new Vector2(-_after.GetPreferredValues(_after.text).x - 12, 0);
+        _after.color = draft.TreasuryForecast < 0 ? Kit.Loss : Theme.Text;
+        _after.text = $"<color=#{muted}>{Mono(CountryResourceDisplay.Format(draft.TreasuryBefore))} → </color>{Mono(CountryResourceDisplay.Format(draft.TreasuryForecast))}";
         _switchState.text = on ? "ON" : "OFF";
         _switchState.color = on ? Theme.Ink : Theme.Muted;
         Kit.Place(_switchState.rectTransform, new Vector2(on ? 0 : 1, .5f), Vector2.zero, _switchState.rectTransform.sizeDelta);
@@ -330,7 +339,7 @@ public sealed class CountryBudgetView : MonoBehaviour
             segment.Face.enabled = width > 0;
             segment.Icon.enabled = width * _bar.rect.width >= 72;
             start += width;
-            if (built) RefreshRow(row, draft, i, effect(i));
+            if (built) RefreshRow(row, draft, i);
         }
         _hasAnimated = true;
         float tax = draft.Tax / scale;
@@ -381,24 +390,19 @@ public sealed class CountryBudgetView : MonoBehaviour
         rect.offsetMin = Vector2.zero; rect.offsetMax = new Vector2(-4, 0);
     }
 
-    private static void RefreshRow(Row row, CountryGovernmentDraft draft, int id, string effect)
+    private static void RefreshRow(Row row, CountryGovernmentDraft draft, int id)
     {
         var facility = row.Facility;
         int amount = draft.Funding(id), maximum = draft.MaximumFunding(id), basis = draft.FundingBasis;
         string muted = ColorUtility.ToHtmlStringRGB(Theme.Muted);
-        row.Title.text = $"{facility.Name}<size=28><color=#{muted}>  {effect}</color></size>";
+        row.Title.text = $"{facility.Name}<size=28><color=#{muted}>  ›</color></size>";
         bool locked = !(basis > 0 && (maximum > facility.Minimum || amount > facility.Minimum));
         row.Minimum.text = locked
             ? $"最低 {CountryResourceDisplay.Format(facility.Minimum)} (固定)"
             : $"最低 {CountryResourceDisplay.Format(facility.Minimum)}";
         row.Amount.text = Mono(CountryResourceDisplay.Format(amount));
         row.Amount.color = amount < facility.Minimum ? Kit.Loss : Theme.Text;
-        float left = -24 - row.Amount.GetPreferredValues(row.Amount.text).x - 12;
-        Kit.Place(row.Coin, Vector2.one, new Vector2(left, -32), row.Coin.sizeDelta);
         row.Bonus.text = amount > facility.Minimum ? Mono(Kit.Signed(amount - facility.Minimum)) : "";
-        Kit.Place(row.Bonus.rectTransform, Vector2.one, new Vector2(left - 64, -16), row.Bonus.rectTransform.sizeDelta);
-        float bonus = row.Bonus.text.Length > 0 ? row.Bonus.GetPreferredValues(row.Bonus.text).x + 24 : 0;
-        row.Title.rectTransform.offsetMax = new Vector2(left - 64 - bonus - 24, row.Title.rectTransform.offsetMax.y);
         row.DisplayedAmount = amount;
         row.Slider.maxValue = Mathf.Max(0, basis);
         row.Slider.SetValueWithoutNotify(amount);

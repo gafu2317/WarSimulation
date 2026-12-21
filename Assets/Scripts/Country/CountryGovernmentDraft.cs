@@ -34,6 +34,7 @@ public sealed class CountryGovernmentDraft
     public int FundingTotal { get { int total = 0; foreach (int value in _funding) total += value; return total; } }
     public int RemainingTax => Math.Max(0, Tax - FundingTotal);
     public int TreasuryUsed => Math.Max(0, FundingTotal - Tax);
+    public int TreasuryBefore => Math.Max(0, _treasury - (_reserveFunding ? Tax : 0) - (_reserveConstruction ? OrderMoney : 0));
     public int TreasuryForecast => _treasury - (_reserveFunding ? FundingTotal : 0) - (_reserveConstruction ? OrderMoney : 0);
     public int WoodForecast => _wood - (_reserveConstruction ? OrderWood : 0);
     public int OreForecast => _ore - (_reserveConstruction ? OrderOre : 0);

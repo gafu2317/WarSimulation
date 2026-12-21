@@ -267,6 +267,11 @@ public sealed class CombatCharacterSelection : MonoBehaviour
     private void Awake()
     {
         _startBattleButton?.onClick.AddListener(ConfirmSelection);
+        if (_startBattleButton != null) CombatHudTheme.StyleButton(_startBattleButton, active: true);
+        CountrySafeArea.Track(transform.Find("Title") as RectTransform);
+        CountrySafeArea.Track(_characterList);
+        CountrySafeArea.Track(transform.Find("SelectionCount") as RectTransform);
+        CountrySafeArea.Track(_startBattleButton != null ? _startBattleButton.transform as RectTransform : null);
     }
 
     private void OnDestroy()
@@ -801,6 +806,7 @@ public sealed class CombatCharacterSelection : MonoBehaviour
         layout.flexibleWidth = flexibleWidth;
         if (height > 0f) layout.preferredHeight = height;
         HideIndicator(button);
+        CombatHudTheme.StyleButton(button);
         if (onClick != null) button.onClick.AddListener(onClick);
         return button;
     }
@@ -814,7 +820,8 @@ public sealed class CombatCharacterSelection : MonoBehaviour
             typeof(TMP_InputField),
             typeof(LayoutElement));
         inputObject.transform.SetParent(parent, false);
-        inputObject.GetComponent<Image>().color = new Color(0.05f, 0.06f, 0.08f, 0.95f);
+        CombatHudTheme.ApplyRoundedFill(inputObject.GetComponent<Image>(), CombatHudTheme.SurfaceRecess);
+        CombatHudTheme.EnsureBorderFrame(inputObject.transform, CombatHudTheme.BorderQuiet);
         LayoutElement inputLayout = inputObject.GetComponent<LayoutElement>();
         inputLayout.minWidth = 280f;
         inputLayout.flexibleWidth = 1f;
@@ -1212,7 +1219,10 @@ public sealed class CombatCharacterSelection : MonoBehaviour
         panel.pivot = new Vector2(0.5f, 0.5f);
         panel.sizeDelta = new Vector2(960f, 720f);
         _pickerPanel = panel;
-        panelObject.GetComponent<Image>().color = new Color(0.08f, 0.1f, 0.14f, 0.96f);
+        CombatHudTheme.ApplyRoundedFill(panelObject.GetComponent<Image>(), CombatHudTheme.Surface);
+        CombatHudTheme.EnsureBorderFrame(panel, CombatHudTheme.BorderQuiet);
+        CombatHudTheme.EnsureShadow(panelObject, -4f, 0.45f);
+        CountrySafeArea.Track(panel);
         panelObject.GetComponent<Button>().transition = Selectable.Transition.None;
         VerticalLayoutGroup panelLayout = panelObject.GetComponent<VerticalLayoutGroup>();
         panelLayout.padding = new RectOffset(16, 16, 16, 16);
@@ -1267,7 +1277,8 @@ public sealed class CombatCharacterSelection : MonoBehaviour
             typeof(LayoutElement));
         RectTransform scrollRectTransform = scrollObject.GetComponent<RectTransform>();
         scrollRectTransform.SetParent(body, false);
-        scrollObject.GetComponent<Image>().color = new Color(0.05f, 0.06f, 0.08f, 0.9f);
+        CombatHudTheme.ApplyRoundedFill(scrollObject.GetComponent<Image>(), CombatHudTheme.SurfaceRecess);
+        CombatHudTheme.EnsureBorderFrame(scrollRectTransform, new Color(1f, 1f, 1f, 0.08f));
         LayoutElement scrollLayout = scrollObject.GetComponent<LayoutElement>();
         scrollLayout.flexibleWidth = 1f;
         _pickerOptionsLayout = scrollLayout;
@@ -1312,6 +1323,7 @@ public sealed class CombatCharacterSelection : MonoBehaviour
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = UiScroll.Sensitivity;
+        UiScrollEdgeFade.Attach(scroll, CombatHudTheme.SurfaceRecess);
 
         GameObject detailsObject = new GameObject(
             "SkillDetails",
@@ -1321,7 +1333,8 @@ public sealed class CombatCharacterSelection : MonoBehaviour
             typeof(LayoutElement));
         _pickerDetailsRoot = detailsObject.GetComponent<RectTransform>();
         _pickerDetailsRoot.SetParent(body, false);
-        detailsObject.GetComponent<Image>().color = new Color(0.05f, 0.06f, 0.08f, 0.9f);
+        CombatHudTheme.ApplyRoundedFill(detailsObject.GetComponent<Image>(), CombatHudTheme.SurfaceRecess);
+        CombatHudTheme.EnsureBorderFrame(_pickerDetailsRoot, new Color(1f, 1f, 1f, 0.08f));
         _pickerDetailsLayout = detailsObject.GetComponent<LayoutElement>();
         _pickerDetailsLayout.flexibleWidth = 4f;
 
@@ -1367,6 +1380,7 @@ public sealed class CombatCharacterSelection : MonoBehaviour
         detailsScroll.vertical = true;
         detailsScroll.movementType = ScrollRect.MovementType.Clamped;
         detailsScroll.scrollSensitivity = UiScroll.Sensitivity;
+        UiScrollEdgeFade.Attach(detailsScroll, CombatHudTheme.SurfaceRecess);
         _pickerDetailsRoot.gameObject.SetActive(false);
 
         Button closeButton = CreateButton(panel, "ClosePickerButton", 0f, 44f, ClosePicker);
@@ -1857,7 +1871,8 @@ public sealed class CombatCharacterSelection : MonoBehaviour
             typeof(HorizontalLayoutGroup),
             typeof(LayoutElement));
         card.transform.SetParent(_pickerDetailsContent, false);
-        card.GetComponent<Image>().color = new Color(0.12f, 0.15f, 0.2f, 1f);
+        CombatHudTheme.ApplyRoundedFill(card.GetComponent<Image>(), CombatHudTheme.ButtonFace);
+        CombatHudTheme.EnsureBorderFrame(card.transform, new Color(1f, 1f, 1f, 0.08f));
 
         HorizontalLayoutGroup layout = card.GetComponent<HorizontalLayoutGroup>();
         layout.padding = new RectOffset(10, 10, 8, 8);
@@ -2171,8 +2186,8 @@ public sealed class CombatCharacterSelection : MonoBehaviour
         TMP_Text label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
         if (label == null) return;
 
-        ConfigureCompactButtonLabel(button, 28f);
-        SetButtonLabel(button, "□");
+        ConfigureCompactButtonLabel(button, 26f);
+        SetSelectionMarkerState(button, false);
     }
 
     private static void ConfigureCompactButtonLabel(Button button, float fontSize)
@@ -2189,7 +2204,13 @@ public sealed class CombatCharacterSelection : MonoBehaviour
     {
         if (button == null) return;
 
+        CombatHudTheme.StyleButton(button, active: selected);
         SetButtonLabel(button, selected ? "■" : "□");
+        TMP_Text label = button.GetComponentInChildren<TMP_Text>(includeInactive: true);
+        if (label != null)
+        {
+            label.color = selected ? CombatHudTheme.TextInk : CombatHudTheme.TextSecondary;
+        }
     }
 
     private static void ConfigureCharacterNameLabel(Button button, float fontSize)

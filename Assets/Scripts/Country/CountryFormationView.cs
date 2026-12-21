@@ -975,7 +975,7 @@ public sealed class CountryFormationView : MonoBehaviour
         }
         var values = Values(stats);
         var series = new List<CountryRadarGraphic.Series>(BuildRadarSeries(_selected));
-        if (projection.HasValue) series.Add(new CountryRadarGraphic.Series(Normalized(projection.Value), Theme.AccentText, Color.clear, true));
+        if (projection.HasValue) series.Add(new CountryRadarGraphic.Series(Normalized(projection.Value), Kit.Gain, Color.clear, true));
         _info.Radar.Show(series.ToArray());
         var projected = projection.HasValue ? Values(projection.Value) : null;
         for (int i = 0; i < 5; i++)
@@ -1018,7 +1018,7 @@ public sealed class CountryFormationView : MonoBehaviour
             new Vector2((.5f - bounds.center.x) * width, (1f - bounds.yMax) * height - 4f), new Vector2(width, height));
     }
 
-    private static Texture2D GetArtFadeTexture()
+    internal static Texture2D GetArtFadeTexture()
     {
         if (s_artFadeTexture != null) return s_artFadeTexture;
         const int height = 32;

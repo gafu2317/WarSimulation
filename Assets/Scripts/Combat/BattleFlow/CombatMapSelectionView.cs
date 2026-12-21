@@ -52,8 +52,45 @@ public sealed class CombatMapSelectionView : MonoBehaviour
         _nextButton?.onClick.AddListener(SelectNext);
         _closeButton?.onClick.AddListener(CloseOverlay);
         _closeFooterButton?.onClick.AddListener(CloseOverlay);
+        _closeFooterButton?.gameObject.SetActive(false);
+        StyleUi();
         _magicStoneMarkerTemplate?.gameObject.SetActive(false);
         _overlayRoot?.SetActive(false);
+    }
+
+    private void StyleUi()
+    {
+        if (_summaryAvailabilityText != null && _summaryAvailabilityText.transform.parent is RectTransform summaryBar)
+        {
+            if (summaryBar.TryGetComponent(out Image summaryBg) && summaryBg.sprite == null)
+            {
+                CombatHudTheme.ApplyRoundedFill(summaryBg, CombatHudTheme.SurfaceRecess);
+                CombatHudTheme.EnsureBorderFrame(summaryBar, CombatHudTheme.BorderQuiet);
+            }
+            CountrySafeArea.Track(summaryBar);
+        }
+
+        if (_overlayRoot != null && _overlayRoot.transform.Find("SelectionPanel") is RectTransform panel)
+        {
+            if (panel.TryGetComponent(out Image panelBg) && panelBg.sprite == null)
+            {
+                CombatHudTheme.ApplyRoundedFill(panelBg, CombatHudTheme.Surface);
+                CombatHudTheme.EnsureBorderFrame(panel, CombatHudTheme.BorderQuiet);
+                CombatHudTheme.EnsureShadow(panel.gameObject, -4f, 0.45f);
+            }
+            if (panel.Find("PreviewFrame") is RectTransform frame && frame.TryGetComponent(out Image frameBg) && frameBg.sprite == null)
+            {
+                CombatHudTheme.ApplyRoundedFill(frameBg, CombatHudTheme.SurfaceRecess);
+                CombatHudTheme.EnsureBorderFrame(frame, CombatHudTheme.BorderQuiet);
+            }
+            CountrySafeArea.Track(panel);
+        }
+
+        CombatHudTheme.StyleButton(_openSelectionButton);
+        CombatHudTheme.StyleButton(_previousButton);
+        CombatHudTheme.StyleButton(_nextButton);
+        CombatHudTheme.StyleButton(_closeButton);
+        CombatHudTheme.StyleButton(_closeFooterButton);
     }
 
     private void OnDestroy()
@@ -160,7 +197,7 @@ public sealed class CombatMapSelectionView : MonoBehaviour
     private void Refresh()
     {
         Availability = CombatMapAvailability.Evaluate(SelectedMap, _stonePositionsReversed);
-        string mapName = SelectedMap != null ? SelectedMap.name : "マップ未登録";
+        string mapName = SelectedMap != null ? SelectedMap.name : "未選択";
         SetText(_summaryMapNameText, $"マップ選択：{mapName}");
         SetText(_overlayMapNameText, mapName);
         RefreshPreview();
@@ -182,10 +219,8 @@ public sealed class CombatMapSelectionView : MonoBehaviour
         if (_previewUnavailableReasonText != null)
         {
             _previewUnavailableReasonText.text = SelectedMap == null
-                ? "マップが登録されていません"
-                : SelectedMap.BakedPreview == null
-                    ? "プレビューが未生成です"
-                    : "マップ変更後にプレビューが再生成されていません";
+                ? "戦場が選ばれていません"
+                : "戦場の地図を表示できません";
         }
 
         RefreshMagicStoneMarkers(hasPreview);
@@ -235,7 +270,32 @@ public sealed class CombatMapSelectionView : MonoBehaviour
         rect.anchorMax = normalized;
         rect.anchoredPosition = Vector2.zero;
         image.color = color;
+        if (image.sprite == null)
+        {
+            image.enabled = false;
+            var crystal = EnsureCrystalMarker(rect);
+            crystal.color = color;
+        }
         image.gameObject.SetActive(true);
+    }
+
+    private static UiOrnamentGraphic EnsureCrystalMarker(RectTransform parent)
+    {
+        Transform existing = parent.Find("Crystal");
+        if (existing != null && existing.TryGetComponent(out UiOrnamentGraphic found)) return found;
+
+        var obj = new GameObject("Crystal", typeof(RectTransform), typeof(UiOrnamentGraphic));
+        var rect = obj.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        var crystal = obj.GetComponent<UiOrnamentGraphic>();
+        crystal.Configure(UiOrnamentGraphic.OrnamentShape.MagicCrystal, new Color(0.02f, 0.03f, 0.06f, 0.96f));
+        crystal.raycastTarget = false;
+        return crystal;
     }
 
     private void RefreshStatus()

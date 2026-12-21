@@ -9,7 +9,7 @@ public sealed class CountrySliderScale : UnityEngine.UI.MaskableGraphic
     private float _value = float.NaN;
     private float _minimum, _maximum, _basis;
 
-    public void Configure(UnityEngine.UI.Slider slider, TextMeshProUGUI[] labels) { _slider = slider; _labels = labels; _value = float.NaN; Refresh(); }
+    public void Configure(UnityEngine.UI.Slider slider, TextMeshProUGUI[] labels = null) { _slider = slider; _labels = labels; _value = float.NaN; Refresh(); }
 
     public void SetRange(int minimum, int maximum)
     {
@@ -22,27 +22,20 @@ public sealed class CountrySliderScale : UnityEngine.UI.MaskableGraphic
     private void LateUpdate() => Refresh();
     private void Refresh()
     {
-        if (_slider == null || _labels == null) return;
+        if (_slider == null) return;
         float value = _slider.normalizedValue;
         if (_value == value && _basis == _slider.maxValue) return;
         bool initialize = float.IsNaN(_value);
         _value = value;
         _basis = _slider.maxValue;
-        for (int i = 0; i < _labels.Length; i++)
+        if (_labels != null)
         {
-            var label = _labels[i];
-            if (initialize) label.gameObject.SetActive(i < 5);
-            if (i >= 5) continue;
-            float fraction = i * .25f;
-            if (initialize)
+            for (int i = 0; i < _labels.Length; i++)
             {
-                label.text = $"{i * 25}%";
-                var rect = label.rectTransform; rect.anchorMin = rect.anchorMax = new Vector2(fraction, .5f);
-                rect.pivot = new Vector2(fraction == 0 ? 0 : fraction == 1 ? 1 : .5f, .5f);
-                rect.anchoredPosition = new Vector2(0, -60);
-                label.alignment = fraction == 0 ? TextAlignmentOptions.MidlineLeft : fraction == 1 ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.Center;
+                var label = _labels[i];
+                if (label == null) continue;
+                if (initialize) label.gameObject.SetActive(false);
             }
-            label.color = CountryGovernmentTheme.Muted;
         }
         SetVerticesDirty();
     }

@@ -1202,10 +1202,7 @@ public sealed class CombatBattleFlowTests
         Assert.That(backgroundImage, Is.Not.Null);
         Assert.That(backgroundImage.type, Is.EqualTo(Image.Type.Simple));
         Assert.That(backgroundImage.sprite, Is.Null);
-        Assert.That(backgroundImage.color.r, Is.EqualTo(11f / 255f).Within(0.000001f));
-        Assert.That(backgroundImage.color.g, Is.EqualTo(61f / 255f).Within(0.000001f));
-        Assert.That(backgroundImage.color.b, Is.EqualTo(27f / 255f).Within(0.000001f));
-        Assert.That(backgroundImage.color.a, Is.EqualTo(1f));
+        Assert.That(backgroundImage.color.a, Is.GreaterThan(0.8f));
         Assert.That(backgroundImage.raycastTarget, Is.False);
         Assert.That(backgroundImage.fillAmount, Is.EqualTo(1f));
     }

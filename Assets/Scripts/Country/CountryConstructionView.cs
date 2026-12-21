@@ -9,7 +9,8 @@ using Center = TMPro.TextAlignmentOptions;
 public sealed class CountryConstructionView : MonoBehaviour
 {
     private const float ListWidth = 580, Gap = 40, BannerHeight = 80, ModeHeight = 96, HeadHeight = BannerHeight + 24 + ModeHeight + 16, RowHeight = 136, RowIcon = 100,
-        HeroIcon = 200, TextLeft = HeroIcon + 64, CostTop = 272, EffectTop = 440, EffectHeight = 96;
+        HeroIcon = 116, TextLeft = HeroIcon + 24, LevelTop = 128, CostTop = 236, CostRowHeight = 84, EffectTop = 436, EffectHeight = 84;
+    private const float InfoSplit = 0.46f, StageGap = 24f;
 
     public struct Change { public string Label, Before, After; }
 
@@ -33,11 +34,13 @@ public sealed class CountryConstructionView : MonoBehaviour
     private Row[] _rows;
     private Order[] _orders;
     private TextMeshProUGUI _noPlan;
-    private TextMeshProUGUI _title, _name, _level, _empty, _role;
+    private TextMeshProUGUI _title, _name, _level, _empty, _role, _previewBadge;
     private TextMeshProUGUI[] _costs;
     private TextMeshProUGUI[] _changeLabels, _changeValues;
     private Image _hero, _heroPlanned;
-    private GameObject _detail;
+    private GameObject _detail, _previewStage, _previewBadgeRoot;
+    private CountryBuildingPreview _preview;
+    private Texture2D _backdropTexture;
 
     public ScrollRect Scroll { get; private set; }
     public RectTransform ModeSlot { get; private set; }
@@ -122,6 +125,8 @@ public sealed class CountryConstructionView : MonoBehaviour
         button.targetGraphic = hit;
         button.transition = Selectable.Transition.None;
         button.onClick.AddListener(() => select());
+        var motion = root.gameObject.AddComponent<UiButtonMotion>();
+        motion.Configure(transparentTarget: true, soundOverride: UiSoundKind.Click);
 
         row.Marker = Kit.Node("Marker", root).gameObject.AddComponent<Image>();
         row.Marker.color = Theme.Accent; row.Marker.raycastTarget = false;
@@ -148,45 +153,168 @@ public sealed class CountryConstructionView : MonoBehaviour
 
     private void BuildDetail(RectTransform root, Sprite[] resources, Sprite hammer)
     {
-        _hero = Icon(Kit.Place(Kit.Node("Symbol", root), new Vector2(0, 1), new Vector2(8, -8), new Vector2(HeroIcon + 16, HeroIcon + 16)), null, HeroIcon);
-        var ribbon = Kit.Slant(root, "Ribbon", Theme.Panel, 28, 0);
-        ribbon.rectTransform.anchorMin = new Vector2(0, 1); ribbon.rectTransform.anchorMax = Vector2.one; ribbon.rectTransform.pivot = new Vector2(.5f, 1);
-        ribbon.rectTransform.offsetMin = new Vector2(TextLeft - 32, -104); ribbon.rectTransform.offsetMax = new Vector2(0, -16);
-        _name = _kit.Label(ribbon.transform, "Name", 52, Theme.Text, Center.MidlineLeft, true);
-        Kit.Fill(_name.rectTransform, 32, 0, 120, 0);
-        _heroPlanned = Icon(Kit.Place(Kit.Node("Planned", ribbon.transform), new Vector2(1, .5f), new Vector2(-24, 0), new Vector2(72, 72)), hammer, 68);
-        _heroPlanned.rectTransform.anchorMin = _heroPlanned.rectTransform.anchorMax = _heroPlanned.rectTransform.pivot = new Vector2(1, .5f);
-        _heroPlanned.rectTransform.anchoredPosition = new Vector2(-24, 0);
-        _level = Text(root, "Level", 64, Theme.AccentText, 120, 104, TextLeft, true);
+        var info = Kit.Node("Info", root);
+        info.anchorMin = Vector2.zero; info.anchorMax = new Vector2(InfoSplit, 1);
+        info.offsetMin = Vector2.zero; info.offsetMax = new Vector2(-StageGap * 0.5f, 0);
 
-        Rule(root, CostTop - 24);
+        _hero = Icon(Kit.Place(Kit.Node("Symbol", info), new Vector2(0, 1), new Vector2(0, -4), new Vector2(HeroIcon + 8, HeroIcon + 8)), null, HeroIcon);
+        var ribbon = Kit.Slant(info, "Ribbon", Theme.Panel, 24, 0);
+        ribbon.rectTransform.anchorMin = new Vector2(0, 1); ribbon.rectTransform.anchorMax = Vector2.one; ribbon.rectTransform.pivot = new Vector2(.5f, 1);
+        ribbon.rectTransform.offsetMin = new Vector2(TextLeft - 12, -104); ribbon.rectTransform.offsetMax = new Vector2(0, -16);
+        _name = _kit.Label(ribbon.transform, "Name", 44, Theme.Text, Center.MidlineLeft, true);
+        _name.enableAutoSizing = true; _name.fontSizeMin = 28; _name.fontSizeMax = 44;
+        _name.overflowMode = TextOverflowModes.Ellipsis;
+        Kit.Fill(_name.rectTransform, 28, 0, 92, 0);
+        _heroPlanned = Icon(Kit.Place(Kit.Node("Planned", ribbon.transform), new Vector2(1, .5f), new Vector2(-16, 0), new Vector2(60, 60)), hammer, 56);
+        _heroPlanned.rectTransform.anchorMin = _heroPlanned.rectTransform.anchorMax = _heroPlanned.rectTransform.pivot = new Vector2(1, .5f);
+        _heroPlanned.rectTransform.anchoredPosition = new Vector2(-16, 0);
+
+        _level = Text(info, "Level", 54, Theme.AccentText, LevelTop, 78, 4, true);
+        _level.enableAutoSizing = true; _level.fontSizeMin = 28; _level.fontSizeMax = 54;
+        _level.overflowMode = TextOverflowModes.Ellipsis;
+
+        Rule(info, CostTop - 18);
         _costs = new TextMeshProUGUI[4];
         for (int i = 0; i < _costs.Length; i++)
         {
-            var cell = Kit.Node("Cost" + i, root);
-            cell.anchorMin = new Vector2(i / 4f, 1); cell.anchorMax = new Vector2((i + 1) / 4f, 1); cell.pivot = new Vector2(.5f, 1);
-            cell.offsetMin = new Vector2(0, -CostTop - 120); cell.offsetMax = new Vector2(0, -CostTop);
-            var mark = Kit.Place(Kit.Node("Icon", cell), new Vector2(0, .5f), new Vector2(8, 0), new Vector2(72, 72));
-            if (i < 3) Icon(mark, resources[i], 68);
+            int col = i % 2, row = i / 2;
+            float top = CostTop + row * CostRowHeight;
+            var cell = Kit.Node("Cost" + i, info);
+            cell.anchorMin = new Vector2(col * 0.5f, 1); cell.anchorMax = new Vector2((col + 1) * 0.5f, 1); cell.pivot = new Vector2(.5f, 1);
+            cell.offsetMin = new Vector2(col == 0 ? 4 : 8, -top - CostRowHeight);
+            cell.offsetMax = new Vector2(col == 0 ? -8 : 0, -top);
+            var mark = Kit.Place(Kit.Node("Icon", cell), new Vector2(0, .5f), new Vector2(0, 0), new Vector2(56, 56));
+            if (i < 3) Icon(mark, resources[i], 52);
             else
             {
                 var clock = mark.gameObject.AddComponent<CountryFacilitySymbol>();
                 clock.raycastTarget = false; clock.SetFacility("工期"); clock.color = Theme.Accent;
             }
-            _costs[i] = _kit.Label(cell, "Value", 52, Theme.Text, Center.MidlineLeft, true);
-            Kit.Fill(_costs[i].rectTransform, 96, 0, 0, 0);
+            _costs[i] = _kit.Label(cell, "Value", 40, Theme.Text, Center.MidlineLeft, true);
+            Kit.Fill(_costs[i].rectTransform, 68, 0, 4, 0);
+            _costs[i].enableAutoSizing = true; _costs[i].fontSizeMin = 22; _costs[i].fontSizeMax = 40;
+            _costs[i].overflowMode = TextOverflowModes.Ellipsis;
         }
-        Rule(root, EffectTop - 24);
+
+        Rule(info, EffectTop - 18);
         _changeLabels = new TextMeshProUGUI[2]; _changeValues = new TextMeshProUGUI[2];
         for (int i = 0; i < _changeLabels.Length; i++)
         {
             float top = EffectTop + i * EffectHeight;
-            _changeLabels[i] = Text(root, "Change" + i, 32, Theme.Muted, top, EffectHeight, 8);
-            _changeValues[i] = Text(root, "Value" + i, 56, Kit.Gain, top, EffectHeight, 420, true);
+            _changeLabels[i] = Text(info, "Change" + i, 30, Theme.Muted, top, EffectHeight, 4);
+            _changeLabels[i].rectTransform.offsetMax = new Vector2(-230, -top);
+            _changeValues[i] = Text(info, "Value" + i, 48, Kit.Gain, top, EffectHeight, 220, true);
+            _changeValues[i].alignment = Center.MidlineRight;
+            _changeValues[i].rectTransform.offsetMax = new Vector2(-8, -top);
         }
-        _role = Text(root, "Role", 34, Theme.Text, EffectTop, EffectHeight * 2, 8);
+        _role = Text(info, "Role", 30, Theme.Text, EffectTop + 8, 220, 4);
         _role.textWrappingMode = TextWrappingModes.Normal;
         _role.alignment = Center.TopLeft;
+
+        BuildPreviewStage(root);
+    }
+
+    private void BuildPreviewStage(RectTransform root)
+    {
+        var stage = Kit.Node("PreviewStage", root);
+        stage.anchorMin = new Vector2(InfoSplit, 0); stage.anchorMax = Vector2.one;
+        stage.offsetMin = new Vector2(StageGap * 0.5f, 8); stage.offsetMax = new Vector2(0, -12);
+        _previewStage = stage.gameObject;
+
+        var border = _kit.Box(stage, "Border", Theme.Line, 22);
+        Kit.Fill(border.rectTransform);
+        border.raycastTarget = false;
+
+        var inner = _kit.Box(stage, "Frame", Theme.Recess, 20);
+        Kit.Fill(inner.rectTransform, 2, 2, 2, 2);
+        inner.raycastTarget = false;
+        inner.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+
+        var backdrop = Kit.Node("Backdrop", inner.transform).gameObject.AddComponent<RawImage>();
+        Kit.Fill(backdrop.rectTransform);
+        _backdropTexture = CreateBackdropTexture();
+        backdrop.texture = _backdropTexture;
+        backdrop.raycastTarget = false;
+
+        var accent = Kit.Node("TopAccent", inner.transform).gameObject.AddComponent<Image>();
+        accent.color = new Color(Theme.Accent.r, Theme.Accent.g, Theme.Accent.b, 0.72f);
+        accent.raycastTarget = false;
+        accent.rectTransform.anchorMin = new Vector2(0.32f, 1); accent.rectTransform.anchorMax = new Vector2(0.68f, 1);
+        accent.rectTransform.offsetMin = new Vector2(0, -3); accent.rectTransform.offsetMax = Vector2.zero;
+
+        var viewRect = Kit.Fill(Kit.Node("ModelView", inner.transform), 4, 4, 4, 4);
+        var raw = viewRect.gameObject.AddComponent<RawImage>();
+        raw.color = Color.white;
+        raw.raycastTarget = true;
+        _preview = viewRect.gameObject.AddComponent<CountryBuildingPreview>();
+
+        var badge = _kit.Box(inner.transform, "LevelBadge", new Color(Theme.Bar.r, Theme.Bar.g, Theme.Bar.b, 0.84f), 14);
+        Kit.Place(badge.rectTransform, new Vector2(0, 1), new Vector2(20, -20), new Vector2(180, 44));
+        badge.raycastTarget = false;
+        _previewBadgeRoot = badge.gameObject;
+        _previewBadge = _kit.Label(badge.transform, "Text", 24, Theme.AccentText, Center.Center, true);
+        Kit.Fill(_previewBadge.rectTransform, 12, 0, 12, 0);
+
+        var hintBg = _kit.Box(inner.transform, "RotateHint", new Color(Theme.Bar.r, Theme.Bar.g, Theme.Bar.b, 0.62f), 14);
+        var hint = Kit.Place(hintBg.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(264, 40));
+        hintBg.raycastTarget = false;
+        var hintText = _kit.Label(hint, "Text", 22, Theme.Muted, Center.Center);
+        Kit.Fill(hintText.rectTransform, 34, 0, 34, 0);
+        hintText.text = "ドラッグで回転";
+        AddChevron(hint, "LeftChevron", new Vector2(0, 0.5f), new Vector2(18, 0), 90f);
+        AddChevron(hint, "RightChevron", new Vector2(1, 0.5f), new Vector2(-18, 0), -90f);
+    }
+
+    private static void AddChevron(RectTransform parent, string name, Vector2 anchor, Vector2 position, float angle)
+    {
+        var node = Kit.Place(Kit.Node(name, parent), anchor, position, new Vector2(14, 10));
+        node.localEulerAngles = new Vector3(0, 0, angle);
+        var glyph = node.gameObject.AddComponent<UiOrnamentGraphic>();
+        glyph.Configure(UiOrnamentGraphic.OrnamentShape.Chevron);
+        glyph.color = new Color(Theme.Accent.r, Theme.Accent.g, Theme.Accent.b, 0.85f);
+        glyph.raycastTarget = false;
+    }
+
+    private static Texture2D CreateBackdropTexture()
+    {
+        const int size = 128;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            hideFlags = HideFlags.DontSave,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        var edge = new Color32(43, 52, 65, 255);
+        var glow = new Color32(94, 112, 134, 255);
+        var warm = new Color32(126, 114, 92, 255);
+        var pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            float v = y / (float)(size - 1);
+            for (int x = 0; x < size; x++)
+            {
+                float u = x / (float)(size - 1);
+                float dx = (u - 0.5f) * 1.9f;
+                float dy = (v - 0.44f) * 1.75f;
+                float radial = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                radial = radial * radial * (3f - 2f * radial);
+                float ground = Mathf.Clamp01(1f - Mathf.Abs(v - 0.24f) / 0.28f) * Mathf.Clamp01(1f - Mathf.Abs(u - 0.5f) / 0.48f);
+                var c = Color.Lerp(edge, glow, radial * 0.85f);
+                c = Color.Lerp(c, warm, ground * 0.22f);
+                c.a = 1f;
+                pixels[y * size + x] = c;
+            }
+        }
+        tex.SetPixels(pixels);
+        tex.Apply(false, true);
+        return tex;
+    }
+
+    private void OnDestroy()
+    {
+        if (_backdropTexture == null) return;
+        if (Application.isPlaying) Destroy(_backdropTexture);
+        else DestroyImmediate(_backdropTexture);
     }
 
     private void Rule(RectTransform root, float top)
@@ -246,7 +374,11 @@ public sealed class CountryConstructionView : MonoBehaviour
         _detail.SetActive(selected >= 0);
         _empty.gameObject.SetActive(selected < 0);
         _empty.text = upgrade ? "強化できる施設はない" : "新築できる施設はない";
-        if (selected < 0) return;
+        if (selected < 0)
+        {
+            _preview?.Show(null);
+            return;
+        }
 
         var facility = data.Facilities[selected];
         bool ordered = draft.IsOrdered(selected);
@@ -256,8 +388,9 @@ public sealed class CountryConstructionView : MonoBehaviour
         _heroPlanned.enabled = ordered;
         string muted = ColorUtility.ToHtmlStringRGBA(Kit.Faint);
         int level = draft.Level(selected);
-        string finish = $"<size=32><color=#{muted}>    {finishMonth}月完成</color></size>";
-        _level.text = (upgrade ? $"<size=40><color=#{muted}>Lv.{level}  →  </color></size>Lv.{level + 1}" : "Lv.1") + finish;
+        int targetLevel = upgrade ? Math.Min(5, level + 1) : 1;
+        string finish = $"<size=28><color=#{muted}>   {finishMonth}月完成</color></size>";
+        _level.text = (upgrade ? $"<size=34><color=#{muted}>Lv.{level}  →  </color></size>Lv.{targetLevel}" : "Lv.1") + finish;
 
         Cost(_costs[0], cost.Money, draft.TreasuryForecast, ordered, muted);
         Cost(_costs[1], cost.Wood, draft.WoodForecast, ordered, muted);
@@ -272,10 +405,18 @@ public sealed class CountryConstructionView : MonoBehaviour
             _changeValues[i].gameObject.SetActive(shown);
             if (!shown) continue;
             _changeLabels[i].text = changes[i].Label;
-            _changeValues[i].text = $"<size=40><color=#{muted}>{changes[i].Before}  →  </color></size>{changes[i].After}";
+            _changeValues[i].text = $"<size=34><color=#{muted}>{changes[i].Before}  →  </color></size>{changes[i].After}";
         }
         _role.gameObject.SetActive(count == 0);
         _role.text = role;
+
+        var previewPrefab = facility.PreviewPrefabFor(targetLevel);
+        bool hasPreview = previewPrefab != null;
+        _previewStage.SetActive(hasPreview);
+        bool multiLevel = facility.PreviewPrefabs != null && facility.PreviewPrefabs.Length > 1;
+        _previewBadgeRoot.SetActive(hasPreview && multiLevel);
+        if (hasPreview && multiLevel) _previewBadge.text = $"Lv.{targetLevel} 外観";
+        _preview.Show(previewPrefab, resetAngle: _preview.CurrentPrefab != previewPrefab);
     }
 
     public string Role => _role.gameObject.activeSelf ? _role.text : "";
@@ -283,7 +424,7 @@ public sealed class CountryConstructionView : MonoBehaviour
     private static void Cost(TextMeshProUGUI label, int cost, int forecast, bool ordered, string muted)
     {
         int owned = ordered ? forecast + cost : forecast;
-        label.text = $"{CountryResourceDisplay.Format(cost)}<size=28><color=#{muted}> / {CountryResourceDisplay.Format(owned)}</color></size>";
+        label.text = $"{CountryResourceDisplay.Format(cost)}<size=60%><color=#{muted}> / {CountryResourceDisplay.Format(owned)}</color></size>";
         label.color = !ordered && cost > forecast ? Kit.Loss : Theme.Text;
     }
 }
