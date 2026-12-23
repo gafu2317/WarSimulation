@@ -125,11 +125,11 @@ public static class CountryMinimapBuilder
                 new Vector2(half.x, -half.y) }.Select(p => center + (Vector2)(rotation * p)).ToArray(), color);
         }
         Polygon(new[] { bounds.min, new Vector2(bounds.xMin, bounds.yMax), bounds.max, new Vector2(bounds.xMax, bounds.yMin) }, new Color32(46, 60, 55, 255));
-        var soil = new Color32(82, 73, 59, 255);
+        var grass = new Color32(76, 91, 62, 255);
         var cobble = new Color32(122, 139, 130, 255);
-        Polygon(plan.wallOutline.Select(p => p.Position).ToArray(), plan.pavedTown ? new Color32(58, 78, 67, 255) : soil);
+        Polygon(plan.wallOutline.Select(p => p.Position).ToArray(), plan.pavedTown ? new Color32(58, 78, 67, 255) : grass);
         var court = plan.pavedTown ? cobble : new Color32(103, 88, 69, 255);
-        foreach (var square in plan.squares)
+        foreach (var square in plan.squares.Where(s => plan.pavedTown || s.name == "市場"))
             if (square.points is { Length: >= 3 }) Polygon(square.points.Select(p => p.Position).ToArray(), court);
             else Rectangle(square, 0, court);
         Segment(new Vector2(bounds.xMin, plan.riverZ), new Vector2(bounds.xMax, plan.riverZ), plan.riverWidth, new Color32(70, 117, 130, 255));

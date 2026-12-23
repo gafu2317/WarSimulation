@@ -19,7 +19,8 @@ public sealed class CountrySettingsPanel : MonoBehaviour
     [SerializeField] private CountryDefensePanel _defense;
     [SerializeField] private UnityEngine.UI.Toggle _raids;
     [SerializeField] private TextMeshProUGUI _raidsLabel;
-    private UnityEngine.UI.Button _monthEnd;
+    private UnityEngine.UI.Button _monthEnd, _enemyFormation;
+    private CountryDevEnemyFormationView _enemyFormationView;
     private CountrySlantGraphic _raidTrack, _raidThumb;
     private float _raidThumbT, _raidThumbTarget;
     private bool _raidAnimated;
@@ -29,6 +30,8 @@ public sealed class CountrySettingsPanel : MonoBehaviour
     private GameObject _returnFocus;
     private bool _cameraInput, _comparisonInput;
     public bool IsOpen => _window.activeSelf;
+    internal bool IsEnemyFormationOpen => _enemyFormationView != null && _enemyFormationView.IsOpen;
+    internal CountryDevEnemyFormationView EnemyFormationView => _enemyFormationView;
 
     private void Awake()
     {
@@ -40,10 +43,16 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         _monthEnd.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
         _monthEnd.onClick.AddListener(AdvanceMonth);
         _monthEnd.GetComponentInChildren<TextMeshProUGUI>().text = "月末に飛ばす";
-        PlaceFooter(_cancelButton, 0, 344);
+        _enemyFormation = Instantiate(_combat, _combat.transform.parent);
+        _enemyFormation.name = "EnemyFormation";
+        _enemyFormation.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+        _enemyFormation.onClick.AddListener(OpenEnemyFormation);
+        _enemyFormation.GetComponentInChildren<TextMeshProUGUI>().text = "敵編成を設定";
+        PlaceFooter(_cancelButton, 0, 200);
         _cancelButton.GetComponentInChildren<TextMeshProUGUI>().text = "閉じる";
-        PlaceFooter(_combat, 368, 344);
-        PlaceFooter(_monthEnd, 736, 344);
+        PlaceFooter(_combat, 216, 272);
+        PlaceFooter(_monthEnd, 504, 272);
+        PlaceFooter(_enemyFormation, 792, 288);
         SetupRaidSwitch();
         _raids.onValueChanged.AddListener(_ => { RefreshRaids(snap: false); UiSoundPlayer.Play(UiSoundKind.Tab); if (_resources != null) _resources.SetRaidsEnabled(_raids.isOn); });
         foreach (var button in new[] { _cancelButton, _close, _dismiss }) button.onClick.AddListener(Close);
@@ -62,14 +71,20 @@ public sealed class CountrySettingsPanel : MonoBehaviour
     private void Start()
     {
         _resources = PlayDataManager.Instance; _date = DateManager.Instance;
-        if (_resources != null && _date != null) return;
-        Debug.LogError("CountrySettingsPanel requires PlayDataManager and DateManager.", this);
-        enabled = false;
+        if (_resources == null || _date == null)
+        {
+            Debug.LogError("CountrySettingsPanel requires PlayDataManager and DateManager.", this);
+            enabled = false;
+            return;
+        }
+        if (CountryDevEnemyTestBattle.ConsumeReopenEditor(out string regionId))
+            OpenEnemyFormation(regionId);
     }
 
     public void Open()
     {
         if (!isActiveAndEnabled || _resources == null || IsOpen) return;
+        _enemyFormationView?.Close(restoreInput: false);
         _expeditions?.Close();
         _defense?.Close();
         _personnel.Close(); _government.Close(); _government.FacilityPopup?.Close(); _date.Pause();
@@ -88,13 +103,77 @@ public sealed class CountrySettingsPanel : MonoBehaviour
         UiSoundPlayer.Play(UiSoundKind.Click);
     }
 
+    internal void OpenEnemyFormation() => OpenEnemyFormation(null);
+
+    internal void OpenEnemyFormation(string regionId)
+    {
+        if (!isActiveAndEnabled || _expeditions == null || _expeditions.WorldData == null || _expeditions.RosterData == null) return;
+        if (!IsOpen && !IsEnemyFormationOpen)
+        {
+            _expeditions.Close();
+            _defense?.Close();
+            _personnel?.Close();
+            _government?.Close();
+            _government?.FacilityPopup?.Close();
+            _date?.Pause();
+            _returnFocus = EventSystem.current?.currentSelectedGameObject;
+            _cameraInput = _government != null && _government.CameraControls != null && _government.CameraControls.InputEnabled;
+            _comparisonInput = _government != null && _government.Comparison != null && _government.Comparison.InputEnabled;
+            if (_government?.CameraControls != null) _government.CameraControls.InputEnabled = false;
+            if (_government?.Comparison != null) _government.Comparison.InputEnabled = false;
+        }
+        _window.SetActive(false);
+        _escape?.Disable();
+        EnsureEnemyFormationView();
+        _enemyFormationView.Open(regionId);
+    }
+
+    private void EnsureEnemyFormationView()
+    {
+        if (_enemyFormationView != null) return;
+        var host = new GameObject("DevEnemyFormation", typeof(RectTransform));
+        host.transform.SetParent(transform, false);
+        CountryUiKit.Fill((RectTransform)host.transform);
+        _enemyFormationView = host.AddComponent<CountryDevEnemyFormationView>();
+        var formation = _expeditions.FormationView;
+        var font = _applyLabel != null ? _applyLabel.font : null;
+        _enemyFormationView.Build(
+            new CountryUiKit(font, formation != null ? formation.Rounded : null),
+            _expeditions.WorldData,
+            _expeditions.RosterData,
+            formation != null ? (System.Func<WeaponKind, Sprite>)formation.WeaponIcon : _ => null,
+            reopenSettings =>
+            {
+                if (reopenSettings) ReopenSettingsFromEnemyFormation();
+                else RestoreInput();
+            });
+    }
+
+    private void ReopenSettingsFromEnemyFormation()
+    {
+        if (_resources == null) return;
+        int[] values = { _resources.Population, _resources.Treasury, _resources.Wood, _resources.Ore };
+        for (int i = 0; i < _fields.Length; i++) _fields[i].SetTextWithoutNotify(values[i].ToString(CultureInfo.InvariantCulture));
+        _raids.SetIsOnWithoutNotify(_resources.RaidsEnabled);
+        RefreshRaids(snap: true);
+        _window.SetActive(true);
+        var canvas = _window.GetComponent<Canvas>(); canvas.overrideSorting = true; canvas.sortingOrder = 60;
+        _escape.Enable(); Validate(); _cancelButton.Select();
+        UiSoundPlayer.Play(UiSoundKind.Click);
+    }
+
     private static void PlaceFooter(UnityEngine.UI.Button button, float left, float width)
     {
         var rect = (RectTransform)button.transform;
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
         rect.anchoredPosition = new Vector2(left, 0); rect.sizeDelta = new Vector2(width, 112);
         var label = button.GetComponentInChildren<TextMeshProUGUI>();
-        label.fontSize = 32;
+        label.fontSize = 28;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 20;
+        label.fontSizeMax = 28;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.overflowMode = TextOverflowModes.Ellipsis;
     }
 
     private void SetupRaidSwitch()
@@ -197,11 +276,22 @@ public sealed class CountrySettingsPanel : MonoBehaviour
 
     public void Close()
     {
-        if (!IsOpen) return;
+        bool hadEnemyView = IsEnemyFormationOpen;
+        if (hadEnemyView) _enemyFormationView.Close(restoreInput: false);
+        if (!IsOpen)
+        {
+            if (hadEnemyView) RestoreInput();
+            return;
+        }
         _window.SetActive(false); _escape?.Disable();
         UiSoundPlayer.Play(UiSoundKind.Cancel);
-        if (_government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
-        if (_government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;
+        RestoreInput();
+    }
+
+    private void RestoreInput()
+    {
+        if (_government != null && _government.CameraControls != null) _government.CameraControls.InputEnabled = _cameraInput;
+        if (_government != null && _government.Comparison != null) _government.Comparison.InputEnabled = _comparisonInput;
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(_returnFocus != null && _returnFocus.activeInHierarchy ? _returnFocus : null);
     }
 
@@ -210,6 +300,7 @@ public sealed class CountrySettingsPanel : MonoBehaviour
     {
         _open?.onClick.RemoveListener(Open);
         _combat?.onClick.RemoveListener(PlaytestSceneNavigation.OpenCombat);
+        _enemyFormation?.onClick.RemoveListener(OpenEnemyFormation);
         _escape?.Dispose();
     }
 }

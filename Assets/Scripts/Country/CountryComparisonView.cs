@@ -48,8 +48,7 @@ public class CountryComparisonView : MonoBehaviour
         scenePipeline = Instantiate(source);
         scenePipeline.name = source.name + " (Country)";
         scenePipeline.hideFlags = HideFlags.HideAndDontSave;
-        scenePipeline.shadowDistance = 300;
-        scenePipeline.shadowCascadeCount = 2;
+        scenePipeline.shadowCascadeCount = 1;
         scenePipeline.mainLightShadowmapResolution = 2048;
         scenePipeline.renderScale = 1;
         QualitySettings.renderPipeline = scenePipeline;
@@ -58,6 +57,13 @@ public class CountryComparisonView : MonoBehaviour
     void Start()
     {
         if (Application.isPlaying) ShowInitialView();
+    }
+
+    void LateUpdate()
+    {
+        // Twice the distance to the ground at the screen centre reaches the far edge of the view, so one cascade stays sharp at any zoom.
+        if (scenePipeline != null)
+            scenePipeline.shadowDistance = 2 * CountryCameraController.GroundDistance(viewCamera.transform);
     }
 
     void OnDisable()

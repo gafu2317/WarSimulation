@@ -27,6 +27,7 @@
 | 役割の無い4建物（演芸館・中庭館・舞踏館・仮面のサロン） | `generate_fantasy_nightlife_buildings.py` |
 | 道・境界・生活小物34種類 | `generate_fantasy_town_props.py` |
 | 環境素材の比較セット | `generate_environment_models.py` |
+| 街の木5樹種（`Art/TownTrees/`） | `generate_town_trees.py` |
 | 自然な樹木・岩のバリエーション | `generate_natural_tree_variants.py` / `generate_natural_rock_variants.py` |
 
 ## 削除すると影響する依存関係

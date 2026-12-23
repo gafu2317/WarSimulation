@@ -1,660 +1,957 @@
 {
   "blender": "5.0.0",
   "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
+  "generator": "Tools/Blender/GrandStudyV2/export_unity.py",
   "materials": [
     {
-      "name": "Aged bronze",
+      "name": "AgedBronze",
       "base_color": [
-        0.1599999964237213,
-        0.10499999672174454,
-        0.052000001072883606,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
-      "metallic": 0.8299999833106995,
-      "roughness": 0.38999998569488525,
-      "alpha": 1.0
-    },
-    {
-      "name": "Back leather",
-      "base_color": [
-        0.02500000037252903,
-        0.010999999940395355,
-        0.00800000037997961,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.6800000071525574,
+      "metallic": 0.82,
+      "roughness": 0.42,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_back_leather_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_back_leather_mask.png"
+      "normal_scale": 0.6,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/aged_bronze_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/aged_bronze_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/aged_bronze_mask.png"
     },
     {
-      "name": "Black",
+      "name": "BackLeather",
       "base_color": [
-        0.014000000432133675,
-        0.017999999225139618,
-        0.01899999938905239,
-        1.0
-      ],
-      "metallic": 0.20000000298023224,
-      "roughness": 0.3199999928474426,
-      "alpha": 1.0
-    },
-    {
-      "name": "Black book",
-      "base_color": [
-        0.019999999552965164,
-        0.01899999938905239,
-        0.014999999664723873,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7799999713897705,
-      "alpha": 1.0
+      "roughness": 0.54,
+      "alpha": 1.0,
+      "normal_scale": 0.9,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/back_leather_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/back_leather_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/back_leather_mask.png"
     },
     {
-      "name": "Blue book",
+      "name": "BlackMetal",
       "base_color": [
-        0.023000000044703484,
-        0.06800000369548798,
-        0.10000000149011612,
+        0.03,
+        0.032,
+        0.035,
+        1.0
+      ],
+      "metallic": 0.55,
+      "roughness": 0.36,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false
+    },
+    {
+      "name": "BookOpenPage",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.550000011920929,
-      "alpha": 1.0
+      "roughness": 0.88,
+      "alpha": 1.0,
+      "normal_scale": 0.6,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/book_open_page_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/book_open_page_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/book_open_page_mask.png"
+    },
+    {
+      "name": "BooksAtlas",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.64,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/books_atlas_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/books_atlas_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/books_atlas_mask.png"
     },
     {
       "name": "Brass",
       "base_color": [
-        0.33000001311302185,
-        0.2199999988079071,
-        0.09000000357627869,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
-      "metallic": 1.0,
-      "roughness": 0.3499999940395355,
+      "metallic": 0.88,
+      "roughness": 0.3,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_brass_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_brass_mask.png"
+      "normal_scale": 0.5,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/brass_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/brass_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/brass_mask.png"
+    },
+    {
+      "name": "BrassDark",
+      "base_color": [
+        0.95,
+        0.84,
+        0.64,
+        1.0
+      ],
+      "metallic": 0.86,
+      "roughness": 0.34,
+      "alpha": 1.0,
+      "normal_scale": 0.5,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/aged_bronze_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/aged_bronze_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/aged_bronze_mask.png"
     },
     {
       "name": "Brocade",
       "base_color": [
-        0.4000000059604645,
-        0.30000001192092896,
-        0.12999999523162842,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7799999713897705,
+      "roughness": 0.72,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_brocade_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_brocade_mask.png"
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/brocade_cushion_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/brocade_cushion_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/brocade_cushion_mask.png"
     },
     {
-      "name": "Brown book",
+      "name": "ChessBoard",
       "base_color": [
-        0.09000000357627869,
-        0.027000000700354576,
-        0.012000000104308128,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7799999713897705,
-      "alpha": 1.0
-    },
-    {
-      "name": "Burgundy book",
-      "base_color": [
-        0.10999999940395355,
-        0.013000000268220901,
-        0.019999999552965164,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.7799999713897705,
-      "alpha": 1.0
-    },
-    {
-      "name": "Carved ivory stone",
-      "base_color": [
-        0.6100000143051147,
-        0.5699999928474426,
-        0.4699999988079071,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.4000000059604645,
-      "alpha": 1.0
-    },
-    {
-      "name": "Cream",
-      "base_color": [
-        0.7200000286102295,
-        0.6499999761581421,
-        0.46000000834465027,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.7200000286102295,
-      "alpha": 1.0
-    },
-    {
-      "name": "Croton burgundy",
-      "base_color": [
-        0.1599999964237213,
-        0.029999999329447746,
-        0.007000000216066837,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.4099999964237213,
-      "alpha": 1.0
-    },
-    {
-      "name": "Croton green",
-      "base_color": [
-        0.035999998450279236,
-        0.07500000298023224,
-        0.013000000268220901,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.4099999964237213,
-      "alpha": 1.0
-    },
-    {
-      "name": "Curtain blue",
-      "base_color": [
-        0.03700000047683716,
-        0.041999999433755875,
-        0.04899999871850014,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.8199999928474426,
+      "roughness": 0.26,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_curtain_blue_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_curtain_blue_mask.png"
+      "normal_scale": 0.8,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/chess_board_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/chess_board_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/chess_board_mask.png"
     },
     {
-      "name": "Dark wood",
+      "name": "ClockFace",
       "base_color": [
-        0.017999999225139618,
-        0.012000000104308128,
-        0.008999999612569809,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.4000000059604645,
+      "roughness": 0.28,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_dark_wood_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_dark_wood_mask.png"
+      "normal_scale": 0.5,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/clock_face_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/clock_face_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/clock_face_mask.png"
     },
     {
-      "name": "Ficus deep",
+      "name": "CreamPiece",
       "base_color": [
-        0.02500000037252903,
-        0.09200000017881393,
-        0.017000000923871994,
+        0.86,
+        0.8,
+        0.66,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.4099999964237213,
-      "alpha": 1.0
+      "roughness": 0.28,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false
     },
     {
-      "name": "Ficus young",
+      "name": "Crystal",
       "base_color": [
-        0.06300000101327896,
-        0.17000000178813934,
-        0.027000000700354576,
+        0.92,
+        0.95,
+        0.98,
+        0.55
+      ],
+      "metallic": 0.0,
+      "roughness": 0.08,
+      "alpha": 0.55,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": true,
+      "double_sided": true
+    },
+    {
+      "name": "CurtainBlue",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.4099999964237213,
-      "alpha": 1.0
+      "roughness": 0.8,
+      "alpha": 1.0,
+      "normal_scale": 0.9,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/curtain_blue_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/curtain_blue_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/curtain_blue_mask.png"
     },
     {
-      "name": "Green book",
+      "name": "DarkWood",
       "base_color": [
-        0.035999998450279236,
-        0.09000000357627869,
-        0.061000000685453415,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.550000011920929,
-      "alpha": 1.0
+      "roughness": 0.38,
+      "alpha": 1.0,
+      "normal_scale": 0.85,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/dark_wood_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/dark_wood_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/dark_wood_mask.png"
     },
     {
-      "name": "Ink",
+      "name": "DeepGreenStem",
       "base_color": [
-        0.054999999701976776,
-        0.03400000184774399,
-        0.02199999988079071,
+        0.045,
+        0.14,
+        0.038,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.8999999761581421,
-      "alpha": 1.0
+      "roughness": 0.52,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false
     },
     {
-      "name": "Ivory glazed planter",
+      "name": "FloorOak",
       "base_color": [
-        0.4300000071525574,
-        0.38999998569488525,
-        0.2800000011920929,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.27000001072883606,
-      "alpha": 1.0
+      "roughness": 0.48,
+      "alpha": 1.0,
+      "normal_scale": 1.1,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/floor_oak_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/floor_oak_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/floor_oak_mask.png"
     },
     {
-      "name": "Land",
+      "name": "FrameGilt",
       "base_color": [
-        0.49000000953674316,
-        0.3799999952316284,
-        0.20000000298023224,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.800000011920929,
-      "alpha": 1.0
+      "roughness": 0.34,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/picture_frame_gilt_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/picture_frame_gilt_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/picture_frame_gilt_mask.png"
+    },
+    {
+      "name": "GlobeMap",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.32,
+      "alpha": 1.0,
+      "normal_scale": 0.6,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/globe_map_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/globe_map_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/globe_map_mask.png"
+    },
+    {
+      "name": "InkDark",
+      "base_color": [
+        0.05,
+        0.038,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false
+    },
+    {
+      "name": "LaceDoily",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "alpha": 1.0,
+      "normal_scale": 0.8,
+      "wrap": "clamp",
+      "alpha_clip": true,
+      "transparent": false,
+      "double_sided": true,
+      "base_texture": "Assets/Models/GrandStudy/Textures/lace_doily_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/lace_doily_normal.png"
+    },
+    {
+      "name": "LeafCroton",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/leaf_croton_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/leaf_croton_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/leaf_croton_mask.png"
+    },
+    {
+      "name": "LeafFicus",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.38,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/leaf_ficus_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/leaf_ficus_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/leaf_ficus_mask.png"
+    },
+    {
+      "name": "LeafPalm",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.42,
+      "alpha": 1.0,
+      "normal_scale": 0.9,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/leaf_palm_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/leaf_palm_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/leaf_palm_mask.png"
     },
     {
       "name": "Leather",
       "base_color": [
-        0.029999999329447746,
-        0.013000000268220901,
-        0.008999999612569809,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.4300000071525574,
+      "roughness": 0.42,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_leather_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_leather_mask.png"
+      "normal_scale": 0.95,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/leather_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/leather_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/leather_mask.png"
     },
     {
-      "name": "Oak plank amber",
+      "name": "Letter",
       "base_color": [
-        0.47999998927116394,
-        0.36000001430511475,
-        0.2199999988079071,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7200000286102295,
-      "alpha": 1.0
+      "roughness": 0.88,
+      "alpha": 1.0,
+      "normal_scale": 0.7,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/letter_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/letter_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/letter_mask.png"
     },
     {
-      "name": "Oak plank honey",
+      "name": "Marble",
       "base_color": [
-        0.6200000047683716,
-        0.5,
-        0.3400000035762787,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7200000286102295,
-      "alpha": 1.0
+      "roughness": 0.3,
+      "alpha": 1.0,
+      "normal_scale": 0.5,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/marble_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/marble_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/marble_mask.png"
     },
     {
-      "name": "Oak plank light",
+      "name": "Newspaper",
       "base_color": [
-        0.8399999737739563,
-        0.7599999904632568,
-        0.6200000047683716,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7200000286102295,
-      "alpha": 1.0
+      "roughness": 0.9,
+      "alpha": 1.0,
+      "normal_scale": 0.5,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/newspaper_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/newspaper_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/newspaper_mask.png"
     },
     {
-      "name": "Oak plank pale",
+      "name": "PaintingLandscape",
       "base_color": [
-        0.7200000286102295,
-        0.6399999856948853,
-        0.5,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7200000286102295,
-      "alpha": 1.0
+      "roughness": 0.42,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/landscape.png"
     },
     {
-      "name": "Oak seam",
+      "name": "PaintingPortrait",
       "base_color": [
-        0.1599999964237213,
-        0.10999999940395355,
-        0.07000000029802322,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7200000286102295,
-      "alpha": 1.0
+      "roughness": 0.42,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/portrait.png"
     },
     {
-      "name": "Ochre book",
+      "name": "PhoneDial",
       "base_color": [
-        0.18000000715255737,
-        0.10000000149011612,
-        0.03500000014901161,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7799999713897705,
-      "alpha": 1.0
-    },
-    {
-      "name": "Opal glass",
-      "base_color": [
-        0.7200000286102295,
-        0.6499999761581421,
-        0.4300000071525574,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.23999999463558197,
-      "alpha": 1.0
-    },
-    {
-      "name": "Palm jade",
-      "base_color": [
-        0.02800000086426735,
-        0.11999999731779099,
-        0.03400000184774399,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.4099999964237213,
-      "alpha": 1.0
-    },
-    {
-      "name": "Palm olive",
-      "base_color": [
-        0.07999999821186066,
-        0.1599999964237213,
-        0.02500000037252903,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.4099999964237213,
-      "alpha": 1.0
-    },
-    {
-      "name": "Paper",
-      "base_color": [
-        0.7300000190734863,
-        0.6399999856948853,
-        0.4300000071525574,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.8500000238418579,
-      "alpha": 1.0
-    },
-    {
-      "name": "Parchment book",
-      "base_color": [
-        0.36000001430511475,
-        0.27000001072883606,
-        0.14000000059604645,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.7799999713897705,
-      "alpha": 1.0
-    },
-    {
-      "name": "Photo_Frame oil on canvas",
-      "base_color": [
-        0.30000001192092896,
-        0.25,
-        0.17000000178813934,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.47999998927116394,
-      "alpha": 1.0
-    },
-    {
-      "name": "Picture_Landscape oil on canvas",
-      "base_color": [
-        0.30000001192092896,
-        0.25,
-        0.17000000178813934,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.47999998927116394,
-      "alpha": 1.0
-    },
-    {
-      "name": "Picture_Portrait oil on canvas",
-      "base_color": [
-        0.30000001192092896,
-        0.25,
-        0.17000000178813934,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.47999998927116394,
-      "alpha": 1.0
+      "roughness": 0.3,
+      "alpha": 1.0,
+      "normal_scale": 0.8,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/phone_dial_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/phone_dial_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/phone_dial_mask.png"
     },
     {
       "name": "Piping",
       "base_color": [
-        0.06499999761581421,
-        0.032999999821186066,
-        0.008999999612569809,
+        0.55,
+        0.42,
+        0.25,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.7200000286102295,
+      "roughness": 0.52,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_piping_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_piping_mask.png"
+      "normal_scale": 0.6,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/leather_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/leather_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/leather_mask.png"
     },
     {
-      "name": "Plant bark",
+      "name": "PlantBark",
       "base_color": [
-        0.07100000232458115,
-        0.03999999910593033,
-        0.017000000923871994,
+        0.82,
+        0.72,
+        0.58,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.800000011920929,
-      "alpha": 1.0
+      "roughness": 0.82,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/dark_wood_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/dark_wood_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/dark_wood_mask.png"
+    },
+    {
+      "name": "PlanterIvory",
+      "base_color": [
+        0.94,
+        0.91,
+        0.84,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.24,
+      "alpha": 1.0,
+      "normal_scale": 0.35,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/marble_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/marble_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/marble_mask.png"
     },
     {
       "name": "Plaster",
       "base_color": [
-        0.6600000262260437,
-        0.6200000047683716,
-        0.47999998927116394,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.8999999761581421,
-      "alpha": 1.0
+      "roughness": 0.86,
+      "alpha": 1.0,
+      "normal_scale": 0.7,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/plaster_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/plaster_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/plaster_mask.png"
     },
     {
       "name": "Porcelain",
       "base_color": [
-        0.8199999928474426,
-        0.7900000214576721,
-        0.6700000166893005,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.23000000417232513,
-      "alpha": 1.0
-    },
-    {
-      "name": "Potting soil",
-      "base_color": [
-        0.023000000044703484,
-        0.014000000432133675,
-        0.007000000216066837,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.949999988079071,
-      "alpha": 1.0
-    },
-    {
-      "name": "Red book",
-      "base_color": [
-        0.20000000298023224,
-        0.026000000536441803,
-        0.019999999552965164,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.550000011920929,
-      "alpha": 1.0
-    },
-    {
-      "name": "Red velvet",
-      "base_color": [
-        0.14000000059604645,
-        0.006000000052154064,
-        0.012000000104308128,
-        1.0
-      ],
-      "metallic": 0.0,
-      "roughness": 0.75,
+      "roughness": 0.18,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_red_velvet_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_red_velvet_mask.png"
+      "normal_scale": 0.5,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/porcelain_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/porcelain_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/porcelain_mask.png"
     },
     {
-      "name": "Rose edges",
+      "name": "PorcelainPlain",
       "base_color": [
-        0.4300000071525574,
-        0.026000000536441803,
-        0.02199999988079071,
+        0.9,
+        0.88,
+        0.82,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.5699999928474426,
-      "alpha": 1.0
+      "roughness": 0.18,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false
     },
     {
-      "name": "Rose velvet",
+      "name": "RecordDisc",
       "base_color": [
-        0.3199999928474426,
-        0.014000000432133675,
-        0.017999999225139618,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.5699999928474426,
-      "alpha": 1.0
+      "roughness": 0.22,
+      "alpha": 1.0,
+      "normal_scale": 0.9,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/record_disc_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/record_disc_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/record_disc_mask.png"
     },
     {
-      "name": "Rose wine",
+      "name": "RedVelvet",
       "base_color": [
-        0.20999999344348907,
-        0.004999999888241291,
-        0.012000000104308128,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.5699999928474426,
-      "alpha": 1.0
+      "roughness": 0.78,
+      "alpha": 1.0,
+      "normal_scale": 0.85,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/red_velvet_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/red_velvet_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/red_velvet_mask.png"
     },
     {
-      "name": "Rug",
+      "name": "RosePetal",
       "base_color": [
-        0.1899999976158142,
-        0.06700000166893005,
-        0.03500000014901161,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.949999988079071,
-      "alpha": 1.0
+      "roughness": 0.62,
+      "alpha": 1.0,
+      "normal_scale": 0.7,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/rose_petal_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/rose_petal_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/rose_petal_mask.png"
     },
     {
-      "name": "Rug dark",
+      "name": "RugLarge",
       "base_color": [
-        0.026000000536441803,
-        0.04699999839067459,
-        0.041999999433755875,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.949999988079071,
-      "alpha": 1.0
+      "roughness": 0.9,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/rug_large_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/rug_large_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/rug_large_mask.png"
     },
     {
-      "name": "Sea",
+      "name": "RugRunner",
       "base_color": [
-        0.10999999940395355,
-        0.18000000715255737,
-        0.1899999976158142,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.699999988079071,
-      "alpha": 1.0
+      "roughness": 0.9,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "clamp",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/rug_runner_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/rug_runner_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/rug_runner_mask.png"
     },
     {
-      "name": "Sheer",
+      "name": "ShadeLinen",
       "base_color": [
-        0.7400000095367432,
-        0.6899999976158142,
-        0.550000011920929,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.949999988079071,
-      "alpha": 1.0
+      "roughness": 0.82,
+      "alpha": 1.0,
+      "normal_scale": 0.9,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": true,
+      "base_texture": "Assets/Models/GrandStudy/Textures/shade_linen_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/shade_linen_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/shade_linen_mask.png"
+    },
+    {
+      "name": "SheerLace",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "alpha": 1.0,
+      "normal_scale": 0.6,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": true,
+      "double_sided": true,
+      "base_texture": "Assets/Models/GrandStudy/Textures/sheer_lace_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/sheer_lace_normal.png"
+    },
+    {
+      "name": "Soil",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "alpha": 1.0,
+      "normal_scale": 1.1,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/soil_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/soil_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/soil_mask.png"
+    },
+    {
+      "name": "StainedGlass",
+      "base_color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.26,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": true,
+      "base_texture": "Assets/Models/GrandStudy/Textures/stained_glass_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/stained_glass_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/stained_glass_mask.png"
     },
     {
       "name": "Wallpaper",
       "base_color": [
-        0.3199999928474426,
-        0.3499999940395355,
-        0.2199999988079071,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.8999999761581421,
-      "alpha": 1.0
+      "roughness": 0.86,
+      "alpha": 1.0,
+      "normal_scale": 0.75,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/wallpaper_damask_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/wallpaper_damask_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/wallpaper_damask_mask.png"
     },
     {
       "name": "Walnut",
       "base_color": [
-        0.04100000113248825,
-        0.013000000268220901,
-        0.006000000052154064,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.3400000035762787,
+      "roughness": 0.34,
       "alpha": 1.0,
-      "base_texture": "Assets/Models/GrandStudy/Textures/grandstudy_walnut_base.png",
-      "mask_texture": "Assets/Models/GrandStudy/Textures/grandstudy_walnut_mask.png"
+      "normal_scale": 0.85,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false,
+      "base_texture": "Assets/Models/GrandStudy/Textures/walnut_base.png",
+      "normal_texture": "Assets/Models/GrandStudy/Textures/walnut_normal.png",
+      "mask_texture": "Assets/Models/GrandStudy/Textures/walnut_mask.png"
     },
     {
-      "name": "Window glass",
+      "name": "WaxCandle",
       "base_color": [
-        0.6100000143051147,
-        0.75,
-        0.7799999713897705,
+        0.9,
+        0.85,
+        0.72,
         1.0
       ],
       "metallic": 0.0,
-      "roughness": 0.1599999964237213,
-      "alpha": 0.30000001192092896
+      "roughness": 0.52,
+      "alpha": 1.0,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": false,
+      "double_sided": false
+    },
+    {
+      "name": "WindowGlass",
+      "base_color": [
+        0.74,
+        0.83,
+        0.86,
+        0.14
+      ],
+      "metallic": 0.0,
+      "roughness": 0.08,
+      "alpha": 0.14,
+      "normal_scale": 1.0,
+      "wrap": "repeat",
+      "alpha_clip": false,
+      "transparent": true,
+      "double_sided": true
     }
   ],
   "models": [
@@ -663,23 +960,24 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Armchair_Leather.fbx",
-      "parts": 24,
-      "triangles": 23548,
+      "parts": 6,
+      "triangles": 7024,
       "minimum": [
-        -0.51500004529953,
-        -0.43500009179115295,
+        -0.4798724055290222,
+        -0.446961373090744,
         0.0
       ],
       "maximum": [
-        0.51500004529953,
-        0.4449999928474426,
-        1.1624870300292969
+        0.4798724055290222,
+        0.4495387077331543,
+        1.3297948837280273
       ],
       "materials": [
-        "Back leather",
+        "BackLeather",
+        "Brass",
+        "BrassDark",
         "Brocade",
         "Leather",
-        "Piping",
         "Walnut"
       ]
     },
@@ -688,21 +986,21 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Bird_Sculpture.fbx",
-      "parts": 33,
-      "triangles": 33270,
+      "parts": 2,
+      "triangles": 2932,
       "minimum": [
-        -0.09600000083446503,
-        -0.15399999916553497,
+        -0.0949999988079071,
+        -0.15612562000751495,
         0.0
       ],
       "maximum": [
-        0.09600000083446503,
-        0.13500000536441803,
-        0.4180000126361847
+        0.0949999988079071,
+        0.1469336897134781,
+        0.42000001668930054
       ],
       "materials": [
-        "Aged bronze",
-        "Dark wood"
+        "AgedBronze",
+        "DarkWood"
       ]
     },
     {
@@ -710,23 +1008,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Closed.fbx",
-      "parts": 10,
-      "triangles": 120,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.03400000184774399,
+        -0.0949999988079071,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.03400000184774399,
+        0.0949999988079071,
+        0.27000001072883606
       ],
       "materials": [
-        "Brass",
-        "Brown book",
-        "Paper",
-        "Red book"
+        "BooksAtlas"
       ]
     },
     {
@@ -734,22 +1029,22 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Open.fbx",
-      "parts": 35,
-      "triangles": 532,
+      "parts": 3,
+      "triangles": 752,
       "minimum": [
         -0.20999999344348907,
-        -0.14000000059604645,
+        -0.17800000309944153,
         0.0
       ],
       "maximum": [
         0.20999999344348907,
-        0.14000000059604645,
-        0.04800000041723251
+        0.14249999821186066,
+        0.0499800369143486
       ],
       "materials": [
-        "Ink",
-        "Paper",
-        "Red book"
+        "BookOpenPage",
+        "DarkWood",
+        "RedVelvet"
       ]
     },
     {
@@ -757,22 +1052,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Stack.fbx",
-      "parts": 9,
-      "triangles": 108,
+      "parts": 1,
+      "triangles": 36,
       "minimum": [
-        -0.1550000011920929,
-        -0.10999999940395355,
-        0.003000000026077032
+        -0.14000000059604645,
+        -0.1075037270784378,
+        0.0
       ],
       "maximum": [
-        0.1550000011920929,
-        0.10999999940395355,
-        0.1889999955892563
+        0.14000000059604645,
+        0.1075037270784378,
+        0.13100001215934753
       ],
       "materials": [
-        "Green book",
-        "Paper",
-        "Red book"
+        "BooksAtlas"
       ]
     },
     {
@@ -780,23 +1073,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_01.fbx",
-      "parts": 10,
-      "triangles": 120,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.017999999225139618,
+        -0.08749999850988388,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.017999999225139618,
+        0.08749999850988388,
+        0.23999999463558197
       ],
       "materials": [
-        "Brass",
-        "Brown book",
-        "Paper",
-        "Red book"
+        "BooksAtlas"
       ]
     },
     {
@@ -804,23 +1094,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_02.fbx",
-      "parts": 14,
-      "triangles": 272,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.02500000037252903,
+        -0.09849999845027924,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.02500000037252903,
+        0.09849999845027924,
+        0.2720000147819519
       ],
       "materials": [
-        "Blue book",
-        "Brass",
-        "Brown book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -828,22 +1115,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_03.fbx",
-      "parts": 8,
-      "triangles": 96,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.03200000151991844,
+        -0.10949999839067459,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.03200000151991844,
+        0.10949999839067459,
+        0.30399999022483826
       ],
       "materials": [
-        "Brass",
-        "Green book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -851,23 +1136,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_04.fbx",
-      "parts": 10,
-      "triangles": 120,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.039000000804662704,
+        -0.08749999850988388,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.039000000804662704,
+        0.08749999850988388,
+        0.335999995470047
       ],
       "materials": [
-        "Brass",
-        "Brown book",
-        "Ochre book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -875,23 +1157,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_05.fbx",
-      "parts": 14,
-      "triangles": 272,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.017999999225139618,
+        -0.09849999845027924,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.017999999225139618,
+        0.09849999845027924,
+        0.36800000071525574
       ],
       "materials": [
-        "Black book",
-        "Brass",
-        "Brown book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -899,22 +1178,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_06.fbx",
-      "parts": 8,
-      "triangles": 96,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.02500000037252903,
+        -0.10949999839067459,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.02500000037252903,
+        0.10949999839067459,
+        0.23999999463558197
       ],
       "materials": [
-        "Black book",
-        "Brass",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -922,23 +1199,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_07.fbx",
-      "parts": 10,
-      "triangles": 120,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.03200000151991844,
+        -0.08749999850988388,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.03200000151991844,
+        0.08749999850988388,
+        0.2720000147819519
       ],
       "materials": [
-        "Brass",
-        "Brown book",
-        "Paper",
-        "Parchment book"
+        "BooksAtlas"
       ]
     },
     {
@@ -946,23 +1220,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_08.fbx",
-      "parts": 14,
-      "triangles": 272,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.039000000804662704,
+        -0.09849999845027924,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.039000000804662704,
+        0.09849999845027924,
+        0.30399999022483826
       ],
       "materials": [
-        "Brass",
-        "Brown book",
-        "Burgundy book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -970,22 +1241,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_09.fbx",
-      "parts": 8,
-      "triangles": 96,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.017999999225139618,
+        -0.10949999839067459,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.017999999225139618,
+        0.10949999839067459,
+        0.335999995470047
       ],
       "materials": [
-        "Brass",
-        "Paper",
-        "Red book"
+        "BooksAtlas"
       ]
     },
     {
@@ -993,23 +1262,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_10.fbx",
-      "parts": 10,
-      "triangles": 120,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.02500000037252903,
+        -0.08749999850988388,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.02500000037252903,
+        0.08749999850988388,
+        0.36800000071525574
       ],
       "materials": [
-        "Blue book",
-        "Brass",
-        "Brown book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -1017,23 +1283,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_11.fbx",
-      "parts": 14,
-      "triangles": 272,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.03200000151991844,
+        -0.09849999845027924,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.03200000151991844,
+        0.09849999845027924,
+        0.23999999463558197
       ],
       "materials": [
-        "Brass",
-        "Brown book",
-        "Green book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -1041,22 +1304,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Book_Variant_12.fbx",
-      "parts": 8,
-      "triangles": 96,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -0.039000000804662704,
+        -0.10949999839067459,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        0.039000000804662704,
+        0.10949999839067459,
+        0.2720000147819519
       ],
       "materials": [
-        "Brass",
-        "Ochre book",
-        "Paper"
+        "BooksAtlas"
       ]
     },
     {
@@ -1064,30 +1325,22 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Bookcase_Filled.fbx",
-      "parts": 959,
-      "triangles": 15432,
+      "parts": 4,
+      "triangles": 2896,
       "minimum": [
         -1.25,
-        -0.2979999780654907,
+        -0.27699998021125793,
         0.0
       ],
       "maximum": [
         1.25,
-        0.2549999952316284,
-        2.8499999046325684
+        0.25999999046325684,
+        2.8500001430511475
       ],
       "materials": [
-        "Black book",
-        "Blue book",
+        "BooksAtlas",
         "Brass",
-        "Brown book",
-        "Burgundy book",
-        "Dark wood",
-        "Green book",
-        "Ochre book",
-        "Paper",
-        "Parchment book",
-        "Red book",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1096,20 +1349,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Bust_Sculpture.fbx",
-      "parts": 57,
-      "triangles": 927972,
+      "parts": 1,
+      "triangles": 3040,
       "minimum": [
-        -0.10073854774236679,
-        -0.07199999690055847,
+        -0.10999999940395355,
+        -0.10400000214576721,
         0.0
       ],
       "maximum": [
-        0.10073855519294739,
-        0.07199999690055847,
-        0.3894444406032562
+        0.10999999940395355,
+        0.10400000214576721,
+        0.3879999816417694
       ],
       "materials": [
-        "Carved ivory stone"
+        "Marble"
       ]
     },
     {
@@ -1117,22 +1370,22 @@
       "asset_type": "Lighting",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Candelabra.fbx",
-      "parts": 13,
-      "triangles": 1984,
+      "parts": 3,
+      "triangles": 1360,
       "minimum": [
-        -0.19300000369548798,
-        -0.09000000357627869,
+        -0.1850000023841858,
+        -0.08799999952316284,
         0.0
       ],
       "maximum": [
-        0.19300000369548798,
-        0.09000000357627869,
-        0.4860000014305115
+        0.1850000023841858,
+        0.08799999952316284,
+        0.5130000114440918
       ],
       "materials": [
-        "Black",
+        "BlackMetal",
         "Brass",
-        "Cream"
+        "WaxCandle"
       ]
     },
     {
@@ -1140,8 +1393,8 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Ceiling_Coffer_2m.fbx",
-      "parts": 6,
-      "triangles": 124,
+      "parts": 4,
+      "triangles": 412,
       "minimum": [
         -1.0,
         -1.0,
@@ -1150,12 +1403,13 @@
       "maximum": [
         1.0,
         1.0,
-        0.07000000029802322
+        0.07999999821186066
       ],
       "materials": [
         "Brass",
-        "Dark wood",
-        "Plaster"
+        "DarkWood",
+        "Plaster",
+        "Walnut"
       ]
     },
     {
@@ -1163,20 +1417,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Chair_Arms.fbx",
-      "parts": 16,
-      "triangles": 1976,
+      "parts": 3,
+      "triangles": 5560,
       "minimum": [
-        -0.30799999833106995,
-        -0.2750000059604645,
-        0.0
+        -0.29199665784835815,
+        -0.24092896282672882,
+        -0.00226994720287621
       ],
       "maximum": [
-        0.30799999833106995,
-        0.32337939739227295,
-        1.1366816759109497
+        0.29199665784835815,
+        0.3109971284866333,
+        1.1629971265792847
       ],
       "materials": [
-        "Red velvet",
+        "Brass",
+        "RedVelvet",
         "Walnut"
       ]
     },
@@ -1185,20 +1440,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Chair_Red.fbx",
-      "parts": 12,
-      "triangles": 1888,
+      "parts": 3,
+      "triangles": 4144,
       "minimum": [
-        -0.2849999964237213,
-        -0.2750000059604645,
-        0.0
+        -0.24536503851413727,
+        -0.24092896282672882,
+        -0.00226994720287621
       ],
       "maximum": [
-        0.2849999964237213,
-        0.32337939739227295,
-        1.1366816759109497
+        0.24536503851413727,
+        0.3109971284866333,
+        1.1629971265792847
       ],
       "materials": [
-        "Red velvet",
+        "Brass",
+        "RedVelvet",
         "Walnut"
       ]
     },
@@ -1207,22 +1463,23 @@
       "asset_type": "Lighting",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Chandelier.fbx",
-      "parts": 58,
-      "triangles": 30912,
+      "parts": 4,
+      "triangles": 13956,
       "minimum": [
-        -0.6680000424385071,
-        -0.6680000424385071,
-        0.0
+        -0.6290000081062317,
+        -0.6290000081062317,
+        -0.0949999988079071
       ],
       "maximum": [
-        0.6680000424385071,
-        0.6680000424385071,
+        0.6290000081062317,
+        0.6290000081062317,
         1.1200000047683716
       ],
       "materials": [
         "Brass",
-        "Cream",
-        "Porcelain"
+        "Crystal",
+        "ShadeLinen",
+        "WaxCandle"
       ]
     },
     {
@@ -1230,8 +1487,8 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Chess_Set.fbx",
-      "parts": 137,
-      "triangles": 17004,
+      "parts": 3,
+      "triangles": 8076,
       "minimum": [
         -0.23999999463558197,
         -0.23999999463558197,
@@ -1240,12 +1497,12 @@
       "maximum": [
         0.23999999463558197,
         0.23999999463558197,
-        0.164000004529953
+        0.1510000079870224
       ],
       "materials": [
-        "Cream",
-        "Dark wood",
-        "Walnut"
+        "ChessBoard",
+        "CreamPiece",
+        "DarkWood"
       ]
     },
     {
@@ -1253,20 +1510,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Coffee_Table.fbx",
-      "parts": 11,
-      "triangles": 4004,
+      "parts": 3,
+      "triangles": 2140,
       "minimum": [
-        -0.6524999737739563,
-        -0.36250001192092896,
+        -0.6499999761581421,
+        -0.36000001430511475,
         0.0
       ],
       "maximum": [
-        0.6524999737739563,
-        0.36250001192092896,
-        0.429999977350235
+        0.6499999761581421,
+        0.36000001430511475,
+        0.4300000071525574
       ],
       "materials": [
         "Brass",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1276,20 +1534,20 @@
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Cornice_2m.fbx",
       "parts": 2,
-      "triangles": 24,
+      "triangles": 36,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -1.0,
+        -0.15000000596046448,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        1.0,
+        0.0,
+        0.1599999964237213
       ],
       "materials": [
         "Brass",
-        "Walnut"
+        "DarkWood"
       ]
     },
     {
@@ -1297,22 +1555,23 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Curtain_Pair.fbx",
-      "parts": 24,
-      "triangles": 28716,
+      "parts": 5,
+      "triangles": 9660,
       "minimum": [
-        -1.1449999809265137,
-        -0.2150000035762787,
-        -0.6930000185966492
+        -1.1836657524108887,
+        -0.32499998807907104,
+        -0.6802560687065125
       ],
       "maximum": [
-        1.1449999809265137,
-        0.15000000596046448,
-        2.643681526184082
+        1.1836657524108887,
+        -0.05499999225139618,
+        2.680000066757202
       ],
       "materials": [
         "Brass",
-        "Curtain blue",
-        "Sheer",
+        "CurtainBlue",
+        "DarkWood",
+        "SheerLace",
         "Walnut"
       ]
     },
@@ -1321,22 +1580,21 @@
       "asset_type": "Lighting",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Desk_Lamp.fbx",
-      "parts": 96,
-      "triangles": 45920,
+      "parts": 2,
+      "triangles": 2932,
       "minimum": [
-        -0.2515000104904175,
-        -0.2515000104904175,
+        -0.24050000309944153,
+        -0.24050000309944153,
         0.0
       ],
       "maximum": [
-        0.2515000104904175,
-        0.2515000104904175,
-        0.6930000185966492
+        0.24050000309944153,
+        0.24050000309944153,
+        0.6919999718666077
       ],
       "materials": [
         "Brass",
-        "Dark wood",
-        "Opal glass"
+        "StainedGlass"
       ]
     },
     {
@@ -1344,20 +1602,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Desk_Pedestal.fbx",
-      "parts": 25,
-      "triangles": 1892,
+      "parts": 4,
+      "triangles": 2860,
       "minimum": [
         -0.9750000238418579,
-        -0.47253111004829407,
-        0.009999990463256836
+        -0.46000000834465027,
+        0.0
       ],
       "maximum": [
         0.9750000238418579,
         0.46000000834465027,
-        0.8489999771118164
+        0.847000002861023
       ],
       "materials": [
         "Brass",
+        "DarkWood",
         "Leather",
         "Walnut"
       ]
@@ -1367,31 +1626,24 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Display_Cabinet.fbx",
-      "parts": 339,
-      "triangles": 6432,
+      "parts": 5,
+      "triangles": 1682,
       "minimum": [
         -0.5249999761581421,
-        -0.2979999780654907,
+        -0.27699998021125793,
         0.0
       ],
       "maximum": [
         0.5249999761581421,
-        0.2549999952316284,
+        0.25999999046325684,
         2.700000047683716
       ],
       "materials": [
-        "Black book",
-        "Blue book",
+        "BooksAtlas",
         "Brass",
-        "Brown book",
-        "Burgundy book",
-        "Dark wood",
-        "Green book",
-        "Ochre book",
-        "Paper",
-        "Parchment book",
-        "Red book",
-        "Walnut"
+        "DarkWood",
+        "Walnut",
+        "WindowGlass"
       ]
     },
     {
@@ -1399,20 +1651,21 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Door_Frame.fbx",
-      "parts": 7,
-      "triangles": 1252,
+      "parts": 3,
+      "triangles": 964,
       "minimum": [
-        -0.7749999761581421,
-        -0.15300001204013824,
+        -0.7799999713897705,
+        -0.16699999570846558,
         0.0
       ],
       "maximum": [
-        0.7749999761581421,
-        0.14000000059604645,
-        2.629999876022339
+        0.7799999713897705,
+        0.14800000190734863,
+        2.7079999446868896
       ],
       "materials": [
         "Brass",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1421,20 +1674,21 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Door_Leaf.fbx",
-      "parts": 6,
-      "triangles": 604,
+      "parts": 3,
+      "triangles": 2352,
       "minimum": [
-        -0.5799999833106995,
-        -0.1600000113248825,
-        0.0
+        -0.550000011920929,
+        -0.09799999743700027,
+        0.004999995231628418
       ],
       "maximum": [
-        0.5799999833106995,
-        0.03750000149011612,
-        2.4600000381469727
+        0.550000011920929,
+        0.07249999791383743,
+        2.4749999046325684
       ],
       "materials": [
         "Brass",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1443,24 +1697,20 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Floor_2m.fbx",
-      "parts": 244,
-      "triangles": 2928,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
-        -2.996500015258789,
-        -3.996500015258789,
-        -0.0949999988079071
+        -3.0,
+        -4.0,
+        -0.05999999865889549
       ],
       "maximum": [
-        2.996500015258789,
-        3.996500015258789,
+        3.0,
+        4.0,
         0.0
       ],
       "materials": [
-        "Oak plank amber",
-        "Oak plank honey",
-        "Oak plank light",
-        "Oak plank pale",
-        "Oak seam"
+        "FloorOak"
       ]
     },
     {
@@ -1468,22 +1718,21 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Globe_Stand.fbx",
-      "parts": 13,
-      "triangles": 4126,
+      "parts": 3,
+      "triangles": 5076,
       "minimum": [
-        -0.4350000023841858,
-        -0.4350000023841858,
-        0.0
+        -0.4189999997615814,
+        -0.4189999997615814,
+        -0.006353872362524271
       ],
       "maximum": [
-        0.4350000023841858,
-        0.4350000023841858,
-        1.350000023841858
+        0.4189999997615814,
+        0.4189999997615814,
+        1.2799999713897705
       ],
       "materials": [
         "Brass",
-        "Land",
-        "Sea",
+        "GlobeMap",
         "Walnut"
       ]
     },
@@ -1492,23 +1741,22 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Gramophone.fbx",
-      "parts": 49,
-      "triangles": 46116,
+      "parts": 4,
+      "triangles": 3948,
       "minimum": [
-        -0.2525327503681183,
-        -0.3474803566932678,
+        -0.27380478382110596,
+        -0.3049786686897278,
         0.0
       ],
       "maximum": [
-        0.28299999237060547,
-        0.25879180431365967,
-        0.7705867290496826
+        0.281000018119812,
+        0.17000000178813934,
+        0.7644697427749634
       ],
       "materials": [
-        "Black",
         "Brass",
-        "Cream",
-        "Dark wood",
+        "DarkWood",
+        "RecordDisc",
         "Walnut"
       ]
     },
@@ -1517,21 +1765,20 @@
       "asset_type": "Textiles",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Lace_Doily.fbx",
-      "parts": 3,
-      "triangles": 2236,
+      "parts": 1,
+      "triangles": 96,
       "minimum": [
-        -0.14499999582767487,
-        -0.14499999582767487,
-        0.0
+        -0.15000000596046448,
+        -0.15000000596046448,
+        0.0010000000474974513
       ],
       "maximum": [
-        0.14499999582767487,
-        0.14499999582767487,
-        0.004700000397861004
+        0.15000000596046448,
+        0.15000000596046448,
+        0.003000000026077032
       ],
       "materials": [
-        "Cream",
-        "Piping"
+        "LaceDoily"
       ]
     },
     {
@@ -1539,20 +1786,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Meeting_Table.fbx",
-      "parts": 11,
-      "triangles": 4004,
+      "parts": 3,
+      "triangles": 2368,
       "minimum": [
-        -1.127500057220459,
-        -0.5274999737739563,
+        -1.125,
+        -0.5249999761581421,
         0.0
       ],
       "maximum": [
-        1.127500057220459,
-        0.5274999737739563,
-        0.7800000309944153
+        1.125,
+        0.5249999761581421,
+        0.7799999713897705
       ],
       "materials": [
         "Brass",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1561,21 +1809,21 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Newspaper.fbx",
-      "parts": 65,
-      "triangles": 780,
+      "parts": 2,
+      "triangles": 24,
       "minimum": [
         -0.1899999976158142,
-        -0.14000000059604645,
+        -0.14465640485286713,
         0.0
       ],
       "maximum": [
-        0.1899999976158142,
-        0.14000000059604645,
-        0.012800000607967377
+        0.1943908929824829,
+        0.14065639674663544,
+        0.011499999091029167
       ],
       "materials": [
-        "Ink",
-        "Paper"
+        "CreamPiece",
+        "Newspaper"
       ]
     },
     {
@@ -1583,21 +1831,20 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Paper_Letter.fbx",
-      "parts": 19,
-      "triangles": 228,
+      "parts": 1,
+      "triangles": 12,
       "minimum": [
         -0.10499999672174454,
-        -0.14499999582767487,
+        -0.14249999821186066,
         0.0
       ],
       "maximum": [
         0.10499999672174454,
-        0.14499999582767487,
-        0.00279999990016222
+        0.14249999821186066,
+        0.004000000189989805
       ],
       "materials": [
-        "Ink",
-        "Paper"
+        "Letter"
       ]
     },
     {
@@ -1605,22 +1852,22 @@
       "asset_type": "Pictures",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Photo_Frame.fbx",
-      "parts": 9,
-      "triangles": 202,
+      "parts": 3,
+      "triangles": 138,
       "minimum": [
         -0.09000000357627869,
-        -0.03179999813437462,
-        -0.03305250406265259
+        -0.03840000182390213,
+        0.0
       ],
       "maximum": [
         0.09000000357627869,
-        0.11723846942186356,
+        0.09339913725852966,
         0.23999999463558197
       ],
       "materials": [
-        "Brass",
-        "Dark wood",
-        "Photo_Frame oil on canvas"
+        "DarkWood",
+        "FrameGilt",
+        "PaintingPortrait"
       ]
     },
     {
@@ -1628,22 +1875,22 @@
       "asset_type": "Pictures",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Picture_Landscape.fbx",
-      "parts": 118,
-      "triangles": 10750,
+      "parts": 3,
+      "triangles": 94,
       "minimum": [
         -0.5249999761581421,
-        -0.032999999821186066,
+        -0.03840000182390213,
         0.0
       ],
       "maximum": [
         0.5249999761581421,
-        0.01600000075995922,
+        0.019999999552965164,
         0.6800000071525574
       ],
       "materials": [
-        "Brass",
-        "Dark wood",
-        "Picture_Landscape oil on canvas"
+        "DarkWood",
+        "FrameGilt",
+        "PaintingLandscape"
       ]
     },
     {
@@ -1651,22 +1898,22 @@
       "asset_type": "Pictures",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Picture_Portrait.fbx",
-      "parts": 64,
-      "triangles": 5566,
+      "parts": 3,
+      "triangles": 94,
       "minimum": [
         -0.27000001072883606,
-        -0.032999999821186066,
+        -0.03840000182390213,
         0.0
       ],
       "maximum": [
         0.27000001072883606,
-        0.01600000075995922,
+        0.019999999552965164,
         0.75
       ],
       "materials": [
-        "Brass",
-        "Dark wood",
-        "Picture_Portrait oil on canvas"
+        "DarkWood",
+        "FrameGilt",
+        "PaintingPortrait"
       ]
     },
     {
@@ -1674,24 +1921,23 @@
       "asset_type": "Plants",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Plant_Broadleaf.fbx",
-      "parts": 112,
-      "triangles": 42592,
+      "parts": 4,
+      "triangles": 9494,
       "minimum": [
-        -0.46194496750831604,
-        -0.4683011472225189,
+        -0.4513905942440033,
+        -0.3999159336090088,
         0.0
       ],
       "maximum": [
-        0.5336350202560425,
-        0.5012576580047607,
-        1.4300000667572021
+        0.4162355065345764,
+        0.4294183552265167,
+        1.254645824432373
       ],
       "materials": [
-        "Ficus deep",
-        "Ficus young",
-        "Ivory glazed planter",
-        "Plant bark",
-        "Potting soil"
+        "LeafFicus",
+        "PlantBark",
+        "PlanterIvory",
+        "Soil"
       ]
     },
     {
@@ -1699,24 +1945,23 @@
       "asset_type": "Plants",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Plant_Croton.fbx",
-      "parts": 112,
-      "triangles": 42592,
+      "parts": 4,
+      "triangles": 9494,
       "minimum": [
-        -0.4646610915660858,
-        -0.5227155685424805,
+        -0.4140889346599579,
+        -0.39731311798095703,
         0.0
       ],
       "maximum": [
-        0.5451359748840332,
-        0.4526686668395996,
-        1.25
+        0.41204091906547546,
+        0.3632492125034332,
+        1.0954169034957886
       ],
       "materials": [
-        "Croton burgundy",
-        "Croton green",
-        "Ivory glazed planter",
-        "Plant bark",
-        "Potting soil"
+        "LeafCroton",
+        "PlantBark",
+        "PlanterIvory",
+        "Soil"
       ]
     },
     {
@@ -1724,24 +1969,24 @@
       "asset_type": "Plants",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Plant_Palm.fbx",
-      "parts": 523,
-      "triangles": 117280,
+      "parts": 5,
+      "triangles": 12470,
       "minimum": [
-        -0.6948727369308472,
-        -0.7973192930221558,
+        -0.47873127460479736,
+        -0.4462434649467468,
         0.0
       ],
       "maximum": [
-        0.6699854135513306,
-        0.6931688785552979,
-        1.6382135152816772
+        0.4658959209918976,
+        0.4318104088306427,
+        1.3938982486724854
       ],
       "materials": [
-        "Ivory glazed planter",
-        "Palm jade",
-        "Palm olive",
-        "Plant bark",
-        "Potting soil"
+        "DeepGreenStem",
+        "LeafPalm",
+        "PlantBark",
+        "PlanterIvory",
+        "Soil"
       ]
     },
     {
@@ -1749,19 +1994,20 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Plant_Stand.fbx",
-      "parts": 4,
-      "triangles": 1536,
+      "parts": 2,
+      "triangles": 2004,
       "minimum": [
-        -0.25,
-        -0.25,
+        -0.25699999928474426,
+        -0.25699999928474426,
         0.0
       ],
       "maximum": [
-        0.25,
-        0.25,
+        0.25699999928474426,
+        0.25699999928474426,
         0.699999988079071
       ],
       "materials": [
+        "Brass",
         "Walnut"
       ]
     },
@@ -1770,23 +2016,22 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Rose_Bouquet.fbx",
-      "parts": 252,
-      "triangles": 76032,
+      "parts": 3,
+      "triangles": 5726,
       "minimum": [
-        -0.09350543469190598,
-        -0.10459740459918976,
-        -0.0005437188665382564
+        -0.09578539431095123,
+        -0.08864972740411758,
+        -0.0004646477464120835
       ],
       "maximum": [
-        0.11435545980930328,
-        0.10549149662256241,
-        0.47063618898391724
+        0.08911284804344177,
+        0.1029769629240036,
+        0.44032806158065796
       ],
       "materials": [
-        "Ficus deep",
-        "Rose edges",
-        "Rose velvet",
-        "Rose wine"
+        "DeepGreenStem",
+        "LeafFicus",
+        "RosePetal"
       ]
     },
     {
@@ -1794,22 +2039,20 @@
       "asset_type": "Textiles",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Rug_Large.fbx",
-      "parts": 270,
-      "triangles": 6860,
+      "parts": 1,
+      "triangles": 44,
       "minimum": [
-        -1.3519999980926514,
-        -0.9700444340705872,
+        -1.2999999523162842,
+        -0.875,
         0.0
       ],
       "maximum": [
-        1.350000023841858,
-        0.9700444340705872,
-        0.01720000058412552
+        1.2999999523162842,
+        0.875,
+        0.012000000104308128
       ],
       "materials": [
-        "Cream",
-        "Rug",
-        "Rug dark"
+        "RugLarge"
       ]
     },
     {
@@ -1817,22 +2060,20 @@
       "asset_type": "Textiles",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Rug_Runner.fbx",
-      "parts": 81,
-      "triangles": 1868,
+      "parts": 1,
+      "triangles": 44,
       "minimum": [
-        -0.4270000159740448,
-        -1.4450445175170898,
+        -0.38999998569488525,
+        -1.25,
         0.0
       ],
       "maximum": [
-        0.42500001192092896,
-        1.4450445175170898,
-        0.01720000058412552
+        0.38999998569488525,
+        1.25,
+        0.012000000104308128
       ],
       "materials": [
-        "Cream",
-        "Rug",
-        "Rug dark"
+        "RugRunner"
       ]
     },
     {
@@ -1840,17 +2081,17 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Serving_Tray.fbx",
-      "parts": 2,
-      "triangles": 76,
+      "parts": 1,
+      "triangles": 404,
       "minimum": [
-        -0.22499999403953552,
-        -0.1550000011920929,
+        -0.25443437695503235,
+        -0.15080350637435913,
         0.0
       ],
       "maximum": [
-        0.22499999403953552,
-        0.1550000011920929,
-        0.03500000014901161
+        0.25443437695503235,
+        0.15080350637435913,
+        0.04113301634788513
       ],
       "materials": [
         "Brass"
@@ -1861,20 +2102,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Side_Table.fbx",
-      "parts": 11,
-      "triangles": 4004,
+      "parts": 3,
+      "triangles": 2368,
       "minimum": [
-        -0.2775000035762787,
-        -0.2524999976158142,
+        -0.2750000059604645,
+        -0.25,
         0.0
       ],
       "maximum": [
-        0.2775000035762787,
-        0.2524999976158142,
+        0.2750000059604645,
+        0.25,
         0.6299999952316284
       ],
       "materials": [
         "Brass",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1883,21 +2125,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Sideboard.fbx",
-      "parts": 15,
-      "triangles": 2308,
+      "parts": 3,
+      "triangles": 1268,
       "minimum": [
         -0.875,
-        -0.33500000834465027,
+        -0.3019999861717224,
         0.0
       ],
       "maximum": [
         0.875,
-        0.2800000011920929,
+        0.2849999964237213,
         0.9200000166893005
       ],
       "materials": [
         "Brass",
-        "Dark wood",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1907,20 +2149,20 @@
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Skirting_2m.fbx",
       "parts": 2,
-      "triangles": 24,
+      "triangles": 32,
       "minimum": [
-        -0.5,
-        -0.5,
-        -0.5
+        -1.0,
+        -0.07850000262260437,
+        0.0
       ],
       "maximum": [
-        0.5,
-        0.5,
-        0.5
+        1.0,
+        0.0,
+        0.16500000655651093
       ],
       "materials": [
         "Brass",
-        "Walnut"
+        "DarkWood"
       ]
     },
     {
@@ -1928,21 +2170,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Small_Cabinet.fbx",
-      "parts": 15,
-      "triangles": 2308,
+      "parts": 3,
+      "triangles": 908,
       "minimum": [
         -0.33000001311302185,
-        -0.3449999988079071,
+        -0.3019999861717224,
         0.0
       ],
       "maximum": [
         0.33000001311302185,
-        0.28999999165534973,
+        0.2849999964237213,
         0.8199999928474426
       ],
       "materials": [
         "Brass",
-        "Dark wood",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -1951,23 +2193,24 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Sofa_ThreeSeat.fbx",
-      "parts": 41,
-      "triangles": 34940,
+      "parts": 6,
+      "triangles": 10256,
       "minimum": [
-        -1.0800000429153442,
-        -0.43500009179115295,
+        -1.0448724031448364,
+        -0.446961373090744,
         0.0
       ],
       "maximum": [
-        1.0800000429153442,
-        0.4449999928474426,
-        1.0824676752090454
+        1.0448724031448364,
+        0.44936710596084595,
+        1.1925241947174072
       ],
       "materials": [
-        "Back leather",
+        "BackLeather",
+        "Brass",
+        "BrassDark",
         "Brocade",
         "Leather",
-        "Piping",
         "Walnut"
       ]
     },
@@ -1977,16 +2220,16 @@
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Sugar_Bowl.fbx",
       "parts": 2,
-      "triangles": 760,
+      "triangles": 340,
       "minimum": [
-        -0.07500000298023224,
-        -0.07500000298023224,
+        -0.06800000369548798,
+        -0.06800000369548798,
         0.0
       ],
       "maximum": [
-        0.07500000298023224,
-        0.07500000298023224,
-        0.14900000393390656
+        0.06800000369548798,
+        0.06800000369548798,
+        0.15399999916553497
       ],
       "materials": [
         "Brass",
@@ -1998,22 +2241,22 @@
       "asset_type": "Lighting",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Table_Lamp.fbx",
-      "parts": 4,
-      "triangles": 2688,
+      "parts": 3,
+      "triangles": 1288,
       "minimum": [
-        -0.21799999475479126,
-        -0.21799999475479126,
+        -0.21899999678134918,
+        -0.21899999678134918,
         0.0
       ],
       "maximum": [
-        0.21799999475479126,
-        0.21799999475479126,
-        0.578000009059906
+        0.21899999678134918,
+        0.21899999678134918,
+        0.6100000143051147
       ],
       "materials": [
         "Brass",
-        "Cream",
-        "Porcelain"
+        "Porcelain",
+        "ShadeLinen"
       ]
     },
     {
@@ -2021,21 +2264,21 @@
       "asset_type": "Furniture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Tea_Trolley.fbx",
-      "parts": 43,
-      "triangles": 6472,
+      "parts": 3,
+      "triangles": 5116,
       "minimum": [
-        -0.5289999842643738,
-        -0.26899999380111694,
-        -0.009000001475214958
+        -0.4099999964237213,
+        -0.27300000190734863,
+        -0.0033301268704235554
       ],
       "maximum": [
-        0.5289999842643738,
-        0.26899999380111694,
-        0.9592080116271973
+        0.5283300876617432,
+        0.27300000190734863,
+        0.936632513999939
       ],
       "materials": [
         "Brass",
-        "Dark wood",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -2044,21 +2287,22 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Teacup_Saucer.fbx",
-      "parts": 4,
-      "triangles": 1856,
+      "parts": 3,
+      "triangles": 940,
       "minimum": [
-        -0.0949999988079071,
-        -0.0949999988079071,
+        -0.08799999952316284,
+        -0.08710428327322006,
         0.0
       ],
       "maximum": [
-        0.0949999988079071,
-        0.0949999988079071,
-        0.09700000286102295
+        0.08799999952316284,
+        0.08710428327322006,
+        0.09109232574701309
       ],
       "materials": [
         "Brass",
-        "Porcelain"
+        "Porcelain",
+        "PorcelainPlain"
       ]
     },
     {
@@ -2066,21 +2310,22 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Teapot.fbx",
-      "parts": 5,
-      "triangles": 1096,
+      "parts": 3,
+      "triangles": 1244,
       "minimum": [
-        -0.19272170960903168,
-        -0.11999999731779099,
+        -0.17581503093242645,
+        -0.1120000034570694,
         0.0
       ],
       "maximum": [
-        0.1999223530292511,
-        0.11999999731779099,
-        0.23999999463558197
+        0.18316611647605896,
+        0.1120000034570694,
+        0.23199999332427979
       ],
       "materials": [
         "Brass",
-        "Porcelain"
+        "Porcelain",
+        "PorcelainPlain"
       ]
     },
     {
@@ -2088,24 +2333,23 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Telephone.fbx",
-      "parts": 52,
-      "triangles": 28217,
+      "parts": 5,
+      "triangles": 2320,
       "minimum": [
-        -0.1600000113248825,
-        -0.21873106062412262,
+        -0.1550000011920929,
+        -0.16477547585964203,
         0.0
       ],
       "maximum": [
-        0.1600000113248825,
-        0.1274999976158142,
-        0.31369853019714355
+        0.1550000011920929,
+        0.11999999731779099,
+        0.3059999942779541
       ],
       "materials": [
-        "Black",
+        "BlackMetal",
         "Brass",
-        "Cream",
-        "Dark wood",
-        "Ink",
+        "DarkWood",
+        "PhoneDial",
         "Walnut"
       ]
     },
@@ -2114,21 +2358,21 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Trophy_Cup.fbx",
-      "parts": 6,
-      "triangles": 3596,
+      "parts": 2,
+      "triangles": 908,
       "minimum": [
-        -0.09793667495250702,
-        -0.06499999761581421,
+        -0.11620882153511047,
+        -0.06730785965919495,
         0.0
       ],
       "maximum": [
-        0.09793667495250702,
-        0.06499999761581421,
-        0.2199999988079071
+        0.11620882153511047,
+        0.06730785965919495,
+        0.23621177673339844
       ],
       "materials": [
         "Brass",
-        "Dark wood"
+        "DarkWood"
       ]
     },
     {
@@ -2136,17 +2380,17 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Vase_Ceramic.fbx",
-      "parts": 4,
-      "triangles": 3968,
+      "parts": 2,
+      "triangles": 1192,
       "minimum": [
-        -0.11999999731779099,
-        -0.11999999731779099,
+        -0.12200000137090683,
+        -0.12200000137090683,
         0.0
       ],
       "maximum": [
-        0.11999999731779099,
-        0.11999999731779099,
-        0.44999998807907104
+        0.12200000137090683,
+        0.12200000137090683,
+        0.4519999921321869
       ],
       "materials": [
         "Brass",
@@ -2158,20 +2402,21 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Vent_Lattice.fbx",
-      "parts": 24,
-      "triangles": 428,
+      "parts": 3,
+      "triangles": 492,
       "minimum": [
-        -0.6221213340759277,
-        -0.06200000271201134,
-        -0.02212132140994072
+        -0.6100000143051147,
+        -0.03172000125050545,
+        -0.009999999776482582
       ],
       "maximum": [
-        0.6221213340759277,
-        0.027499999850988388,
-        0.38212132453918457
+        0.6100000143051147,
+        0.02800000086426735,
+        0.38999998569488525
       ],
       "materials": [
-        "Black",
+        "BlackMetal",
+        "Brass",
         "Walnut"
       ]
     },
@@ -2180,23 +2425,23 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Wall_Clock.fbx",
-      "parts": 18,
-      "triangles": 948,
+      "parts": 5,
+      "triangles": 1312,
       "minimum": [
-        -0.18000000715255737,
-        -0.11600000411272049,
-        0.0
+        -0.20000000298023224,
+        -0.15384000539779663,
+        -0.0025000013411045074
       ],
       "maximum": [
-        0.18000000715255737,
-        0.07000000029802322,
-        1.0199999809265137
+        0.20000000298023224,
+        0.0005000010132789612,
+        1.0125000476837158
       ],
       "materials": [
-        "Black",
+        "BlackMetal",
         "Brass",
-        "Cream",
-        "Ink",
+        "ClockFace",
+        "DarkWood",
         "Walnut"
       ]
     },
@@ -2205,22 +2450,21 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Wall_DoorOpening_2m.fbx",
-      "parts": 37,
-      "triangles": 1900,
+      "parts": 4,
+      "triangles": 840,
       "minimum": [
-        -1.0199999809265137,
-        -0.12999999523162842,
+        -1.0,
+        -0.11800000071525574,
         0.0
       ],
       "maximum": [
-        1.0199999809265137,
+        1.0,
         0.20000000298023224,
-        3.6000001430511475
+        3.5999999046325684
       ],
       "materials": [
         "Brass",
-        "Cream",
-        "Dark wood",
+        "DarkWood",
         "Wallpaper",
         "Walnut"
       ]
@@ -2230,22 +2474,21 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Wall_Panel_1m.fbx",
-      "parts": 33,
-      "triangles": 1748,
+      "parts": 4,
+      "triangles": 776,
       "minimum": [
-        -0.5199999809265137,
-        -0.12999999523162842,
+        -0.5,
+        -0.11800000071525574,
         0.0
       ],
       "maximum": [
-        0.5199999809265137,
+        0.5,
         0.20000000298023224,
         3.5999999046325684
       ],
       "materials": [
         "Brass",
-        "Cream",
-        "Dark wood",
+        "DarkWood",
         "Wallpaper",
         "Walnut"
       ]
@@ -2255,22 +2498,21 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Wall_Panel_2m.fbx",
-      "parts": 77,
-      "triangles": 4460,
+      "parts": 4,
+      "triangles": 1464,
       "minimum": [
-        -1.0199999809265137,
-        -0.12999999523162842,
+        -1.0,
+        -0.11800000071525574,
         0.0
       ],
       "maximum": [
-        1.0199999809265137,
+        1.0,
         0.20000000298023224,
         3.5999999046325684
       ],
       "materials": [
         "Brass",
-        "Cream",
-        "Dark wood",
+        "DarkWood",
         "Wallpaper",
         "Walnut"
       ]
@@ -2280,21 +2522,23 @@
       "asset_type": "Lighting",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Wall_Sconce.fbx",
-      "parts": 5,
-      "triangles": 2712,
+      "parts": 4,
+      "triangles": 1700,
       "minimum": [
-        -0.12799999117851257,
-        -0.39799997210502625,
-        0.04656296968460083
+        -0.1120000034570694,
+        -0.3720000088214874,
+        0.06516091525554657
       ],
       "maximum": [
-        0.12799999117851257,
-        0.05300000309944153,
-        0.4480000138282776
+        0.1120000034570694,
+        0.007696155458688736,
+        0.4484640955924988
       ],
       "materials": [
         "Brass",
-        "Cream"
+        "BrassDark",
+        "ShadeLinen",
+        "WaxCandle"
       ]
     },
     {
@@ -2302,22 +2546,21 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Wall_WindowOpening_2m.fbx",
-      "parts": 28,
-      "triangles": 908,
+      "parts": 4,
+      "triangles": 1608,
       "minimum": [
-        -1.0199999809265137,
-        -0.17000000178813934,
+        -1.0,
+        -0.11800000071525574,
         0.0
       ],
       "maximum": [
-        1.0199999809265137,
+        1.0,
         0.20000000298023224,
         3.6000001430511475
       ],
       "materials": [
         "Brass",
-        "Cream",
-        "Dark wood",
+        "DarkWood",
         "Wallpaper",
         "Walnut"
       ]
@@ -2327,21 +2570,23 @@
       "asset_type": "Architecture",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Window_Tall_1p7m.fbx",
-      "parts": 12,
-      "triangles": 144,
+      "parts": 4,
+      "triangles": 572,
       "minimum": [
-        -0.9700000286102295,
-        -0.23499999940395355,
-        -0.08500000089406967
+        -0.8799999952316284,
+        -0.09999999403953552,
+        -0.05000000074505806
       ],
       "maximum": [
-        0.9700000286102295,
-        0.11499999463558197,
-        2.450000047683716
+        0.8799999952316284,
+        0.20600000023841858,
+        2.4000000953674316
       ],
       "materials": [
+        "BlackMetal",
+        "DarkWood",
         "Walnut",
-        "Window glass"
+        "WindowGlass"
       ]
     },
     {
@@ -2349,28 +2594,43 @@
       "asset_type": "Objects",
       "source": "ArtSource/Blender/GrandStudy/GrandStudy.blend",
       "fbx": "Assets/Models/GrandStudy/Models/Writing_Set.fbx",
-      "parts": 7,
-      "triangles": 688,
+      "parts": 4,
+      "triangles": 968,
       "minimum": [
-        -0.20000000298023224,
-        -0.07500000298023224,
+        -0.1899999976158142,
+        -0.07249999791383743,
         0.0
       ],
       "maximum": [
-        0.20360107719898224,
-        0.07500000298023224,
-        0.35116562247276306
+        0.1899999976158142,
+        0.07249999791383743,
+        0.3006773293018341
       ],
       "materials": [
         "Brass",
-        "Cream",
-        "Dark wood",
+        "BrassDark",
+        "CreamPiece",
         "Walnut"
       ]
     }
   ],
   "room": {
     "instances": [
+      {
+        "name": "Floor",
+        "asset": "Floor_2m",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
       {
         "name": "Ceiling_Coffer_2m",
         "asset": "Ceiling_Coffer_2m",
@@ -2702,6 +2962,36 @@
         ]
       },
       {
+        "name": "Door_Frame",
+        "asset": "Door_Frame",
+        "location": [
+          3.0,
+          -1.0,
+          0.0
+        ],
+        "rotation_z": -1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Door_Leaf",
+        "asset": "Door_Leaf",
+        "location": [
+          3.0,
+          -1.0,
+          0.0
+        ],
+        "rotation_z": -1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
         "name": "Wall_Panel_1m",
         "asset": "Wall_Panel_1m",
         "location": [
@@ -2765,7 +3055,7 @@
         "name": "Window_Tall_1p7m",
         "asset": "Window_Tall_1p7m",
         "location": [
-          -2.990000009536743,
+          -3.0,
           -2.0,
           0.800000011920929
         ],
@@ -2780,7 +3070,7 @@
         "name": "Curtain_Pair",
         "asset": "Curtain_Pair",
         "location": [
-          -2.7899999618530273,
+          -3.0,
           -2.0,
           0.75
         ],
@@ -2795,9 +3085,9 @@
         "name": "Vent_Lattice",
         "asset": "Vent_Lattice",
         "location": [
-          -2.880000114440918,
+          -2.990000009536743,
           -2.0,
-          0.11999999731779099
+          0.2199999988079071
         ],
         "rotation_z": 1.5707963705062866,
         "scale": [
@@ -2825,7 +3115,7 @@
         "name": "Window_Tall_1p7m.001",
         "asset": "Window_Tall_1p7m",
         "location": [
-          -2.990000009536743,
+          -3.0,
           2.0,
           0.800000011920929
         ],
@@ -2840,7 +3130,7 @@
         "name": "Curtain_Pair.001",
         "asset": "Curtain_Pair",
         "location": [
-          -2.7899999618530273,
+          -3.0,
           2.0,
           0.75
         ],
@@ -2855,41 +3145,11 @@
         "name": "Vent_Lattice.001",
         "asset": "Vent_Lattice",
         "location": [
-          -2.880000114440918,
+          -2.990000009536743,
           2.0,
-          0.11999999731779099
+          0.2199999988079071
         ],
         "rotation_z": 1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Door_Frame",
-        "asset": "Door_Frame",
-        "location": [
-          2.9600000381469727,
-          -1.0,
-          0.0
-        ],
-        "rotation_z": -1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Door_Leaf",
-        "asset": "Door_Leaf",
-        "location": [
-          3.0,
-          -1.0,
-          0.0
-        ],
-        "rotation_z": -1.5707963705062866,
         "scale": [
           1.0,
           1.0,
@@ -2900,8 +3160,8 @@
         "name": "Bookcase_Filled",
         "asset": "Bookcase_Filled",
         "location": [
-          -1.25,
-          3.700000047683716,
+          -1.2999999523162842,
+          3.6500000953674316,
           0.0
         ],
         "rotation_z": 0.0,
@@ -2915,9 +3175,39 @@
         "name": "Bookcase_Filled.001",
         "asset": "Bookcase_Filled",
         "location": [
-          1.25,
-          3.700000047683716,
+          1.2999999523162842,
+          3.6500000953674316,
           0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Bust_Sculpture",
+        "asset": "Bust_Sculpture",
+        "location": [
+          -1.2999999523162842,
+          3.6500000953674316,
+          2.2090001106262207
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Trophy_Cup",
+        "asset": "Trophy_Cup",
+        "location": [
+          1.2999999523162842,
+          3.6500000953674316,
+          2.2090001106262207
         ],
         "rotation_z": 0.0,
         "scale": [
@@ -2931,7 +3221,7 @@
         "asset": "Desk_Pedestal",
         "location": [
           0.0,
-          2.049999952316284,
+          2.1500000953674316,
           0.0
         ],
         "rotation_z": 3.1415927410125732,
@@ -2946,10 +3236,100 @@
         "asset": "Chair_Arms",
         "location": [
           0.0,
-          2.990000009536743,
+          2.950000047683716,
           0.0
         ],
         "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Desk_Lamp",
+        "asset": "Desk_Lamp",
+        "location": [
+          -0.6800000071525574,
+          2.1600000858306885,
+          0.8454999923706055
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Photo_Frame",
+        "asset": "Photo_Frame",
+        "location": [
+          -0.3400000035762787,
+          2.380000114440918,
+          0.8454999923706055
+        ],
+        "rotation_z": 3.1415927410125732,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Writing_Set",
+        "asset": "Writing_Set",
+        "location": [
+          0.0,
+          2.0199999809265137,
+          0.8454999923706055
+        ],
+        "rotation_z": 3.1415927410125732,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Paper_Letter",
+        "asset": "Paper_Letter",
+        "location": [
+          0.2800000011920929,
+          1.8799999952316284,
+          0.8454999923706055
+        ],
+        "rotation_z": 3.0019662380218506,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Telephone",
+        "asset": "Telephone",
+        "location": [
+          0.6399999856948853,
+          2.0,
+          0.8454999923706055
+        ],
+        "rotation_z": 3.1415927410125732,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Book_Stack",
+        "asset": "Book_Stack",
+        "location": [
+          0.6600000262260437,
+          2.390000104904175,
+          0.8454999923706055
+        ],
+        "rotation_z": -0.1745329201221466,
         "scale": [
           1.0,
           1.0,
@@ -2975,7 +3355,7 @@
         "name": "Chair_Red",
         "asset": "Chair_Red",
         "location": [
-          -0.9399999976158142,
+          -0.949999988079071,
           -0.18000000715255737,
           0.0
         ],
@@ -2990,8 +3370,8 @@
         "name": "Chair_Red.001",
         "asset": "Chair_Red",
         "location": [
-          -0.9399999976158142,
-          0.9700000286102295,
+          -0.949999988079071,
+          0.9800000190734863,
           0.0
         ],
         "rotation_z": 1.5707963705062866,
@@ -3005,7 +3385,7 @@
         "name": "Chair_Red.002",
         "asset": "Chair_Red",
         "location": [
-          0.9399999976158142,
+          0.949999988079071,
           -0.18000000715255737,
           0.0
         ],
@@ -3020,506 +3400,11 @@
         "name": "Chair_Red.003",
         "asset": "Chair_Red",
         "location": [
-          0.9399999976158142,
-          0.9700000286102295,
+          0.949999988079071,
+          0.9800000190734863,
           0.0
         ],
         "rotation_z": -1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Rug_Large",
-        "asset": "Rug_Large",
-        "location": [
-          0.0,
-          2.25,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Rug_Runner",
-        "asset": "Rug_Runner",
-        "location": [
-          -1.3200000524520874,
-          0.41999998688697815,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Rug_Runner.001",
-        "asset": "Rug_Runner",
-        "location": [
-          1.3200000524520874,
-          0.41999998688697815,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Sofa_ThreeSeat",
-        "asset": "Sofa_ThreeSeat",
-        "location": [
-          -0.8500000238418579,
-          -3.4800000190734863,
-          0.0
-        ],
-        "rotation_z": 3.1415927410125732,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Armchair_Leather",
-        "asset": "Armchair_Leather",
-        "location": [
-          1.190000057220459,
-          -3.069999933242798,
-          0.0
-        ],
-        "rotation_z": -2.356194496154785,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Rug_Large.001",
-        "asset": "Rug_Large",
-        "location": [
-          -0.6499999761581421,
-          -2.6700000762939453,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Coffee_Table",
-        "asset": "Coffee_Table",
-        "location": [
-          -0.8500000238418579,
-          -2.3499999046325684,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Tea_Trolley",
-        "asset": "Tea_Trolley",
-        "location": [
-          0.47999998927116394,
-          -2.130000114440918,
-          0.0
-        ],
-        "rotation_z": 1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Display_Cabinet",
-        "asset": "Display_Cabinet",
-        "location": [
-          -2.4000000953674316,
-          -3.700000047683716,
-          0.0
-        ],
-        "rotation_z": 3.1415927410125732,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Side_Table",
-        "asset": "Side_Table",
-        "location": [
-          2.450000047683716,
-          -3.4000000953674316,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Vase_Ceramic",
-        "asset": "Vase_Ceramic",
-        "location": [
-          2.450000047683716,
-          -3.4000000953674316,
-          0.6299999952316284
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Sideboard",
-        "asset": "Sideboard",
-        "location": [
-          2.690000057220459,
-          1.7799999713897705,
-          0.0
-        ],
-        "rotation_z": -1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Small_Cabinet",
-        "asset": "Small_Cabinet",
-        "location": [
-          -2.6500000953674316,
-          -0.029999999329447746,
-          0.0
-        ],
-        "rotation_z": 1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Gramophone",
-        "asset": "Gramophone",
-        "location": [
-          -2.640000104904175,
-          -0.029999999329447746,
-          0.8199999928474426
-        ],
-        "rotation_z": 1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Globe_Stand",
-        "asset": "Globe_Stand",
-        "location": [
-          -2.0799999237060547,
-          0.6899999976158142,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Wall_Clock",
-        "asset": "Wall_Clock",
-        "location": [
-          -2.869999885559082,
-          -0.07000000029802322,
-          1.840000033378601
-        ],
-        "rotation_z": 1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Plant_Palm",
-        "asset": "Plant_Palm",
-        "location": [
-          2.1500000953674316,
-          -2.640000104904175,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Plant_Broadleaf",
-        "asset": "Plant_Broadleaf",
-        "location": [
-          1.7999999523162842,
-          2.950000047683716,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Plant_Stand",
-        "asset": "Plant_Stand",
-        "location": [
-          -2.119999885559082,
-          -1.2200000286102295,
-          0.0
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Plant_Croton",
-        "asset": "Plant_Croton",
-        "location": [
-          -2.119999885559082,
-          -1.2200000286102295,
-          0.699999988079071
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          0.6499999761581421,
-          0.6499999761581421,
-          0.6499999761581421
-        ]
-      },
-      {
-        "name": "Picture_Landscape",
-        "asset": "Picture_Landscape",
-        "location": [
-          2.869999885559082,
-          1.4900000095367432,
-          1.7000000476837158
-        ],
-        "rotation_z": -1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Picture_Portrait",
-        "asset": "Picture_Portrait",
-        "location": [
-          2.869999885559082,
-          2.6600000858306885,
-          1.649999976158142
-        ],
-        "rotation_z": -1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Picture_Landscape.001",
-        "asset": "Picture_Landscape",
-        "location": [
-          -0.8500000238418579,
-          -3.869999885559082,
-          1.7999999523162842
-        ],
-        "rotation_z": 3.1415927410125732,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Picture_Portrait.001",
-        "asset": "Picture_Portrait",
-        "location": [
-          0.44999998807907104,
-          -3.869999885559082,
-          1.7300000190734863
-        ],
-        "rotation_z": 3.1415927410125732,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Wall_Sconce",
-        "asset": "Wall_Sconce",
-        "location": [
-          2.869999885559082,
-          0.0,
-          2.0999999046325684
-        ],
-        "rotation_z": -1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Wall_Sconce.001",
-        "asset": "Wall_Sconce",
-        "location": [
-          2.869999885559082,
-          3.5299999713897705,
-          2.0999999046325684
-        ],
-        "rotation_z": -1.5707963705062866,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Chandelier",
-        "asset": "Chandelier",
-        "location": [
-          0.0,
-          0.550000011920929,
-          2.4600000381469727
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Desk_Lamp",
-        "asset": "Desk_Lamp",
-        "location": [
-          -0.6200000047683716,
-          2.0,
-          0.8399999737739563
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Telephone",
-        "asset": "Telephone",
-        "location": [
-          0.6000000238418579,
-          2.049999952316284,
-          0.8399999737739563
-        ],
-        "rotation_z": 3.1415927410125732,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Writing_Set",
-        "asset": "Writing_Set",
-        "location": [
-          0.0,
-          2.0,
-          0.8500000238418579
-        ],
-        "rotation_z": 3.1415927410125732,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Paper_Letter",
-        "asset": "Paper_Letter",
-        "location": [
-          0.25,
-          1.7799999713897705,
-          0.8500000238418579
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Photo_Frame",
-        "asset": "Photo_Frame",
-        "location": [
-          -0.3199999928474426,
-          2.299999952316284,
-          0.8500000238418579
-        ],
-        "rotation_z": 3.1415927410125732,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Book_Stack",
-        "asset": "Book_Stack",
-        "location": [
-          0.6200000047683716,
-          2.3499999046325684,
-          0.8399999737739563
-        ],
-        "rotation_z": 0.0,
         "scale": [
           1.0,
           1.0,
@@ -3531,7 +3416,7 @@
         "asset": "Chess_Set",
         "location": [
           0.0,
-          -0.03999999910593033,
+          -0.05000000074505806,
           0.7799999713897705
         ],
         "rotation_z": 0.0,
@@ -3546,7 +3431,7 @@
         "asset": "Book_Open",
         "location": [
           0.0,
-          1.0,
+          1.0199999809265137,
           0.7799999713897705
         ],
         "rotation_z": 1.5707963705062866,
@@ -3557,14 +3442,134 @@
         ]
       },
       {
+        "name": "Rug_Large",
+        "asset": "Rug_Large",
+        "location": [
+          0.0,
+          2.549999952316284,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Rug_Runner",
+        "asset": "Rug_Runner",
+        "location": [
+          -1.1799999475479126,
+          0.4000000059604645,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Rug_Runner.001",
+        "asset": "Rug_Runner",
+        "location": [
+          1.1799999475479126,
+          0.4000000059604645,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Rug_Large.001",
+        "asset": "Rug_Large",
+        "location": [
+          -0.550000011920929,
+          -2.3499999046325684,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Sofa_ThreeSeat",
+        "asset": "Sofa_ThreeSeat",
+        "location": [
+          -0.550000011920929,
+          -3.4000000953674316,
+          0.0
+        ],
+        "rotation_z": 3.1415927410125732,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Display_Cabinet",
+        "asset": "Display_Cabinet",
+        "location": [
+          -2.380000114440918,
+          -3.6500000953674316,
+          0.0
+        ],
+        "rotation_z": 3.1415927410125732,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Armchair_Leather",
+        "asset": "Armchair_Leather",
+        "location": [
+          1.2799999713897705,
+          -3.119999885559082,
+          0.0
+        ],
+        "rotation_z": -2.4085543155670166,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Coffee_Table",
+        "asset": "Coffee_Table",
+        "location": [
+          -0.550000011920929,
+          -2.299999952316284,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
         "name": "Candelabra",
         "asset": "Candelabra",
         "location": [
-          -0.9300000071525574,
-          -2.4200000762939453,
+          -0.8799999952316284,
+          -2.359999895095825,
           0.4300000071525574
         ],
-        "rotation_z": 0.0,
+        "rotation_z": 0.20943951606750488,
         "scale": [
           1.0,
           1.0,
@@ -3575,11 +3580,11 @@
         "name": "Newspaper",
         "asset": "Newspaper",
         "location": [
-          -1.1799999475479126,
+          -0.18000000715255737,
           -2.200000047683716,
           0.4300000071525574
         ],
-        "rotation_z": 0.0,
+        "rotation_z": -0.13962633907794952,
         "scale": [
           1.0,
           1.0,
@@ -3590,9 +3595,9 @@
         "name": "Lace_Doily",
         "asset": "Lace_Doily",
         "location": [
-          -0.4699999988079071,
-          -2.390000104904175,
-          0.4320000112056732
+          -0.5,
+          -2.359999895095825,
+          0.4300000071525574
         ],
         "rotation_z": 0.0,
         "scale": [
@@ -3605,11 +3610,11 @@
         "name": "Teacup_Saucer",
         "asset": "Teacup_Saucer",
         "location": [
-          -0.4699999988079071,
-          -2.390000104904175,
-          0.43799999356269836
+          -0.5,
+          -2.359999895095825,
+          0.43299999833106995
         ],
-        "rotation_z": 0.0,
+        "rotation_z": 0.4363323152065277,
         "scale": [
           1.0,
           1.0,
@@ -3620,9 +3625,9 @@
         "name": "Lace_Doily.001",
         "asset": "Lace_Doily",
         "location": [
-          -1.149999976158142,
-          -2.5399999618530273,
-          0.4320000112056732
+          -0.699999988079071,
+          -2.0799999237060547,
+          0.4300000071525574
         ],
         "rotation_z": 0.0,
         "scale": [
@@ -3635,11 +3640,26 @@
         "name": "Teacup_Saucer.001",
         "asset": "Teacup_Saucer",
         "location": [
-          -1.149999976158142,
-          -2.5399999618530273,
-          0.43799999356269836
+          -0.699999988079071,
+          -2.0799999237060547,
+          0.43299999833106995
         ],
-        "rotation_z": 0.0,
+        "rotation_z": 0.4363323152065277,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Tea_Trolley",
+        "asset": "Tea_Trolley",
+        "location": [
+          0.7799999713897705,
+          -1.7799999713897705,
+          0.0
+        ],
+        "rotation_z": 1.5707963705062866,
         "scale": [
           1.0,
           1.0,
@@ -3650,11 +3670,11 @@
         "name": "Serving_Tray",
         "asset": "Serving_Tray",
         "location": [
-          0.47999998927116394,
-          -2.140000104904175,
-          0.7799999713897705
+          0.7799999713897705,
+          -1.8600000143051147,
+          0.777999997138977
         ],
-        "rotation_z": 0.0,
+        "rotation_z": 1.5707963705062866,
         "scale": [
           1.0,
           1.0,
@@ -3665,11 +3685,11 @@
         "name": "Teapot",
         "asset": "Teapot",
         "location": [
-          0.4399999976158142,
-          -2.140000104904175,
-          0.8050000071525574
+          0.7799999713897705,
+          -1.940000057220459,
+          0.7940000295639038
         ],
-        "rotation_z": 0.0,
+        "rotation_z": 0.3490658402442932,
         "scale": [
           1.0,
           1.0,
@@ -3680,9 +3700,9 @@
         "name": "Sugar_Bowl",
         "asset": "Sugar_Bowl",
         "location": [
-          0.5799999833106995,
-          -2.25,
-          0.8050000071525574
+          0.7799999713897705,
+          -1.7400000095367432,
+          0.7940000295639038
         ],
         "rotation_z": 0.0,
         "scale": [
@@ -3692,12 +3712,12 @@
         ]
       },
       {
-        "name": "Vase_Ceramic.001",
+        "name": "Vase_Ceramic",
         "asset": "Vase_Ceramic",
         "location": [
-          0.47999998927116394,
-          -1.8799999952316284,
-          0.7799999713897705
+          0.7799999713897705,
+          -1.4800000190734863,
+          0.777999997138977
         ],
         "rotation_z": 0.0,
         "scale": [
@@ -3710,11 +3730,71 @@
         "name": "Rose_Bouquet",
         "asset": "Rose_Bouquet",
         "location": [
-          0.47999998927116394,
-          -1.8799999952316284,
-          1.100000023841858
+          0.7799999713897705,
+          -1.4800000190734863,
+          1.0779999494552612
         ],
         "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Side_Table",
+        "asset": "Side_Table",
+        "location": [
+          2.4200000762939453,
+          -3.4800000190734863,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Vase_Ceramic.001",
+        "asset": "Vase_Ceramic",
+        "location": [
+          2.4200000762939453,
+          -3.4800000190734863,
+          0.6299999952316284
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Plant_Palm",
+        "asset": "Plant_Palm",
+        "location": [
+          2.2799999713897705,
+          -2.0199999809265137,
+          0.0
+        ],
+        "rotation_z": 0.2617993950843811,
+        "scale": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929
+        ]
+      },
+      {
+        "name": "Sideboard",
+        "asset": "Sideboard",
+        "location": [
+          2.630000114440918,
+          1.6200000047683716,
+          0.0
+        ],
+        "rotation_z": -1.5707963705062866,
         "scale": [
           1.0,
           1.0,
@@ -3725,23 +3805,8 @@
         "name": "Table_Lamp",
         "asset": "Table_Lamp",
         "location": [
-          2.549999952316284,
-          1.3899999856948853,
-          0.9200000166893005
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Bird_Sculpture",
-        "asset": "Bird_Sculpture",
-        "location": [
-          2.549999952316284,
-          2.1700000762939453,
+          2.609999895095825,
+          1.100000023841858,
           0.9200000166893005
         ],
         "rotation_z": 0.0,
@@ -3755,8 +3820,8 @@
         "name": "Photo_Frame.001",
         "asset": "Photo_Frame",
         "location": [
-          2.549999952316284,
-          1.7799999713897705,
+          2.619999885559082,
+          1.6200000047683716,
           0.9200000166893005
         ],
         "rotation_z": -1.5707963705062866,
@@ -3767,14 +3832,14 @@
         ]
       },
       {
-        "name": "Bust_Sculpture",
-        "asset": "Bust_Sculpture",
+        "name": "Bird_Sculpture",
+        "asset": "Bird_Sculpture",
         "location": [
-          -1.25,
-          3.6500000953674316,
-          2.25
+          2.609999895095825,
+          2.140000104904175,
+          0.9200000166893005
         ],
-        "rotation_z": 0.0,
+        "rotation_z": -1.5707963705062866,
         "scale": [
           1.0,
           1.0,
@@ -3782,27 +3847,207 @@
         ]
       },
       {
-        "name": "Trophy_Cup",
-        "asset": "Trophy_Cup",
+        "name": "Small_Cabinet",
+        "asset": "Small_Cabinet",
         "location": [
-          1.25,
-          3.6500000953674316,
-          2.25
-        ],
-        "rotation_z": 0.0,
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ]
-      },
-      {
-        "name": "Floor",
-        "asset": "Floor_2m",
-        "location": [
-          0.0,
-          0.0,
+          -2.630000114440918,
+          -0.05000000074505806,
           0.0
+        ],
+        "rotation_z": 1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Gramophone",
+        "asset": "Gramophone",
+        "location": [
+          -2.619999885559082,
+          -0.05000000074505806,
+          0.8199999928474426
+        ],
+        "rotation_z": 1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Globe_Stand",
+        "asset": "Globe_Stand",
+        "location": [
+          -1.8600000143051147,
+          0.9200000166893005,
+          0.0
+        ],
+        "rotation_z": 0.2617993950843811,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Wall_Clock",
+        "asset": "Wall_Clock",
+        "location": [
+          -2.990000009536743,
+          -0.05000000074505806,
+          1.7799999713897705
+        ],
+        "rotation_z": 1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Plant_Stand",
+        "asset": "Plant_Stand",
+        "location": [
+          -2.119999885559082,
+          -1.100000023841858,
+          0.0
+        ],
+        "rotation_z": 0.0,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Plant_Croton",
+        "asset": "Plant_Croton",
+        "location": [
+          -2.119999885559082,
+          -1.100000023841858,
+          0.699999988079071
+        ],
+        "rotation_z": 0.4363323152065277,
+        "scale": [
+          0.6200000047683716,
+          0.6200000047683716,
+          0.6200000047683716
+        ]
+      },
+      {
+        "name": "Plant_Broadleaf",
+        "asset": "Plant_Broadleaf",
+        "location": [
+          2.4600000381469727,
+          3.0,
+          0.0
+        ],
+        "rotation_z": -0.3490658402442932,
+        "scale": [
+          0.7200000286102295,
+          0.7200000286102295,
+          0.7200000286102295
+        ]
+      },
+      {
+        "name": "Picture_Landscape",
+        "asset": "Picture_Landscape",
+        "location": [
+          2.9700000286102295,
+          1.559999942779541,
+          1.649999976158142
+        ],
+        "rotation_z": -1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Picture_Portrait",
+        "asset": "Picture_Portrait",
+        "location": [
+          2.9700000286102295,
+          2.6600000858306885,
+          1.6200000047683716
+        ],
+        "rotation_z": -1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Picture_Landscape.001",
+        "asset": "Picture_Landscape",
+        "location": [
+          -0.550000011920929,
+          -3.9700000286102295,
+          1.7599999904632568
+        ],
+        "rotation_z": 3.1415927410125732,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Picture_Portrait.001",
+        "asset": "Picture_Portrait",
+        "location": [
+          0.5799999833106995,
+          -3.9700000286102295,
+          1.7200000286102295
+        ],
+        "rotation_z": 3.1415927410125732,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Wall_Sconce",
+        "asset": "Wall_Sconce",
+        "location": [
+          2.990000009536743,
+          0.25,
+          2.0199999809265137
+        ],
+        "rotation_z": -1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Wall_Sconce.001",
+        "asset": "Wall_Sconce",
+        "location": [
+          2.990000009536743,
+          3.380000114440918,
+          2.0199999809265137
+        ],
+        "rotation_z": -1.5707963705062866,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Chandelier",
+        "asset": "Chandelier",
+        "location": [
+          0.0,
+          0.41999998688697815,
+          2.4800000190734863
         ],
         "rotation_z": 0.0,
         "scale": [
@@ -3814,14 +4059,14 @@
     ],
     "camera": {
       "location": [
-        2.5299999713897705,
-        -3.6500000953674316,
-        2.3499999046325684
+        2.4200000762939453,
+        -3.549999952316284,
+        2.2799999713897705
       ],
       "target": [
-        2.039799213409424,
-        -2.797086715698242,
-        2.1704394817352295
+        1.934295654296875,
+        -2.6950149536132812,
+        2.098088264465332
       ],
       "lens": 23.0,
       "sensor_width": 36.0,
@@ -3829,5 +4074,5 @@
       "sensor_fit": "AUTO"
     }
   },
-  "coordinate_mapping": "Unity (x,y,z) = Blender (x,z,-y); Unity rotationY = Blender rotationZ"
+  "coordinate_mapping": "Unity (x,y,z) = Blender (x,z,y); Unity rotationY = -Blender rotationZ"
 }

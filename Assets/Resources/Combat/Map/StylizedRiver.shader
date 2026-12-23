@@ -5,6 +5,7 @@ Shader "WarSimulation/Stylized River"
         _BaseColor ("Water color", Color) = (0.025, 0.57, 0.68, 1)
         _RippleColor ("Ripple color", Color) = (0.32, 0.78, 0.82, 1)
         _FoamColor ("Flow streak color", Color) = (0.64, 0.9, 0.91, 1)
+        _HazeColor ("Country edge haze color", Color) = (0.55, 0.66, 0.7, 1)
         _FlowSpeed ("Flow speed (meters/second, negative reverses)", Float) = 1.5
         _PatternScale ("Pattern size (meters)", Float) = 3.5
     }
@@ -25,11 +26,12 @@ Shader "WarSimulation/Stylized River"
                 half4 _BaseColor;
                 half4 _RippleColor;
                 half4 _FoamColor;
+                half4 _HazeColor;
                 float _FlowSpeed;
                 float _PatternScale;
             CBUFFER_END
-            struct Attributes { float4 positionOS : POSITION; float2 flow : TEXCOORD2; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 flow : TEXCOORD0; half fog : TEXCOORD1; };
+            struct Attributes { float4 positionOS : POSITION; float3 flow : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 flow : TEXCOORD0; half fog : TEXCOORD1; };
             Varyings Vert(Attributes input)
             {
                 Varyings output;
@@ -54,7 +56,7 @@ Shader "WarSimulation/Stylized River"
             }
             half4 Frag(Varyings input) : SV_Target
             {
-                float2 p = input.flow / max(abs(_PatternScale), 0.001);
+                float2 p = input.flow.xy / max(abs(_PatternScale), 0.001);
                 float travel = _Time.y * _FlowSpeed / max(abs(_PatternScale), 0.001);
                 p.x -= travel;
                 float phase = _Time.y * 0.9;
@@ -88,6 +90,8 @@ Shader "WarSimulation/Stylized River"
                 color = lerp(color, _RippleColor.rgb, ridge * 0.35);
                 color = lerp(color, _FoamColor.rgb,
                     ridge * highlights * 0.22 + smallRipples * 0.08);
+                // Combat rivers carry two-component flow UVs, so their haze (z) stays zero.
+                color = lerp(color, _HazeColor.rgb, input.flow.z);
                 return half4(MixFog(color, input.fog), 1);
             }
             ENDHLSL

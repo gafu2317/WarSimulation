@@ -384,7 +384,7 @@ def dovecote(m):
     m.box((0,2.72,0),(1.0,.05,1.0),'timber')
     corners = [(-.58,-.58),(.58,-.58),(.58,.58),(-.58,.58)]
     for (x0,z0),(x1,z1) in zip(corners,corners[1:]+corners[:1]):
-        m.face([(x0,3.47,z0),(x1,3.47,z1),(0,4.1,0)],'Roof_Clay')
+        m.face([(x1,3.47,z1),(x0,3.47,z0),(0,4.1,0)],'Roof_Clay')
 
 
 AWNINGS = {'Produce_Stall':'Canvas_Green','Bread_Stall':'Canvas_Gold','Cloth_Stall':'Canvas_Blue','Fish_Stall':'Canvas_Red'}
@@ -402,7 +402,7 @@ def stall(kind):
         stripes = 7
         for i in range(stripes):
             x = -1.62+(i+.5)*3.24/stripes
-            m.face([(x-.231,2.55,-1.3),(x+.231,2.55,-1.3),(x+.231,2.95,1.15),(x-.231,2.95,1.15)],
+            m.face([(x-.231,2.95,1.15),(x+.231,2.95,1.15),(x+.231,2.55,-1.3),(x-.231,2.55,-1.3)],
                    cloth if i%2==0 else 'Linen')
             m.box((x,2.42,-1.3),(.46,.26,.02),cloth if i%2==0 else 'Linen')
     return build

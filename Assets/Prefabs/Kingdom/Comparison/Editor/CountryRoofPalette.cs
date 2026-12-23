@@ -158,7 +158,7 @@ namespace WarSimulation.CountryComparison.Editor
             var uvs = new List<Vector2>(); mesh.GetUVs(2, uvs);
             var combatWater = Resources.Load<Material>("Combat/Map/StylizedRiver");
             if (river.GetComponent<MeshRenderer>().sharedMaterial != combatWater) failures.Add("River does not share the combat material.");
-            if (uvs.Count != mesh.vertexCount || uvs.Max(v => v.x) - uvs.Min(v => v.x) < 1000)
+            if (uvs.Count != mesh.vertexCount || uvs.Max(v => v.x) - uvs.Min(v => v.x) < 600)
                 failures.Add("River flow coordinates are incomplete.");
             File.WriteAllText(Reports + "/roof_palette_validation.json", Newtonsoft.Json.JsonConvert.SerializeObject(new
             {

@@ -16,6 +16,7 @@ public sealed class CountryCameraControllerTests
         _camera.pixelRect = new Rect(0f, 0f, 844f, 390f);
         _root.transform.SetPositionAndRotation(new Vector3(0f, 100f, -100f), Quaternion.Euler(45f, 0f, 0f));
         _controller = _root.AddComponent<CountryCameraController>();
+        _controller.MoveArea = new Rect(-1000f, -1000f, 2000f, 2000f);
         _controller.SyncStateFromTransform();
     }
 
@@ -34,6 +35,22 @@ public sealed class CountryCameraControllerTests
         Assert.That(_root.transform.position.z, Is.GreaterThan(before.z));
         Assert.That(_root.transform.position.y, Is.EqualTo(before.y).Within(0.001f));
         Assert.That(Quaternion.Angle(_root.transform.rotation, rotation), Is.LessThan(0.001f));
+    }
+
+    [Test]
+    public void ViewCentreNeverLeavesTheMoveArea()
+    {
+        _controller.MoveArea = new Rect(-50f, -80f, 100f, 160f);
+        _controller.Move(Vector2.one, 100f);
+        Assert.That(GroundFocus().x, Is.EqualTo(50f).Within(0.01f));
+        Assert.That(GroundFocus().z, Is.EqualTo(80f).Within(0.01f));
+
+        for (int i = 0; i < 20; i++) _controller.Pan(new Vector2(100f, 100f), new Vector2(700f, 300f));
+        Assert.That(GroundFocus().x, Is.EqualTo(-50f).Within(0.01f));
+        Assert.That(GroundFocus().z, Is.EqualTo(-80f).Within(0.01f));
+
+        _controller.Zoom(-10000f);
+        Assert.That(GroundFocus().x, Is.EqualTo(-10f).Within(0.01f));
     }
 
     [Test]
@@ -106,7 +123,7 @@ public sealed class CountryCameraControllerTests
         Vector3 furthest = _root.transform.position;
         _controller.Zoom(-10000f);
         Assert.That(Vector3.Distance(_root.transform.position, furthest), Is.LessThan(0.001f));
-        Assert.That(Vector3.Distance(furthest, focus), Is.EqualTo(600f).Within(0.001f));
+        Assert.That(Vector3.Distance(furthest, focus), Is.EqualTo(280f).Within(0.001f));
     }
 
     [Test]
@@ -163,7 +180,7 @@ public sealed class CountryCameraControllerTests
 
         _controller.Pinch(center, 10000f, 1f);
 
-        Assert.That(Vector3.Distance(_root.transform.position, GroundFocus()), Is.EqualTo(600f).Within(0.001f));
+        Assert.That(Vector3.Distance(_root.transform.position, GroundFocus()), Is.EqualTo(280f).Within(0.001f));
     }
 
     [Test]

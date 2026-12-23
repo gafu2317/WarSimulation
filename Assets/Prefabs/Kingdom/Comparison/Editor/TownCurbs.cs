@@ -99,12 +99,10 @@ namespace WarSimulation.CountryComparison.Editor
                     float c0 = at, c1 = at + side * Width;
                     Vector3 P(float along, float across, float y) => alongX ? new(along, y, across) : new(across, y, along);
                     Vector3 across = alongX ? Vector3.forward * side : Vector3.right * side;
-                    Vector3 along = alongX ? Vector3.right : Vector3.forward;
                     Quad(P(a, c0, top), P(b, c0, top), P(b, c1, top), P(a, c1, top), Vector3.up);
                     Quad(P(a, c0, 0), P(b, c0, 0), P(b, c0, top), P(a, c0, top), -across);
                     Quad(P(a, c1, 0), P(b, c1, 0), P(b, c1, top), P(a, c1, top), across);
-                    Quad(P(a, c0, 0), P(a, c1, 0), P(a, c1, top), P(a, c0, top), -along);
-                    Quad(P(b, c0, 0), P(b, c1, 0), P(b, c1, top), P(b, c0, top), along);
+                    // The ends face each other across a 3 cm joint and are never seen.
                 }
             }
 

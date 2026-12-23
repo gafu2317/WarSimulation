@@ -5,148 +5,373 @@
     8,
     3.6
   ],
-  "unity_modified": false,
+  "generator": "Tools/Blender/GrandStudyV2/build_study.py",
   "assets": [
     {
-      "name": "Wall_Panel_1m",
-      "category": "Architecture",
-      "parts": 33,
-      "mesh_bounds_m": [
-        [
-          -0.52,
-          -0.13,
-          0.0
-        ],
-        [
-          0.52,
-          0.2,
-          3.6
-        ]
-      ]
-    },
-    {
-      "name": "Wall_Panel_2m",
-      "category": "Architecture",
-      "parts": 77,
-      "mesh_bounds_m": [
-        [
-          -1.02,
-          -0.13,
-          0.0
-        ],
-        [
-          1.02,
-          0.2,
-          3.6
-        ]
-      ]
-    },
-    {
-      "name": "Wall_WindowOpening_2m",
-      "category": "Architecture",
-      "parts": 28,
-      "mesh_bounds_m": [
-        [
-          -1.02,
-          -0.17,
-          0.0
-        ],
-        [
-          1.02,
-          0.2,
-          3.6
-        ]
-      ]
-    },
-    {
-      "name": "Window_Tall_1p7m",
-      "category": "Architecture",
-      "parts": 12,
-      "mesh_bounds_m": [
-        [
-          -0.97,
-          -0.235,
-          -0.085
-        ],
-        [
-          0.97,
-          0.115,
-          2.45
-        ]
-      ]
-    },
-    {
-      "name": "Door_Frame",
-      "category": "Architecture",
-      "parts": 7,
-      "mesh_bounds_m": [
-        [
-          -0.775,
-          -0.14,
-          0.0
-        ],
-        [
-          0.775,
-          0.14,
-          2.63
-        ]
-      ]
-    },
-    {
-      "name": "Door_Leaf",
-      "category": "Architecture",
+      "name": "Armchair_Leather",
+      "category": "Furniture",
       "parts": 6,
+      "triangles": 7024,
       "mesh_bounds_m": [
         [
-          -0.58,
-          -0.16,
+          -0.4799,
+          -0.447,
           0.0
         ],
         [
-          0.58,
-          0.0375,
-          2.46
+          0.4799,
+          0.4495,
+          1.3298
         ]
       ]
     },
     {
-      "name": "Wall_DoorOpening_2m",
-      "category": "Architecture",
-      "parts": 37,
+      "name": "Bird_Sculpture",
+      "category": "Objects",
+      "parts": 2,
+      "triangles": 2932,
       "mesh_bounds_m": [
         [
-          -1.02,
-          -0.13,
+          -0.095,
+          -0.1561,
           0.0
         ],
         [
-          1.02,
-          0.2,
-          3.6
+          0.095,
+          0.1469,
+          0.42
         ]
       ]
     },
     {
-      "name": "Floor_2m",
-      "category": "Architecture",
-      "parts": 20,
+      "name": "Book_Closed",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
       "mesh_bounds_m": [
         [
-          -0.998,
-          -0.998,
-          -0.09
+          -0.034,
+          -0.095,
+          0.0
         ],
         [
-          0.998,
-          0.998,
+          0.034,
+          0.095,
+          0.27
+        ]
+      ]
+    },
+    {
+      "name": "Book_Open",
+      "category": "Objects",
+      "parts": 3,
+      "triangles": 752,
+      "mesh_bounds_m": [
+        [
+          -0.21,
+          -0.178,
           0.0
+        ],
+        [
+          0.21,
+          0.1425,
+          0.05
+        ]
+      ]
+    },
+    {
+      "name": "Book_Stack",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 36,
+      "mesh_bounds_m": [
+        [
+          -0.14,
+          -0.1075,
+          0.0
+        ],
+        [
+          0.14,
+          0.1075,
+          0.131
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_01",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.018,
+          -0.0875,
+          0.0
+        ],
+        [
+          0.018,
+          0.0875,
+          0.24
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_02",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.025,
+          -0.0985,
+          0.0
+        ],
+        [
+          0.025,
+          0.0985,
+          0.272
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_03",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.032,
+          -0.1095,
+          0.0
+        ],
+        [
+          0.032,
+          0.1095,
+          0.304
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_04",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.039,
+          -0.0875,
+          0.0
+        ],
+        [
+          0.039,
+          0.0875,
+          0.336
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_05",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.018,
+          -0.0985,
+          0.0
+        ],
+        [
+          0.018,
+          0.0985,
+          0.368
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_06",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.025,
+          -0.1095,
+          0.0
+        ],
+        [
+          0.025,
+          0.1095,
+          0.24
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_07",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.032,
+          -0.0875,
+          0.0
+        ],
+        [
+          0.032,
+          0.0875,
+          0.272
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_08",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.039,
+          -0.0985,
+          0.0
+        ],
+        [
+          0.039,
+          0.0985,
+          0.304
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_09",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.018,
+          -0.1095,
+          0.0
+        ],
+        [
+          0.018,
+          0.1095,
+          0.336
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_10",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.025,
+          -0.0875,
+          0.0
+        ],
+        [
+          0.025,
+          0.0875,
+          0.368
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_11",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.032,
+          -0.0985,
+          0.0
+        ],
+        [
+          0.032,
+          0.0985,
+          0.24
+        ]
+      ]
+    },
+    {
+      "name": "Book_Variant_12",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -0.039,
+          -0.1095,
+          0.0
+        ],
+        [
+          0.039,
+          0.1095,
+          0.272
+        ]
+      ]
+    },
+    {
+      "name": "Bookcase_Filled",
+      "category": "Furniture",
+      "parts": 4,
+      "triangles": 2896,
+      "mesh_bounds_m": [
+        [
+          -1.25,
+          -0.277,
+          0.0
+        ],
+        [
+          1.25,
+          0.26,
+          2.85
+        ]
+      ]
+    },
+    {
+      "name": "Bust_Sculpture",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 3040,
+      "mesh_bounds_m": [
+        [
+          -0.11,
+          -0.104,
+          0.0
+        ],
+        [
+          0.11,
+          0.104,
+          0.388
+        ]
+      ]
+    },
+    {
+      "name": "Candelabra",
+      "category": "Lighting",
+      "parts": 3,
+      "triangles": 1360,
+      "mesh_bounds_m": [
+        [
+          -0.185,
+          -0.088,
+          0.0
+        ],
+        [
+          0.185,
+          0.088,
+          0.513
         ]
       ]
     },
     {
       "name": "Ceiling_Coffer_2m",
       "category": "Architecture",
-      "parts": 6,
+      "parts": 4,
+      "triangles": 412,
       "mesh_bounds_m": [
         [
           -1.0,
@@ -156,7 +381,97 @@
         [
           1.0,
           1.0,
-          0.07
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "Chair_Arms",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 5560,
+      "mesh_bounds_m": [
+        [
+          -0.292,
+          -0.2409,
+          -0.0023
+        ],
+        [
+          0.292,
+          0.311,
+          1.163
+        ]
+      ]
+    },
+    {
+      "name": "Chair_Red",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 4144,
+      "mesh_bounds_m": [
+        [
+          -0.2454,
+          -0.2409,
+          -0.0023
+        ],
+        [
+          0.2454,
+          0.311,
+          1.163
+        ]
+      ]
+    },
+    {
+      "name": "Chandelier",
+      "category": "Lighting",
+      "parts": 4,
+      "triangles": 13956,
+      "mesh_bounds_m": [
+        [
+          -0.629,
+          -0.629,
+          -0.095
+        ],
+        [
+          0.629,
+          0.629,
+          1.12
+        ]
+      ]
+    },
+    {
+      "name": "Chess_Set",
+      "category": "Objects",
+      "parts": 3,
+      "triangles": 8076,
+      "mesh_bounds_m": [
+        [
+          -0.24,
+          -0.24,
+          0.0
+        ],
+        [
+          0.24,
+          0.24,
+          0.151
+        ]
+      ]
+    },
+    {
+      "name": "Coffee_Table",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 2140,
+      "mesh_bounds_m": [
+        [
+          -0.65,
+          -0.36,
+          0.0
+        ],
+        [
+          0.65,
+          0.36,
+          0.43
         ]
       ]
     },
@@ -164,1052 +479,286 @@
       "name": "Cornice_2m",
       "category": "Architecture",
       "parts": 2,
+      "triangles": 36,
       "mesh_bounds_m": [
         [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Skirting_2m",
-      "category": "Architecture",
-      "parts": 2,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Vent_Lattice",
-      "category": "Architecture",
-      "parts": 24,
-      "mesh_bounds_m": [
-        [
-          -0.6,
-          -0.0275,
+          -1.0,
+          -0.15,
           0.0
         ],
         [
-          0.6,
-          0.0275,
-          0.36
+          1.0,
+          0.0,
+          0.16
         ]
       ]
     },
     {
       "name": "Curtain_Pair",
       "category": "Architecture",
-      "parts": 24,
-      "mesh_bounds_m": [
-        [
-          -1.145,
-          -0.215,
-          -0.693
-        ],
-        [
-          1.145,
-          0.15,
-          2.635
-        ]
-      ]
-    },
-    {
-      "name": "Desk_Pedestal",
-      "category": "Furniture",
-      "parts": 25,
-      "mesh_bounds_m": [
-        [
-          -0.975,
-          -0.46,
-          0.01
-        ],
-        [
-          0.975,
-          0.46,
-          0.849
-        ]
-      ]
-    },
-    {
-      "name": "Meeting_Table",
-      "category": "Furniture",
-      "parts": 11,
-      "mesh_bounds_m": [
-        [
-          -1.1275,
-          -0.5275,
-          0.0
-        ],
-        [
-          1.1275,
-          0.5275,
-          0.78
-        ]
-      ]
-    },
-    {
-      "name": "Coffee_Table",
-      "category": "Furniture",
-      "parts": 11,
-      "mesh_bounds_m": [
-        [
-          -0.6525,
-          -0.3625,
-          0.0
-        ],
-        [
-          0.6525,
-          0.3625,
-          0.43
-        ]
-      ]
-    },
-    {
-      "name": "Side_Table",
-      "category": "Furniture",
-      "parts": 11,
-      "mesh_bounds_m": [
-        [
-          -0.2775,
-          -0.2525,
-          0.0
-        ],
-        [
-          0.2775,
-          0.2525,
-          0.63
-        ]
-      ]
-    },
-    {
-      "name": "Sideboard",
-      "category": "Furniture",
-      "parts": 15,
-      "mesh_bounds_m": [
-        [
-          -0.875,
-          -0.335,
-          0.0
-        ],
-        [
-          0.875,
-          0.28,
-          0.92
-        ]
-      ]
-    },
-    {
-      "name": "Small_Cabinet",
-      "category": "Furniture",
-      "parts": 15,
-      "mesh_bounds_m": [
-        [
-          -0.33,
-          -0.345,
-          0.0
-        ],
-        [
-          0.33,
-          0.29,
-          0.82
-        ]
-      ]
-    },
-    {
-      "name": "Bookcase_Filled",
-      "category": "Furniture",
-      "parts": 959,
-      "mesh_bounds_m": [
-        [
-          -1.25,
-          -0.255,
-          0.0
-        ],
-        [
-          1.25,
-          0.255,
-          2.85
-        ]
-      ]
-    },
-    {
-      "name": "Display_Cabinet",
-      "category": "Furniture",
-      "parts": 339,
-      "mesh_bounds_m": [
-        [
-          -0.525,
-          -0.255,
-          0.0
-        ],
-        [
-          0.525,
-          0.255,
-          2.7
-        ]
-      ]
-    },
-    {
-      "name": "Chair_Red",
-      "category": "Furniture",
-      "parts": 12,
-      "mesh_bounds_m": [
-        [
-          -0.285,
-          -0.275,
-          0.0
-        ],
-        [
-          0.285,
-          0.3234,
-          1.1367
-        ]
-      ]
-    },
-    {
-      "name": "Chair_Arms",
-      "category": "Furniture",
-      "parts": 16,
-      "mesh_bounds_m": [
-        [
-          -0.3025,
-          -0.275,
-          0.0
-        ],
-        [
-          0.3025,
-          0.3234,
-          1.1367
-        ]
-      ]
-    },
-    {
-      "name": "Sofa_ThreeSeat",
-      "category": "Furniture",
-      "parts": 41,
-      "mesh_bounds_m": [
-        [
-          -1.08,
-          -0.435,
-          0.0
-        ],
-        [
-          1.08,
-          0.445,
-          1.08
-        ]
-      ]
-    },
-    {
-      "name": "Armchair_Leather",
-      "category": "Furniture",
-      "parts": 24,
-      "mesh_bounds_m": [
-        [
-          -0.515,
-          -0.435,
-          0.0
-        ],
-        [
-          0.515,
-          0.445,
-          1.16
-        ]
-      ]
-    },
-    {
-      "name": "Plant_Stand",
-      "category": "Furniture",
-      "parts": 4,
-      "mesh_bounds_m": [
-        [
-          -0.25,
-          -0.25,
-          0.0
-        ],
-        [
-          0.25,
-          0.25,
-          0.7
-        ]
-      ]
-    },
-    {
-      "name": "Tea_Trolley",
-      "category": "Furniture",
-      "parts": 43,
-      "mesh_bounds_m": [
-        [
-          -0.43,
-          -0.245,
-          0.0
-        ],
-        [
-          0.43,
-          0.245,
-          0.7775
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_01",
-      "category": "Objects",
-      "parts": 10,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_02",
-      "category": "Objects",
-      "parts": 14,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_03",
-      "category": "Objects",
-      "parts": 8,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_04",
-      "category": "Objects",
-      "parts": 10,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_05",
-      "category": "Objects",
-      "parts": 14,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_06",
-      "category": "Objects",
-      "parts": 8,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_07",
-      "category": "Objects",
-      "parts": 10,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_08",
-      "category": "Objects",
-      "parts": 14,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_09",
-      "category": "Objects",
-      "parts": 8,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_10",
-      "category": "Objects",
-      "parts": 10,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_11",
-      "category": "Objects",
-      "parts": 14,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Variant_12",
-      "category": "Objects",
-      "parts": 8,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Closed",
-      "category": "Objects",
-      "parts": 10,
-      "mesh_bounds_m": [
-        [
-          -0.5,
-          -0.5,
-          -0.5
-        ],
-        [
-          0.5,
-          0.5,
-          0.5
-        ]
-      ]
-    },
-    {
-      "name": "Book_Stack",
-      "category": "Objects",
-      "parts": 9,
-      "mesh_bounds_m": [
-        [
-          -0.155,
-          -0.11,
-          0.003
-        ],
-        [
-          0.155,
-          0.11,
-          0.189
-        ]
-      ]
-    },
-    {
-      "name": "Book_Open",
-      "category": "Objects",
-      "parts": 35,
-      "mesh_bounds_m": [
-        [
-          -0.21,
-          -0.14,
-          0.0
-        ],
-        [
-          0.21,
-          0.14,
-          0.048
-        ]
-      ]
-    },
-    {
-      "name": "Paper_Letter",
-      "category": "Objects",
-      "parts": 19,
-      "mesh_bounds_m": [
-        [
-          -0.105,
-          -0.145,
-          0.0
-        ],
-        [
-          0.105,
-          0.145,
-          0.0028
-        ]
-      ]
-    },
-    {
-      "name": "Newspaper",
-      "category": "Objects",
-      "parts": 65,
-      "mesh_bounds_m": [
-        [
-          -0.19,
-          -0.14,
-          0.0
-        ],
-        [
-          0.19,
-          0.14,
-          0.0128
-        ]
-      ]
-    },
-    {
-      "name": "Writing_Set",
-      "category": "Objects",
-      "parts": 7,
-      "mesh_bounds_m": [
-        [
-          -0.2,
-          -0.075,
-          0.0
-        ],
-        [
-          0.2,
-          0.075,
-          0.35
-        ]
-      ]
-    },
-    {
-      "name": "Vase_Ceramic",
-      "category": "Objects",
-      "parts": 4,
-      "mesh_bounds_m": [
-        [
-          -0.12,
-          -0.12,
-          0.0
-        ],
-        [
-          0.12,
-          0.12,
-          0.45
-        ]
-      ]
-    },
-    {
-      "name": "Rose_Bouquet",
-      "category": "Objects",
-      "parts": 252,
-      "mesh_bounds_m": [
-        [
-          -0.0935,
-          -0.1046,
-          0.1697
-        ],
-        [
-          0.1144,
-          0.1055,
-          0.4706
-        ]
-      ]
-    },
-    {
-      "name": "Teacup_Saucer",
-      "category": "Objects",
-      "parts": 4,
-      "mesh_bounds_m": [
-        [
-          -0.095,
-          -0.095,
-          0.0
-        ],
-        [
-          0.095,
-          0.095,
-          0.095
-        ]
-      ]
-    },
-    {
-      "name": "Teapot",
-      "category": "Objects",
       "parts": 5,
+      "triangles": 9660,
       "mesh_bounds_m": [
         [
-          -0.12,
-          -0.12,
-          0.0
+          -1.1837,
+          -0.325,
+          -0.6803
         ],
         [
-          0.12,
-          0.12,
-          0.24
-        ]
-      ]
-    },
-    {
-      "name": "Sugar_Bowl",
-      "category": "Objects",
-      "parts": 2,
-      "mesh_bounds_m": [
-        [
-          -0.075,
-          -0.075,
-          0.0
-        ],
-        [
-          0.075,
-          0.075,
-          0.149
-        ]
-      ]
-    },
-    {
-      "name": "Serving_Tray",
-      "category": "Objects",
-      "parts": 2,
-      "mesh_bounds_m": [
-        [
-          -0.225,
-          -0.155,
-          0.0
-        ],
-        [
-          0.225,
-          0.155,
-          0.02
-        ]
-      ]
-    },
-    {
-      "name": "Candelabra",
-      "category": "Lighting",
-      "parts": 13,
-      "mesh_bounds_m": [
-        [
-          -0.193,
-          -0.09,
-          0.0
-        ],
-        [
-          0.193,
-          0.09,
-          0.48
+          1.1837,
+          -0.055,
+          2.68
         ]
       ]
     },
     {
       "name": "Desk_Lamp",
       "category": "Lighting",
-      "parts": 96,
+      "parts": 2,
+      "triangles": 2932,
       "mesh_bounds_m": [
         [
-          -0.248,
-          -0.248,
+          -0.2405,
+          -0.2405,
           0.0
         ],
         [
-          0.248,
-          0.248,
-          0.693
+          0.2405,
+          0.2405,
+          0.692
         ]
       ]
     },
     {
-      "name": "Table_Lamp",
-      "category": "Lighting",
+      "name": "Desk_Pedestal",
+      "category": "Furniture",
       "parts": 4,
+      "triangles": 2860,
       "mesh_bounds_m": [
         [
-          -0.21,
-          -0.21,
+          -0.975,
+          -0.46,
           0.0
         ],
         [
-          0.21,
-          0.21,
-          0.57
+          0.975,
+          0.46,
+          0.847
         ]
       ]
     },
     {
-      "name": "Wall_Sconce",
-      "category": "Lighting",
+      "name": "Display_Cabinet",
+      "category": "Furniture",
       "parts": 5,
+      "triangles": 1682,
       "mesh_bounds_m": [
         [
-          -0.12,
-          -0.39,
-          0.13
+          -0.525,
+          -0.277,
+          0.0
         ],
         [
-          0.12,
-          0.053,
-          0.44
+          0.525,
+          0.26,
+          2.7
         ]
       ]
     },
     {
-      "name": "Chandelier",
-      "category": "Lighting",
-      "parts": 58,
+      "name": "Door_Frame",
+      "category": "Architecture",
+      "parts": 3,
+      "triangles": 964,
       "mesh_bounds_m": [
         [
-          -0.66,
-          -0.66,
+          -0.78,
+          -0.167,
           0.0
         ],
         [
-          0.66,
-          0.66,
-          1.12
+          0.78,
+          0.148,
+          2.708
         ]
       ]
     },
     {
-      "name": "Wall_Clock",
-      "category": "Objects",
-      "parts": 18,
+      "name": "Door_Leaf",
+      "category": "Architecture",
+      "parts": 3,
+      "triangles": 2352,
       "mesh_bounds_m": [
         [
-          -0.18,
-          -0.116,
-          0.0
+          -0.55,
+          -0.098,
+          0.005
         ],
         [
-          0.18,
-          0.07,
-          1.02
+          0.55,
+          0.0725,
+          2.475
+        ]
+      ]
+    },
+    {
+      "name": "Floor_2m",
+      "category": "Architecture",
+      "parts": 1,
+      "triangles": 12,
+      "mesh_bounds_m": [
+        [
+          -3.0,
+          -4.0,
+          -0.06
+        ],
+        [
+          3.0,
+          4.0,
+          0.0
         ]
       ]
     },
     {
       "name": "Globe_Stand",
       "category": "Objects",
-      "parts": 13,
+      "parts": 3,
+      "triangles": 5076,
       "mesh_bounds_m": [
         [
-          -0.35,
-          -0.3526,
-          0.0
+          -0.419,
+          -0.419,
+          -0.0064
         ],
         [
-          0.365,
-          0.35,
-          1.3
-        ]
-      ]
-    },
-    {
-      "name": "Telephone",
-      "category": "Objects",
-      "parts": 52,
-      "mesh_bounds_m": [
-        [
-          -0.16,
-          -0.2025,
-          0.0
-        ],
-        [
-          0.16,
-          0.1275,
-          0.312
+          0.419,
+          0.419,
+          1.28
         ]
       ]
     },
     {
       "name": "Gramophone",
       "category": "Objects",
-      "parts": 49,
+      "parts": 4,
+      "triangles": 3948,
       "mesh_bounds_m": [
         [
-          -0.2481,
-          -0.3419,
+          -0.2738,
+          -0.305,
           0.0
         ],
         [
-          0.283,
-          0.2588,
-          0.7654
-        ]
-      ]
-    },
-    {
-      "name": "Chess_Set",
-      "category": "Objects",
-      "parts": 137,
-      "mesh_bounds_m": [
-        [
-          -0.24,
-          -0.24,
-          0.0
-        ],
-        [
-          0.24,
-          0.24,
-          0.14
-        ]
-      ]
-    },
-    {
-      "name": "Rug_Large",
-      "category": "Textiles",
-      "parts": 270,
-      "mesh_bounds_m": [
-        [
-          -1.35,
-          -0.925,
-          0.0
-        ],
-        [
-          1.35,
-          0.925,
-          0.016
-        ]
-      ]
-    },
-    {
-      "name": "Rug_Runner",
-      "category": "Textiles",
-      "parts": 81,
-      "mesh_bounds_m": [
-        [
-          -0.425,
-          -1.4,
-          0.0
-        ],
-        [
-          0.425,
-          1.4,
-          0.016
+          0.281,
+          0.17,
+          0.7645
         ]
       ]
     },
     {
       "name": "Lace_Doily",
       "category": "Textiles",
-      "parts": 3,
+      "parts": 1,
+      "triangles": 96,
       "mesh_bounds_m": [
         [
-          -0.145,
-          -0.145,
-          0.0
+          -0.15,
+          -0.15,
+          0.001
         ],
         [
-          0.145,
-          0.145,
+          0.15,
+          0.15,
           0.003
         ]
       ]
     },
     {
-      "name": "Plant_Broadleaf",
-      "category": "Plants",
-      "parts": 112,
+      "name": "Meeting_Table",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 2368,
       "mesh_bounds_m": [
         [
-          -0.4619,
-          -0.4683,
+          -1.125,
+          -0.525,
           0.0
         ],
         [
-          0.5336,
-          0.5013,
-          1.43
+          1.125,
+          0.525,
+          0.78
         ]
       ]
     },
     {
-      "name": "Plant_Palm",
-      "category": "Plants",
-      "parts": 523,
-      "mesh_bounds_m": [
-        [
-          -0.6949,
-          -0.7973,
-          0.0
-        ],
-        [
-          0.67,
-          0.6932,
-          1.6357
-        ]
-      ]
-    },
-    {
-      "name": "Plant_Croton",
-      "category": "Plants",
-      "parts": 112,
-      "mesh_bounds_m": [
-        [
-          -0.4647,
-          -0.5227,
-          0.0
-        ],
-        [
-          0.5451,
-          0.4527,
-          1.25
-        ]
-      ]
-    },
-    {
-      "name": "Bust_Sculpture",
+      "name": "Newspaper",
       "category": "Objects",
-      "parts": 57,
+      "parts": 2,
+      "triangles": 24,
       "mesh_bounds_m": [
         [
-          -0.1007,
-          -0.072,
+          -0.19,
+          -0.1447,
           0.0
         ],
         [
-          0.1007,
-          0.072,
-          0.3894
+          0.1944,
+          0.1407,
+          0.0115
         ]
       ]
     },
     {
-      "name": "Bird_Sculpture",
+      "name": "Paper_Letter",
       "category": "Objects",
-      "parts": 33,
+      "parts": 1,
+      "triangles": 12,
       "mesh_bounds_m": [
         [
-          -0.096,
-          -0.154,
+          -0.105,
+          -0.1425,
           0.0
         ],
         [
-          0.096,
-          0.135,
-          0.418
+          0.105,
+          0.1425,
+          0.004
         ]
       ]
     },
     {
-      "name": "Trophy_Cup",
-      "category": "Objects",
-      "parts": 6,
+      "name": "Photo_Frame",
+      "category": "Pictures",
+      "parts": 3,
+      "triangles": 138,
       "mesh_bounds_m": [
         [
-          -0.065,
-          -0.065,
+          -0.09,
+          -0.0384,
           0.0
         ],
         [
-          0.065,
-          0.065,
-          0.22
+          0.09,
+          0.0934,
+          0.24
         ]
       ]
     },
     {
       "name": "Picture_Landscape",
       "category": "Pictures",
-      "parts": 118,
+      "parts": 3,
+      "triangles": 94,
       "mesh_bounds_m": [
         [
           -0.525,
-          -0.031,
+          -0.0384,
           0.0
         ],
         [
           0.525,
-          0.016,
+          0.02,
           0.68
         ]
       ]
@@ -1217,34 +766,558 @@
     {
       "name": "Picture_Portrait",
       "category": "Pictures",
-      "parts": 64,
+      "parts": 3,
+      "triangles": 94,
       "mesh_bounds_m": [
         [
           -0.27,
-          -0.031,
+          -0.0384,
           0.0
         ],
         [
           0.27,
-          0.016,
+          0.02,
           0.75
         ]
       ]
     },
     {
-      "name": "Photo_Frame",
-      "category": "Pictures",
-      "parts": 9,
+      "name": "Plant_Broadleaf",
+      "category": "Plants",
+      "parts": 4,
+      "triangles": 9494,
       "mesh_bounds_m": [
         [
-          -0.09,
-          -0.028,
-          -0.0331
+          -0.4514,
+          -0.3999,
+          0.0
         ],
         [
-          0.09,
-          0.1172,
-          0.24
+          0.4162,
+          0.4294,
+          1.2546
+        ]
+      ]
+    },
+    {
+      "name": "Plant_Croton",
+      "category": "Plants",
+      "parts": 4,
+      "triangles": 9494,
+      "mesh_bounds_m": [
+        [
+          -0.4141,
+          -0.3973,
+          0.0
+        ],
+        [
+          0.412,
+          0.3632,
+          1.0954
+        ]
+      ]
+    },
+    {
+      "name": "Plant_Palm",
+      "category": "Plants",
+      "parts": 5,
+      "triangles": 12470,
+      "mesh_bounds_m": [
+        [
+          -0.4787,
+          -0.4462,
+          0.0
+        ],
+        [
+          0.4659,
+          0.4318,
+          1.3939
+        ]
+      ]
+    },
+    {
+      "name": "Plant_Stand",
+      "category": "Furniture",
+      "parts": 2,
+      "triangles": 2004,
+      "mesh_bounds_m": [
+        [
+          -0.257,
+          -0.257,
+          0.0
+        ],
+        [
+          0.257,
+          0.257,
+          0.7
+        ]
+      ]
+    },
+    {
+      "name": "Rose_Bouquet",
+      "category": "Objects",
+      "parts": 3,
+      "triangles": 5726,
+      "mesh_bounds_m": [
+        [
+          -0.0958,
+          -0.0886,
+          -0.0005
+        ],
+        [
+          0.0891,
+          0.103,
+          0.4403
+        ]
+      ]
+    },
+    {
+      "name": "Rug_Large",
+      "category": "Textiles",
+      "parts": 1,
+      "triangles": 44,
+      "mesh_bounds_m": [
+        [
+          -1.3,
+          -0.875,
+          0.0
+        ],
+        [
+          1.3,
+          0.875,
+          0.012
+        ]
+      ]
+    },
+    {
+      "name": "Rug_Runner",
+      "category": "Textiles",
+      "parts": 1,
+      "triangles": 44,
+      "mesh_bounds_m": [
+        [
+          -0.39,
+          -1.25,
+          0.0
+        ],
+        [
+          0.39,
+          1.25,
+          0.012
+        ]
+      ]
+    },
+    {
+      "name": "Serving_Tray",
+      "category": "Objects",
+      "parts": 1,
+      "triangles": 404,
+      "mesh_bounds_m": [
+        [
+          -0.2544,
+          -0.1508,
+          0.0
+        ],
+        [
+          0.2544,
+          0.1508,
+          0.0411
+        ]
+      ]
+    },
+    {
+      "name": "Side_Table",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 2368,
+      "mesh_bounds_m": [
+        [
+          -0.275,
+          -0.25,
+          0.0
+        ],
+        [
+          0.275,
+          0.25,
+          0.63
+        ]
+      ]
+    },
+    {
+      "name": "Sideboard",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 1268,
+      "mesh_bounds_m": [
+        [
+          -0.875,
+          -0.302,
+          0.0
+        ],
+        [
+          0.875,
+          0.285,
+          0.92
+        ]
+      ]
+    },
+    {
+      "name": "Skirting_2m",
+      "category": "Architecture",
+      "parts": 2,
+      "triangles": 32,
+      "mesh_bounds_m": [
+        [
+          -1.0,
+          -0.0785,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.165
+        ]
+      ]
+    },
+    {
+      "name": "Small_Cabinet",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 908,
+      "mesh_bounds_m": [
+        [
+          -0.33,
+          -0.302,
+          0.0
+        ],
+        [
+          0.33,
+          0.285,
+          0.82
+        ]
+      ]
+    },
+    {
+      "name": "Sofa_ThreeSeat",
+      "category": "Furniture",
+      "parts": 6,
+      "triangles": 10256,
+      "mesh_bounds_m": [
+        [
+          -1.0449,
+          -0.447,
+          0.0
+        ],
+        [
+          1.0449,
+          0.4494,
+          1.1925
+        ]
+      ]
+    },
+    {
+      "name": "Sugar_Bowl",
+      "category": "Objects",
+      "parts": 2,
+      "triangles": 340,
+      "mesh_bounds_m": [
+        [
+          -0.068,
+          -0.068,
+          0.0
+        ],
+        [
+          0.068,
+          0.068,
+          0.154
+        ]
+      ]
+    },
+    {
+      "name": "Table_Lamp",
+      "category": "Lighting",
+      "parts": 3,
+      "triangles": 1288,
+      "mesh_bounds_m": [
+        [
+          -0.219,
+          -0.219,
+          0.0
+        ],
+        [
+          0.219,
+          0.219,
+          0.61
+        ]
+      ]
+    },
+    {
+      "name": "Tea_Trolley",
+      "category": "Furniture",
+      "parts": 3,
+      "triangles": 5116,
+      "mesh_bounds_m": [
+        [
+          -0.41,
+          -0.273,
+          -0.0033
+        ],
+        [
+          0.5283,
+          0.273,
+          0.9366
+        ]
+      ]
+    },
+    {
+      "name": "Teacup_Saucer",
+      "category": "Objects",
+      "parts": 3,
+      "triangles": 940,
+      "mesh_bounds_m": [
+        [
+          -0.088,
+          -0.0871,
+          0.0
+        ],
+        [
+          0.088,
+          0.0871,
+          0.0911
+        ]
+      ]
+    },
+    {
+      "name": "Teapot",
+      "category": "Objects",
+      "parts": 3,
+      "triangles": 1244,
+      "mesh_bounds_m": [
+        [
+          -0.1758,
+          -0.112,
+          0.0
+        ],
+        [
+          0.1832,
+          0.112,
+          0.232
+        ]
+      ]
+    },
+    {
+      "name": "Telephone",
+      "category": "Objects",
+      "parts": 5,
+      "triangles": 2320,
+      "mesh_bounds_m": [
+        [
+          -0.155,
+          -0.1648,
+          0.0
+        ],
+        [
+          0.155,
+          0.12,
+          0.306
+        ]
+      ]
+    },
+    {
+      "name": "Trophy_Cup",
+      "category": "Objects",
+      "parts": 2,
+      "triangles": 908,
+      "mesh_bounds_m": [
+        [
+          -0.1162,
+          -0.0673,
+          0.0
+        ],
+        [
+          0.1162,
+          0.0673,
+          0.2362
+        ]
+      ]
+    },
+    {
+      "name": "Vase_Ceramic",
+      "category": "Objects",
+      "parts": 2,
+      "triangles": 1192,
+      "mesh_bounds_m": [
+        [
+          -0.122,
+          -0.122,
+          0.0
+        ],
+        [
+          0.122,
+          0.122,
+          0.452
+        ]
+      ]
+    },
+    {
+      "name": "Vent_Lattice",
+      "category": "Architecture",
+      "parts": 3,
+      "triangles": 492,
+      "mesh_bounds_m": [
+        [
+          -0.61,
+          -0.0317,
+          -0.01
+        ],
+        [
+          0.61,
+          0.028,
+          0.39
+        ]
+      ]
+    },
+    {
+      "name": "Wall_Clock",
+      "category": "Objects",
+      "parts": 5,
+      "triangles": 1312,
+      "mesh_bounds_m": [
+        [
+          -0.2,
+          -0.1538,
+          -0.0025
+        ],
+        [
+          0.2,
+          0.0005,
+          1.0125
+        ]
+      ]
+    },
+    {
+      "name": "Wall_DoorOpening_2m",
+      "category": "Architecture",
+      "parts": 4,
+      "triangles": 840,
+      "mesh_bounds_m": [
+        [
+          -1.0,
+          -0.118,
+          0.0
+        ],
+        [
+          1.0,
+          0.2,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "Wall_Panel_1m",
+      "category": "Architecture",
+      "parts": 4,
+      "triangles": 776,
+      "mesh_bounds_m": [
+        [
+          -0.5,
+          -0.118,
+          0.0
+        ],
+        [
+          0.5,
+          0.2,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "Wall_Panel_2m",
+      "category": "Architecture",
+      "parts": 4,
+      "triangles": 1464,
+      "mesh_bounds_m": [
+        [
+          -1.0,
+          -0.118,
+          0.0
+        ],
+        [
+          1.0,
+          0.2,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "Wall_Sconce",
+      "category": "Lighting",
+      "parts": 4,
+      "triangles": 1700,
+      "mesh_bounds_m": [
+        [
+          -0.112,
+          -0.372,
+          0.0652
+        ],
+        [
+          0.112,
+          0.0077,
+          0.4485
+        ]
+      ]
+    },
+    {
+      "name": "Wall_WindowOpening_2m",
+      "category": "Architecture",
+      "parts": 4,
+      "triangles": 1608,
+      "mesh_bounds_m": [
+        [
+          -1.0,
+          -0.118,
+          0.0
+        ],
+        [
+          1.0,
+          0.2,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "Window_Tall_1p7m",
+      "category": "Architecture",
+      "parts": 4,
+      "triangles": 572,
+      "mesh_bounds_m": [
+        [
+          -0.88,
+          -0.1,
+          -0.05
+        ],
+        [
+          0.88,
+          0.206,
+          2.4
+        ]
+      ]
+    },
+    {
+      "name": "Writing_Set",
+      "category": "Objects",
+      "parts": 4,
+      "triangles": 968,
+      "mesh_bounds_m": [
+        [
+          -0.19,
+          -0.0725,
+          0.0
+        ],
+        [
+          0.19,
+          0.0725,
+          0.3007
         ]
       ]
     }

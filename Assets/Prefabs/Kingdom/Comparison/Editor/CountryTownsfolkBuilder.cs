@@ -10,7 +10,7 @@ namespace WarSimulation.CountryComparison.Editor
 {
     public static class CountryTownsfolkBuilder
     {
-        const string Source = "Assets/Prefabs/Combat/CombatCharacter.prefab";
+        const string Source = "Assets/Prefabs/Combat/Character.prefab";
         const string PrefabPath = "Assets/Prefabs/Country/Town/CountryTownsperson.prefab";
         const float Height = 2f;
 
@@ -43,18 +43,19 @@ namespace WarSimulation.CountryComparison.Editor
             EditorSceneManager.SaveScene(scene);
         }
 
-        // 戦闘キャラから見た目だけを取り出し、足元を原点、身長を Height にそろえる。
+        // キャラの見た目を使い、足元を原点、身長を Height にそろえる。
         static CountryTownsperson BuildPrefab()
         {
             var source = PrefabUtility.LoadPrefabContents(Source);
             var root = new GameObject("CountryTownsperson");
             try
             {
-                var character = Object.Instantiate(source.transform.Find("Character").gameObject, root.transform);
+                var character = Object.Instantiate(source, root.transform);
                 character.name = "Character";
                 character.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 var animation = new SerializedObject(character.GetComponent<CharacterAnimationController>());
                 animation.FindProperty("_agent").objectReferenceValue = null;
+                animation.FindProperty("_billboardLimitAngle").floatValue = 180;
                 animation.ApplyModifiedPropertiesWithoutUndo();
 
                 var bounds = VisibleBounds(character);

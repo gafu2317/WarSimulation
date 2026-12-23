@@ -1,4 +1,7 @@
-"""Import the 15 Medieval_Town_15_Models GLB facilities into TownModels .blend files and update footprints."""
+"""Import the 15 Medieval_Town_15_Models GLB facilities into TownModels .blend files and update footprints.
+
+Each GLB stands on a paved slab that fills its plot. The slab is left out so the town ground reaches the walls;
+its outline stays on the collection as the site that the town plan places."""
 
 from pathlib import Path
 import json
@@ -11,16 +14,16 @@ SRC_DIR = ROOT / 'Art/RoleFacilities/MedievalTown15'
 OUT_DIR = ROOT / 'Art/RoleFacilities/TownModels'
 FOOTPRINTS_PATH = ROOT / 'Tools/World/town_model_footprints.json'
 
-# (glb filename, TownModels collection/model name, entrance x in local Blender metres)
+# (glb filename, TownModels collection/model name, middle of the model's own front path in local Blender metres)
 FACILITIES = [
     ('01_WarriorSchool.glb', 'WarriorAcademy_Lv5', 0.0),
-    ('02_MagicSchool.glb', 'ArcaneAcademy_Lv5', 0.0),
+    ('02_MagicSchool.glb', 'ArcaneAcademy_Lv5', -0.62),
     ('03_Church.glb', 'Church', 0.0),
     ('04_SpiritSchool.glb', 'SpiritAcademy_Lv5', 0.0),
-    ('05_Smithy.glb', 'Blacksmith', -2.5),
+    ('05_Smithy.glb', 'Blacksmith', -3.59),
     ('06_Library.glb', 'Library', 0.0),
     ('07_Plaza.glb', 'Plaza', 0.0),
-    ('08_Tavern.glb', 'Tavern', -3.0),
+    ('08_Tavern.glb', 'Tavern', -2.56),
     ('09_Observatory.glb', 'Observatory', 0.0),
     ('10_Arena.glb', 'Arena', 0.0),
     ('11_Museum.glb', 'Museum', 0.0),
@@ -52,6 +55,14 @@ def convert_one(glb_name, model_name, entry_x):
         low = [min(v[i] for v in corners) for i in range(3)]
         high = [max(v[i] for v in corners) for i in range(3)]
 
+    slab, = [obj for obj in meshes if obj.name.startswith('Plot | beveled paving foundation')]
+    top = max((slab.matrix_world @ Vector(c)).z for c in slab.bound_box)
+    bpy.data.objects.remove(slab, do_unlink=True)
+    for obj in bpy.data.objects:
+        if obj.parent is None:
+            obj.location.z -= top
+    bpy.context.view_layer.update()
+
     # Namespace materials and mark true linear glTF colors so Unity converts linear -> sRGB accurately.
     for mat in bpy.data.materials:
         if not mat.name.startswith(f'MT15_{model_name}_'):
@@ -60,6 +71,7 @@ def convert_one(glb_name, model_name, entry_x):
 
     col = bpy.data.collections.new(model_name)
     bpy.context.scene.collection.children.link(col)
+    col['site'] = [low[0], low[1], high[0], high[1]]
     for obj in list(bpy.data.objects):
         if obj.type != 'MESH':
             bpy.data.objects.remove(obj, do_unlink=True)
@@ -70,8 +82,11 @@ def convert_one(glb_name, model_name, entry_x):
 
     cx = (low[0] + high[0]) / 2.0
     cy = (low[1] + high[1]) / 2.0
-    ex = cx if entry_x is None else entry_x
-    ey = low[1]
+    # The town's path runs on until it slips under the model's own paving, which stops short of the plot edge.
+    ex = entry_x
+    faces = [[obj.matrix_world @ obj.data.vertices[i].co for i in p.vertices] for obj in col.objects if obj.type == 'MESH' for p in obj.data.polygons]
+    ey = min(min(v.y for v in face) for face in faces
+             if min(v.x for v in face) < ex+.5 and max(v.x for v in face) > ex-.5) + .1
 
     marker = bpy.data.objects.new(f'{model_name}_Entrance', None)
     marker.empty_display_type = 'ARROWS'

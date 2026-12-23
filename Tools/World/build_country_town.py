@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import country_town_blocks as blocks
-from build_country_redesign import BASE_PLAN, Box, points, rectangle, rotate, route_boxes
+from build_country_redesign import BASE_PLAN, Box, points, rectangle, rotate, route_boxes, segment
 
 HERE = Path(__file__).resolve().parent
 models = json.loads((HERE/'town_model_footprints.json').read_text())
@@ -37,6 +37,8 @@ for name,r in blocks.squares:
     area('squares',name,r)
 reserved = [rectangle(t) for t in plan['watchtowers']]
 road_shapes = [box for route in plan['roads'] for box in route_boxes(route)]
+verges = [segment(a,b,2.4) for a,b in blocks.verges]
+road_shapes += verges
 walkways = []   # entrance paths and working paths; nothing is set down on them
 
 def place(name,x,z,yaw,scale,zone,label=None):
@@ -82,7 +84,7 @@ for r,(side,block),(name,scale) in zip(blocks.houses_r,blocks.house_side,blocks.
     doors.append(place(name,(x0+x1)/2+offset*fx,(z0+z1)/2+offset*fz,yaw,round(scale,3),'Residential'))
 
 for name,x,start,end,use in [('West stalls',-10.25,-34,-48,'market'),('East stalls',10.25,-34,-48,'market'),
-                             ('Wash landing',-41,-4,2,'wash'),('Market landing',19,-4,2,'work')]:
+                             ('Wash landing',-41,-4,3.7,'wash'),('Market landing',19,-4,3.7,'work')]:
     path=dict(name=name,width=1.3,points=points([(x,start),(x,end)]))
     plan['amenityPaths'].append(path)
     plan['activityAreas'].append(dict(name=name,x=x,z=end,width=1.3,depth=1.3,use=use))
@@ -298,7 +300,10 @@ for b,path in zip(plan['buildings'],plan['accessPaths']):
     length=math.hypot(bx-ax,bz-az) or 1;ux,uz=(bx-ax)/length,(bz-az)/length
     # Frontages are shallow, so the flag may also stand just past a front corner of the lot.
     half=abs(uz)*b['width']/2+abs(ux)*b['depth']/2
-    first([('Flag_Pole',ax+ux*f+uz*s,az+uz*f-ux*s,0) for f in (1,2.5,-1.5,-3) for s in (3,-3,half+.6,-half-.6)],'Facility flags')
+    inset=abs(uz)*b['depth']/2+abs(ux)*b['width']/2-(ax-b['x'])*ux-(az-b['z'])*uz   # the path starts inside the lot
+    ax+=ux*inset;az+=uz*inset
+    off=(b['x']-ax)*uz-(b['z']-az)*ux   # the door is not always in the middle of the lot
+    first([('Flag_Pole',ax+ux*f+uz*s,az+uz*f-ux*s,0) for f in (1,2.5,-1.5,-3) for s in (3,-3,off+half+.6,off-half-.6)],'Facility flags')
     if b['name']=='Tavern':
         for f in (1.5,-2,-5,-8):
             for s in (half+1.4,-half-1.4,4,-4):
@@ -391,6 +396,14 @@ for b in plan['buildings']:
            ('Sack_Stack',-.32,-.05,90),('Crate_Closed',.06,.3,15),('Crate_Open',.13,.3,-10),('Barrel',.34,-.16,0),('Barrel',.39,-.1,0),('Wheelbarrow',-.05,-.08,35)]
     for name,u,v,yaw in piles:
         site(name,cx+u*w,cz+v*d,yaw+rng.uniform(-8,8),1,zone)
+
+# The corners behind the wall have no lane; shrubs and trees close the strip.
+road_shapes = [o for o in road_shapes if o not in verges]
+for a,b in blocks.verges:
+    steps=max(1,round(math.dist(a,b)/5))
+    for k in range(steps):
+        x,z=(p+(q-p)*(k+.5)/steps for p,q in zip(a,b))
+        if bare(x,z,2.2):cluster(x,z,('grove','garden'))
 
 def count(*names):return sum(p['name'] in names for p in plan['props'])
 TREES={'Tree_Street','Tree_AlleyCypress',*SHADE_TREES}

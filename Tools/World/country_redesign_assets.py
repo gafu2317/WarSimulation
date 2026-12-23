@@ -33,7 +33,11 @@ def mesh_bounds(objects):
 
 
 def bounds(collection):
-    return mesh_bounds(collection.all_objects)
+    low,high = mesh_bounds(collection.all_objects)
+    if 'site' in collection:   # role facilities are placed by their plot and stand on the town ground
+        left,front,right,back = collection['site']
+        return [left,front,0],[right,back,high[2]]
+    return low,high
 
 
 def entrance(name, collection, low):

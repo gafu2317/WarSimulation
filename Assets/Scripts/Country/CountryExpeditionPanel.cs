@@ -47,6 +47,7 @@ public sealed class CountryExpeditionPanel : MonoBehaviour
     public CountryExpeditionState State => _state;
     internal CountryWorldMapData WorldData => _data;
     internal CountryRosterData RosterData => _formation.Data;
+    internal CountryFormationView FormationView => _formation;
 
     private void Awake()
     {

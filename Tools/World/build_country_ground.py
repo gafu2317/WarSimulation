@@ -1,8 +1,7 @@
-"""Paint the town ground weights (kitchen-garden soil, stone, packed earth) from the town plan.
+"""Paint the town ground weights (grass, kitchen-garden soil, stone, packed earth) from the town plan.
 
-The town's ground is earth, packed hard where people walk: along streets and paths, across squares and courts,
-around wells, benches and stalls. The packed ground fades into loose earth over 1-3 m and follows no rectangle.
-No grass grows in the town; every painted or modelled grass was rejected.
+The town is under grass. It stays earth where work and feet allow none: the lots in EARTH_LOTS, and the narrow
+trails to house doors and through the yards. The grass thins out towards both; no kerb parts them. Inside the earth the packed ground fades into loose earth over 1-3 m.
 """
 import json
 import sys
@@ -12,9 +11,12 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
-from build_country_redesign import rectangle, route_boxes
+from build_country_redesign import Box, rectangle, route_boxes
 
 PIXEL = .25                       # m
+# Market, arena, warrior academy and smithy. They reach under the streets and buildings, which cover the overlap.
+EARTH_LOTS = [Box(-17.25, -52.25, 15.75, -34), Box(-16.5, -34, 17.25, -16.5),
+              Box(-92, -75.5, -58, -47), Box(-54, -75.5, -24.25, -46), Box(74.25, -75.5, 95.5, -55.5)]
 ORIGIN, SIZE = (-112, -112), (224, 280)
 
 
@@ -80,8 +82,15 @@ def paint(plan):
     for path in plan['accessPaths']:
         if path['paved']:
             for box in route_boxes(path): canvas.fill(stone, box)
-    for route in plan['amenityPaths'] + plan['frontages'] + plan['roads']:
+    landings = [p for p in plan['amenityPaths'] if not p['name'].endswith('stalls')]      # the market aisles stay earth
+    for route in landings + plan['frontages']:
         for box in route_boxes(route): canvas.fill(stone, box)
+    # Streets meet at their centre lines; run each end on by half a lane so the outer corner is square, not notched.
+    for route in plan['roads']:
+        for b in route_boxes(route):
+            along = b.right - b.left > b.north - b.south
+            ex, ez = (1.2, 0) if along else (0, 1.2)
+            canvas.fill(stone, Box(b.left - ex, b.south - ez, b.right + ex, b.north + ez))
     shape = (canvas.h, canvas.w)
     # Trails are packed hardest along their middle; the shoulders fade out over 1-3 m, stretched by a 3 m noise so
     # they are wider where people cut corners. Squares, courts and wells pack from the middle out.
@@ -99,7 +108,18 @@ def paint(plan):
     rest = 1 - stone
     field = field * rest
     packed = gaussian_filter(packed, .5 / PIXEL) * (rest - field)
-    rgba = np.stack([np.zeros_like(stone), field, stone, packed], -1)
+    trails, lots = canvas.mask(), canvas.mask()
+    for path in plan['yardPaths'] + [p for p in plan['accessPaths'] if not p['paved']]:
+        for box in route_boxes(path): canvas.fill(trails, box)
+    for lot in EARTH_LOTS: canvas.fill(lots, lot)
+
+    def thinning(mask, reach):
+        """Grass left (0-1) around bare ground, half gone at its edge; the edge wanders by a third of the reach."""
+        outside = canvas.distance(mask) - canvas.distance(~mask) + (noise(shape, 10, 81) - .5) * reach * .7
+        return np.clip(.5 + outside / reach, 0, 1)
+
+    grass = np.minimum(thinning(lots, 2.4), thinning(trails, .9))
+    rgba = np.stack([grass, field, stone, packed], -1)
     return Image.fromarray(np.round(np.flipud(np.clip(rgba, 0, 1)) * 255).astype(np.uint8), 'RGBA')
 
 

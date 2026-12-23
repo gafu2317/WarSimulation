@@ -238,7 +238,7 @@ class Aliases(dict):
 
 
 def make_prop(name):
-    if name in trees.GLB_MAP:
+    if name in trees.SPECIES:
         return trees.load_tree(name)
     model = Model(name,Aliases(ALIASES,pottery='Terracotta'))
     model.feature(name)

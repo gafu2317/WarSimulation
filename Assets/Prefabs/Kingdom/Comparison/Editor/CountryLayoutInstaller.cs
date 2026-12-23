@@ -171,8 +171,8 @@ namespace WarSimulation.CountryComparison.Editor
                 var match = group[(plot.zone, plot.name)].Where(item => !matches.Contains(item))
                     .Select(item =>
                     {
-                        var bounds = item.GetComponent<MeshRenderer>().bounds;
-                        var center = city.InverseTransformPoint(bounds.center);
+                        var site = item.Find("Site");
+                        var center = city.InverseTransformPoint(site != null ? site.position : item.GetComponent<MeshRenderer>().bounds.center);
                         return (item, distance: Vector2.Distance(target, new Vector2(center.x, center.z)));
                     }).OrderBy(entry => entry.distance).FirstOrDefault();
                 if (match.item == null || match.distance > .25f ||

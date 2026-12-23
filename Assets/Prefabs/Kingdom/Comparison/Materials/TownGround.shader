@@ -1,17 +1,20 @@
 Shader "WarSimulation/Town Ground"
 {
-    // UVs are plan metres. The weight map holds tilled soil (G), paving (B) and packed earth (A); whatever is left
-    // is loose earth. R is unused: the town has no grass.
+    // UVs are plan metres. The weight map holds grass (R), tilled soil (G), paving (B) and packed earth (A);
+    // whatever is left is loose earth.
     Properties
     {
         _Splat ("Ground weights", 2D) = "black" {}
         _SplatRect ("Weights origin (XY) and size (ZW) in metres", Vector) = (-112, -112, 224, 280)
         _EarthMap ("Earth", 2D) = "white" {}
         _EarthNormal ("Earth normal", 2D) = "bump" {}
+        _GrassMap ("Grass", 2D) = "gray" {}
         _StoneMap ("Paving", 2D) = "white" {}
         _StoneNormal ("Paving normal", 2D) = "bump" {}
         _EarthTile ("Earth repeat (m)", Float) = 5
         _Tile ("Paving repeat (m)", Float) = 2.55
+        _GrassTile ("Grass repeat (m)", Float) = 7
+        _GrassColor ("Grass", Color) = (0.37, 0.43, 0.25, 1)
         _EarthColor ("Earth", Color) = (0.62, 0.58, 0.47, 1)
         _EarthSaturation ("Earth saturation", Range(0, 1)) = 0.75
         _FieldColor ("Tilled soil", Color) = (0.55, 0.43, 0.34, 1)
@@ -50,10 +53,11 @@ Shader "WarSimulation/Town Ground"
 
             TEXTURE2D(_Splat); SAMPLER(sampler_Splat);
             TEXTURE2D(_EarthMap); SAMPLER(sampler_EarthMap); TEXTURE2D(_EarthNormal);
+            TEXTURE2D(_GrassMap);
             TEXTURE2D(_StoneMap); TEXTURE2D(_StoneNormal);
             float4 _SplatRect;
-            float _EarthTile, _Tile;
-            half4 _EarthColor, _FieldColor, _StoneColor;
+            float _EarthTile, _GrassTile, _Tile;
+            half4 _GrassColor, _EarthColor, _FieldColor, _StoneColor;
             half _EarthSaturation;
 
             // Arithmetic hash: the sin() variant bands at large coordinates on mobile and Web GPUs.
@@ -102,11 +106,25 @@ Shader "WarSimulation/Town Ground"
                 half dry = smoothstep(0.45h, 0.72h, Fbm(plan / 14 + 3.1)) * (1 - damp);
                 half3 soil = lerp(Luma(earth.rgb).xxx, earth.rgb, _EarthSaturation) * _EarthColor.rgb * (0.88h + 0.24h * Fbm(plan / 4.3 + 9.2));
                 soil = lerp(soil, lerp(Luma(soil).xxx, soil, 0.6h) * 1.08h, packed * 0.5h);
+                // Next to grass the grainy dark earth read as holes, so it keeps half its grain and packs to a pale tan.
+                half3 plain = SAMPLE_TEXTURE2D_LOD(_EarthMap, sampler_EarthMap, t, 7).rgb * _EarthColor.rgb;
+                soil = lerp(plain, soil, 0.5h) * lerp(1.4h, 1.85h, packed);
+                soil = lerp(Luma(soil).xxx, soil, 0.78h);
                 soil *= lerp(half3(1, 1, 1), half3(1.12, 1.1, 1.06), dry);
-                soil *= lerp(half3(1, 1, 1), half3(0.68, 0.68, 0.64), damp);
+                soil *= lerp(half3(1, 1, 1), half3(0.84, 0.84, 0.81), damp);
                 soil = lerp(soil, earth.rgb * _FieldColor.rgb, field);
 
-                half3 albedo = soil;
+                // The grass is the painted one of the battle maps, retinted to the town by dividing out its mean colour.
+                // Its tufts stand upright, so the second layer is shifted and scaled but never turned.
+                float2 g = plan / _GrassTile;
+                half3 blades = lerp(SAMPLE_TEXTURE2D(_GrassMap, sampler_EarthMap, g), SAMPLE_TEXTURE2D(_GrassMap, sampler_EarthMap, g / 1.31 + 0.37), swap).rgb;
+                half3 strokes = max(0.3h, 1 + (blades / SAMPLE_TEXTURE2D_LOD(_GrassMap, sampler_EarthMap, g, 9).rgb - 1) * 1.7h);
+                // Damp deep green drifts into sunlit yellow over 5 m.
+                half3 turf = _GrassColor.rgb * strokes * lerp(half3(0.74, 0.86, 0.84), half3(1.24, 1.12, 0.92), smoothstep(0.3h, 0.7h, Fbm(plan / 5 + 23.3)));
+                // Thinning grass dries out, then breaks up along its painted clumps instead of fading like a stain.
+                turf *= lerp(half3(1, 1, 1), half3(1.3, 1.12, 0.95), saturate(2 - 2 * w.r));
+                half cover = smoothstep(0.34h, 0.66h, w.r + (Luma(strokes) - 1) * 1.1h + edge * 0.25h) * (1 - field);
+                half3 albedo = lerp(soil, turf, cover);
 
                 // Paving keeps the approved tone of the original streets: the painted stones mapped onto one grey-brown,
                 // drifting a little over 7 m. Per-stone colour read as bricks showing through and was rejected.
@@ -117,7 +135,7 @@ Shader "WarSimulation/Town Ground"
 
                 half3 earthN = UnpackNormalScale(lerp(SAMPLE_TEXTURE2D(_EarthNormal, sampler_EarthMap, t), SAMPLE_TEXTURE2D(_EarthNormal, sampler_EarthMap, t2), swap), 1.0h);
                 half3 stoneN = UnpackNormalScale(SAMPLE_TEXTURE2D(_StoneNormal, sampler_EarthMap, plan / _Tile), 0.25h);
-                half3 n = lerp(earthN, stoneN, stone);
+                half3 n = lerp(lerp(earthN, half3(0, 0, 1), cover), stoneN, stone);
                 surface.normalTS = normalize(n + half3(0, 0, 1e-3h));
                 surface.smoothness = lerp(0.06h, 0.17h, stone) + damp * 0.08h;
                 surface.metallic = 0;

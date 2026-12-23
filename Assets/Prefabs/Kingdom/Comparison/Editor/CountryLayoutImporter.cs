@@ -11,10 +11,12 @@ using UnityEngine.Rendering;
 
 namespace WarSimulation.CountryComparison.Editor
 {
-    [ScriptedImporter(8, "townlayout")]
+    [ScriptedImporter(14, "townlayout")]
     public sealed class CountryLayoutImporter : ScriptedImporter
     {
         const int Magic = 20261117;
+        const string TreeMaterial = "Town_Tree_Paint";
+        const float LowestShadowCaster = .8f;
         public const string GroundWeights = "Assets/Models/Kingdom/CityV2/TownGround_Weights.png";
         const string Textures = "Assets/Models/Kingdom/CityV2/Textures/";
 
@@ -46,7 +48,7 @@ namespace WarSimulation.CountryComparison.Editor
             public string key;
             public int geometry;
             public int[] materials;
-            public float[] entrance;
+            public float[] entrance, site;
         }
 
         [Serializable] sealed class Placement
@@ -85,7 +87,7 @@ namespace WarSimulation.CountryComparison.Editor
                 return texture;
             }
 
-            var materials = town.materials.Select((source, index) =>
+            var materials = town.materials.Select(source =>
             {
                 if (string.IsNullOrEmpty(source.@base) && CityV2MaterialQuality.IsDedicated(source.name))
                 {
@@ -95,20 +97,46 @@ namespace WarSimulation.CountryComparison.Editor
                     var authored = AssetDatabase.LoadAssetAtPath<Material>(path);
                     if (authored != null) return authored;
                 }
-                var material = source.ground ? CreateGround(town.plan, GetTexture)
+                return source.ground ? CreateGround(town.plan, GetTexture)
                     : CreateSurface(source, GetTexture(source.@base), GetTexture(source.normal));
-                context.AddObjectToAsset("material/" + index, material);
-                return material;
             }).ToArray();
-            var meshes = town.geometry.Select((geometry, index) =>
-            {
-                var mesh = ReadMesh(reader, geometry, "Town mesh " + index);
-                context.AddObjectToAsset("mesh/" + index, mesh);
-                return mesh;
-            }).ToArray();
+            var geometries = town.geometry.Select(geometry => ReadMesh(reader, geometry)).ToArray();
             if (gzip.ReadByte() >= 0) throw new InvalidDataException("Unexpected data after the town meshes.");
 
+            var trees = TreeModels(context);
+            var details = geometries.Select((geometry, index) =>
+            {
+                bool tree = town.prototypes.Any(model => model.geometry == index && town.materials[model.materials[0]].name == TreeMaterial);
+                return new[] { TownMeshReducer.Reduce(geometry, .02f, false) }.Concat(tree ? LightTree(geometry, trees)
+                    : new[] { TownMeshReducer.Reduce(geometry, .05f, true), TownMeshReducer.Reduce(geometry, .11f, true) }).ToArray();
+            }).ToArray();
+
+            var atlas = new TownSurfaceAtlas(context);
+            var levels = new List<CountryMeshDetail.Levels>();
+            var models = town.prototypes.ToDictionary(model => model.key, model =>
+            {
+                var surfaces = model.materials.Select(i => materials[i]).ToArray();
+                var meshes = details[model.geometry].Select((geometry, level) =>
+                {
+                    var mesh = atlas.Pack(geometry, surfaces, model.key, out var slots);
+                    context.AddObjectToAsset("mesh/" + model.key + "/" + level, mesh);
+                    return (mesh, slots);
+                }).ToArray();
+                levels.Add(new() { near = meshes[0].mesh, middle = meshes[1].mesh, far = meshes[2].mesh });
+                return (meshes[0].mesh, materials: meshes[0].slots);
+            });
+            atlas.Save();
+            foreach (var geometry in geometries.Concat(details.SelectMany(meshes => meshes)).Where(mesh => !AssetDatabase.Contains(mesh)))
+                DestroyImmediate(geometry);
+            foreach (var material in materials.Where(material => !AssetDatabase.Contains(material)))
+            {
+                int index = Array.IndexOf(materials, material);
+                if (models.Values.Any(model => model.materials.Contains(material))) context.AddObjectToAsset("material/" + index, material);
+                else DestroyImmediate(material);
+            }
+
             var root = new GameObject("新モデルの国");
+            root.AddComponent<CountryMeshDetail>().meshes = levels.ToArray();
             var groups = new Dictionary<string, Transform> { [""] = root.transform };
             var prototypes = town.prototypes.ToDictionary(model => model.key);
             var repeated = town.placements.GroupBy(p => (p.group, p.name)).Where(g => g.Count() > 1)
@@ -124,20 +152,32 @@ namespace WarSimulation.CountryComparison.Editor
                 instance.transform.SetParent(parent, false);
                 instance.transform.SetLocalPositionAndRotation(Vector(placement.position), Quaternion.Euler(0, placement.yaw, 0));
                 instance.transform.localScale = Vector(placement.scale);
-                instance.GetComponent<MeshFilter>().sharedMesh = meshes[model.geometry];
+                instance.GetComponent<MeshFilter>().sharedMesh = models[placement.key].mesh;
                 var renderer = instance.GetComponent<MeshRenderer>();
-                renderer.sharedMaterials = model.materials.Select(i => materials[i]).ToArray();
-                if (model.entrance is { Length: 3 })
-                {
-                    var entrance = new GameObject("Entrance").transform;
-                    entrance.SetParent(instance.transform, false);
-                    entrance.localPosition = Vector(model.entrance);
-                }
+                renderer.sharedMaterials = models[placement.key].materials;
+                if (models[placement.key].mesh.bounds.size.y < LowestShadowCaster) renderer.shadowCastingMode = ShadowCastingMode.Off;
+                AddMarker("Entrance", model.entrance, instance.transform);
+                AddMarker("Site", model.site, instance.transform);
             }
             AddKerbs(context, town.plan, root.transform);
             context.AddObjectToAsset("town", root);
             context.AddObjectToAsset("plan", new TextAsset(town.plan) { name = "Town layout plan" });
             context.SetMainObject(root);
+        }
+
+        static Mesh[] TreeModels(AssetImportContext context)
+        {
+            context.DependsOnArtifact(CountryExteriorMountainBuilder.TreeModelPath);
+            return AssetDatabase.LoadAllAssetsAtPath(CountryExteriorMountainBuilder.TreeModelPath).OfType<Mesh>().ToArray();
+        }
+
+        // Every version of a species fills the same outer dimensions, which tells which light tree belongs to a town tree.
+        static Mesh[] LightTree(Mesh tree, Mesh[] models)
+        {
+            tree.RecalculateBounds();
+            var light = models.Where(model => !model.name.EndsWith(CountryExteriorMountainBuilder.FarSuffix))
+                .OrderBy(model => (model.bounds.size - tree.bounds.size).sqrMagnitude).First();
+            return new[] { light, models.Single(model => model.name == light.name + CountryExteriorMountainBuilder.FarSuffix) };
         }
 
         static void AddKerbs(AssetImportContext context, string plan, Transform root)
@@ -157,7 +197,15 @@ namespace WarSimulation.CountryComparison.Editor
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
-                static Transform Group(string path, Dictionary<string, Transform> groups)
+        static void AddMarker(string name, float[] position, Transform parent)
+        {
+            if (position is not { Length: 3 }) return;
+            var marker = new GameObject(name).transform;
+            marker.SetParent(parent, false);
+            marker.localPosition = Vector(position);
+        }
+
+        static Transform Group(string path, Dictionary<string, Transform> groups)
         {
             if (groups.TryGetValue(path, out var existing)) return existing;
             int slash = path.LastIndexOf('/');
@@ -170,7 +218,7 @@ namespace WarSimulation.CountryComparison.Editor
         static Vector3 Vector(float[] values) => new(values[0], values[1], values[2]);
         static Color ColorValue(float[] values) => new(values[0], values[1], values[2], values[3]);
 
-        static Mesh ReadMesh(BinaryReader reader, Geometry geometry, string name)
+        static Mesh ReadMesh(BinaryReader reader, Geometry geometry)
         {
             var vertices = new Vector3[geometry.vertices];
             var normals = new Vector3[geometry.vertices];
@@ -183,7 +231,6 @@ namespace WarSimulation.CountryComparison.Editor
             }
             var mesh = new Mesh
             {
-                name = name,
                 indexFormat = vertices.Length > ushort.MaxValue ? IndexFormat.UInt32 : IndexFormat.UInt16,
                 vertices = vertices,
                 normals = normals,
@@ -196,7 +243,6 @@ namespace WarSimulation.CountryComparison.Editor
                 for (int j = 0; j < indices.Length; ++j) indices[j] = reader.ReadInt32();
                 mesh.SetTriangles(indices, i, false);
             }
-            mesh.RecalculateBounds();
             mesh.RecalculateTangents();
             return mesh;
         }
@@ -217,6 +263,7 @@ namespace WarSimulation.CountryComparison.Editor
 
         static void SetGroundLayers(Material material, Func<string, Texture2D> texture)
         {
+            material.SetTexture("_GrassMap", texture("Assets/Images/Textures/grass3.png"));
             foreach (var (layer, source) in new[] { ("Earth", "TownEarth"), ("Stone", "Cobble") })
             {
                 material.SetTexture("_" + layer + "Map", texture(Textures + source + "_BaseColor.png"));

@@ -15,8 +15,10 @@ public sealed class CountryCameraController : MonoBehaviour
     [SerializeField, Min(1f)] private float _fastMoveMultiplier = 2.5f;
     [SerializeField, Min(0f)] private float _zoomSensitivity = 0.15f;
     [SerializeField, Min(1f)] private float _minimumDistance = 35f;
-    [SerializeField, Min(1f)] private float _maximumDistance = 600f;
+    [SerializeField, Min(1f)] private float _maximumDistance = 280f;
     [SerializeField] private float _groundHeight;
+    // Ground the screen centre may travel over: the area inside the town wall (x, z).
+    [field: SerializeField] public Rect MoveArea { get; set; } = new(42f, -112f, 224f, 280f);
 
     private Camera _camera;
     private Vector3 _focus;
@@ -33,6 +35,9 @@ public sealed class CountryCameraController : MonoBehaviour
     private bool _ready;
 
     private Plane Ground => new(Vector3.up, new Vector3(0f, _groundHeight, 0f));
+
+    /// <summary>Distance from the camera to the ground at the screen centre.</summary>
+    public static float GroundDistance(Transform view) => view.position.y / Mathf.Max(0.2f, -view.forward.y);
 
     private void OnEnable()
     {
@@ -208,6 +213,10 @@ public sealed class CountryCameraController : MonoBehaviour
 
     private void ApplyPose()
     {
+        // The farther out, the wider the view, so the centre stays closer to the middle of the town.
+        Vector2 reach = MoveArea.size * (0.5f * Mathf.Lerp(1f, 0.2f, Mathf.InverseLerp(150f, _maximumDistance, _distance)));
+        _focus.x = Mathf.Clamp(_focus.x, MoveArea.center.x - reach.x, MoveArea.center.x + reach.x);
+        _focus.z = Mathf.Clamp(_focus.z, MoveArea.center.y - reach.y, MoveArea.center.y + reach.y);
         transform.SetPositionAndRotation(_focus - _rotation * Vector3.forward * _distance, _rotation);
     }
 

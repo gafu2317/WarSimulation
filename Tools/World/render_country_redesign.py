@@ -354,6 +354,35 @@ def walls(assets,plan):
         assets.place('Watchtower','Watchtower',t['x'],t['z'],0,0,(t['width']/w,t['depth']/d,1),masonry)
 
 
+def pave_deck(model,paving,scale):
+    """Continue the street paving over the deck, with stones of the street's size whatever the bridge is stretched to.
+
+    The source deck faces down, so its shading stayed black from above; turn it over."""
+    for obj in model.all_objects:
+        if obj.type != 'MESH':
+            continue
+        data = obj.data
+        cobble = {i for i,slot in enumerate(obj.material_slots) if 'Cobble' in slot.name}
+        for i in cobble:
+            obj.material_slots[i].material = paving
+        deck = [face for face in data.polygons if face.material_index in cobble]
+        turned = {face.index for face in deck if (obj.matrix_world.to_3x3() @ face.normal).z < 0}
+        normals = {(face.index,data.loops[i].vertex_index):data.corner_normals[i].vector.copy()
+                   for face in data.polygons for i in face.loop_indices}
+        for i in turned:
+            data.polygons[i].flip()
+        corners = [None]*len(data.loops)
+        for face in data.polygons:
+            for i in face.loop_indices:
+                corners[i] = normals[face.index,data.loops[i].vertex_index] * (-1 if face.index in turned else 1)
+        data.normals_split_custom_set(corners)
+        uv = data.uv_layers.active.uv
+        for face in deck:
+            for i in face.loop_indices:
+                x,y,z = (v*s for v,s in zip(obj.matrix_world @ data.vertices[data.loops[i].vertex_index].co,scale))
+                uv[i].vector = (x/2.6,(y+.45*z)/2.6)
+
+
 def bridges(assets,plan,water,paving):
     river = group('River, bridge landings and working quay')
     center = plan['riverZ']
@@ -391,6 +420,7 @@ def bridges(assets,plan,water,paving):
         sy = 9.4/depth
         sz = (1.9 if name=='Stone_Bridge' else 1.36)/(high[2]-low[2])
         base = -.04
+        pave_deck(model,paving,(sx,sy,sz))
         assets.place(name,route['name'],x,center,base,0,(sx,sy,sz),river)
         for side,deck_y,mid,_ in inside:
             end = center+(deck_y-cy)*sy

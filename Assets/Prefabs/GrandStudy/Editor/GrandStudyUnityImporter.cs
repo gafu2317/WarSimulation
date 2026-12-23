@@ -15,10 +15,6 @@ namespace WarSimulation.GrandStudy
         const string ManifestPath = "docs/Art/Records/GrandStudy/unity_export_manifest.json";
         const string ModelRoot = "Assets/Models/GrandStudy/Models";
         const string TextureRoot = "Assets/Models/GrandStudy/Textures";
-        const string LightOakTexturePath = TextureRoot + "/grandstudy_light_oak_base.png";
-        const string WalnutGrainTexturePath = TextureRoot + "/grandstudy_walnut_grain.png";
-        const string RugLargeTexturePath = TextureRoot + "/grandstudy_rug_large.png";
-        const string RugRunnerTexturePath = TextureRoot + "/grandstudy_rug_runner.png";
         const string MaterialRoot = "Assets/Prefabs/GrandStudy/Materials";
         const string PrefabRoot = "Assets/Prefabs/GrandStudy/Objects";
         const string RoomPrefabPath = "Assets/Prefabs/GrandStudy/GrandStudyRoom.prefab";
@@ -46,7 +42,13 @@ namespace WarSimulation.GrandStudy
             public float metallic;
             public float roughness;
             public float alpha;
+            public float normal_scale;
+            public string wrap;
+            public bool alpha_clip;
+            public bool transparent;
+            public bool double_sided;
             public string base_texture;
+            public string normal_texture;
             public string mask_texture;
         }
 
@@ -136,13 +138,15 @@ namespace WarSimulation.GrandStudy
             Directory.CreateDirectory(PrefabRoot);
             Directory.CreateDirectory(Path.GetDirectoryName(ValidationPath));
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
             ConfigureTextures(manifest);
-            var materials = MaterialDefinitions(manifest);
+            var definitions = MaterialDefinitions(manifest);
+            var urpMaterials = BuildAllMaterials(manifest, definitions);
 
             foreach (var model in manifest.models)
             {
                 ConfigureModelImporter(model.fbx);
-                BuildObjectPrefab(model, materials);
+                BuildObjectPrefab(model, urpMaterials);
             }
 
             AssetDatabase.SaveAssets();
@@ -159,7 +163,7 @@ namespace WarSimulation.GrandStudy
             AssetDatabase.Refresh();
             if (report.status != "PASS")
                 throw new InvalidOperationException("Grand study Unity validation failed. See " + ValidationPath);
-            Debug.Log($"Grand study imported: {report.createdPrefabs} object prefabs, {report.roomInstances} room instances.");
+            Debug.Log($"Grand study V2 imported: {report.createdPrefabs} prefabs, {report.roomInstances} room instances, {urpMaterials.Count} shared URP Lit materials.");
         }
 
         [MenuItem("WarSim/Grand Study/Import Objects And Build Room Prefab")]
@@ -173,12 +177,13 @@ namespace WarSimulation.GrandStudy
             Directory.CreateDirectory(PrefabRoot);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             ConfigureTextures(manifest);
-            var materials = MaterialDefinitions(manifest);
+            var definitions = MaterialDefinitions(manifest);
+            var urpMaterials = BuildAllMaterials(manifest, definitions);
 
             foreach (var model in manifest.models)
             {
                 ConfigureModelImporter(model.fbx);
-                BuildObjectPrefab(model, materials);
+                BuildObjectPrefab(model, urpMaterials);
             }
 
             AssetDatabase.SaveAssets();
@@ -186,7 +191,6 @@ namespace WarSimulation.GrandStudy
             BuildRoomPrefab(manifest);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log($"Grand study prefabs imported: {manifest.models.Length} object prefabs, {manifest.room.instances.Length} room instances.");
         }
 
         static ExportManifest ReadManifest()
@@ -201,51 +205,202 @@ namespace WarSimulation.GrandStudy
             return manifest;
         }
 
+        static IReadOnlyDictionary<string, ExportMaterial> MaterialDefinitions(ExportManifest manifest)
+        {
+            if (manifest.materials == null || manifest.materials.Length == 0)
+                throw new InvalidOperationException("Grand study manifest has no material definitions.");
+            return manifest.materials.ToDictionary(material => material.name, StringComparer.Ordinal);
+        }
+
         static void ConfigureTextures(ExportManifest manifest)
         {
-            var colorTextures = new[]
+            var colorConfigured = new HashSet<string>(StringComparer.Ordinal);
+            var normalConfigured = new HashSet<string>(StringComparer.Ordinal);
+            var maskConfigured = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var def in manifest.materials)
             {
-                TextureRoot + "/landscape.png",
-                TextureRoot + "/portrait.png",
-                LightOakTexturePath,
-                WalnutGrainTexturePath,
-                RugLargeTexturePath,
-                RugRunnerTexturePath,
-            }
-                .Concat(manifest.materials.Where(material => !string.IsNullOrEmpty(material.base_texture)).Select(material => ToAssetPath(material.base_texture)))
-                .Distinct();
-            foreach (var path in colorTextures)
-            {
-                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-                if (importer == null) throw new InvalidOperationException("Unity could not import " + path);
-                importer.sRGBTexture = true;
-                importer.alphaSource = TextureImporterAlphaSource.None;
-                importer.mipmapEnabled = true;
-                importer.wrapMode = path.EndsWith("landscape.png", StringComparison.Ordinal)
-                    || path.EndsWith("portrait.png", StringComparison.Ordinal)
+                var wrap = string.Equals(def.wrap, "clamp", StringComparison.OrdinalIgnoreCase)
                     ? TextureWrapMode.Clamp
                     : TextureWrapMode.Repeat;
-                importer.filterMode = FilterMode.Trilinear;
-                importer.anisoLevel = 4;
-                importer.SaveAndReimport();
+
+                if (!string.IsNullOrEmpty(def.base_texture))
+                {
+                    var path = ToAssetPath(def.base_texture);
+                    if (colorConfigured.Add(path))
+                    {
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                        if (importer == null) throw new InvalidOperationException("Could not import texture: " + path);
+                        importer.textureType = TextureImporterType.Default;
+                        importer.sRGBTexture = true;
+                        bool needsAlpha = def.alpha_clip || def.transparent;
+                        importer.alphaSource = needsAlpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+                        importer.alphaIsTransparency = needsAlpha;
+                        importer.mipmapEnabled = true;
+                        importer.wrapMode = wrap;
+                        importer.filterMode = FilterMode.Trilinear;
+                        importer.anisoLevel = 8;
+                        importer.maxTextureSize = 1024;
+                        importer.SaveAndReimport();
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(def.normal_texture))
+                {
+                    var path = ToAssetPath(def.normal_texture);
+                    if (normalConfigured.Add(path))
+                    {
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                        if (importer == null) throw new InvalidOperationException("Could not import normal map: " + path);
+                        importer.textureType = TextureImporterType.NormalMap;
+                        importer.sRGBTexture = false;
+                        importer.mipmapEnabled = true;
+                        importer.wrapMode = wrap;
+                        importer.filterMode = FilterMode.Trilinear;
+                        importer.anisoLevel = 8;
+                        importer.maxTextureSize = 1024;
+                        importer.SaveAndReimport();
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(def.mask_texture))
+                {
+                    var path = ToAssetPath(def.mask_texture);
+                    if (maskConfigured.Add(path))
+                    {
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                        if (importer == null) throw new InvalidOperationException("Could not import mask map: " + path);
+                        importer.textureType = TextureImporterType.Default;
+                        importer.sRGBTexture = false;
+                        importer.alphaSource = TextureImporterAlphaSource.FromInput;
+                        importer.alphaIsTransparency = false;
+                        importer.mipmapEnabled = true;
+                        importer.wrapMode = wrap;
+                        importer.filterMode = FilterMode.Trilinear;
+                        importer.anisoLevel = 4;
+                        importer.maxTextureSize = 1024;
+                        importer.SaveAndReimport();
+                    }
+                }
             }
-            foreach (var path in manifest.materials
-                         .Where(material => !string.IsNullOrEmpty(material.mask_texture))
-                         .Select(material => ToAssetPath(material.mask_texture))
-                         .Distinct())
+        }
+
+        static Dictionary<string, Material> BuildAllMaterials(
+            ExportManifest manifest,
+            IReadOnlyDictionary<string, ExportMaterial> definitions)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) throw new InvalidOperationException("Universal Render Pipeline/Lit shader is unavailable.");
+
+            var result = new Dictionary<string, Material>(StringComparer.Ordinal);
+            foreach (var def in manifest.materials)
             {
-                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-                if (importer == null) throw new InvalidOperationException("Unity could not import " + path);
-                importer.sRGBTexture = false;
-                importer.alphaSource = TextureImporterAlphaSource.FromInput;
-                importer.mipmapEnabled = true;
-                importer.wrapMode = TextureWrapMode.Repeat;
-                importer.filterMode = FilterMode.Trilinear;
-                importer.anisoLevel = 4;
-                importer.SaveAndReimport();
+                var matName = "GrandStudyV2_" + SanitizeFileName(def.name);
+                var path = MaterialRoot + "/" + matName + ".mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (mat == null)
+                {
+                    mat = new Material(shader) { name = matName };
+                    AssetDatabase.CreateAsset(mat, path);
+                }
+                mat.shader = shader;
+                mat.enableInstancing = true;
+
+                // Reset keywords cleanly
+                mat.DisableKeyword("_NORMALMAP");
+                mat.DisableKeyword("_METALLICSPECGLOSSMAP");
+                mat.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.DisableKeyword("_ALPHATEST_ON");
+                mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                mat.DisableKeyword("_EMISSION");
+                mat.DisableKeyword("_SPECULAR_SETUP");
+                mat.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                mat.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                mat.SetFloat("_WorkflowMode", 1f);
+                mat.SetFloat("_SpecularHighlights", 1f);
+                mat.SetFloat("_EnvironmentReflections", 1f);
+                mat.SetColor("_EmissionColor", Color.black);
+                mat.SetTexture("_BaseMap", null);
+                mat.SetTexture("_BumpMap", null);
+                mat.SetTexture("_MetallicGlossMap", null);
+
+                // Backface culling ON by default; double-sided only for intentional thin sheets (lace/sheer/glass/linen)
+                mat.SetFloat("_Cull", def.double_sided ? 0f : 2f);
+
+                float a = def.base_color != null && def.base_color.Length > 3 ? def.base_color[3] : def.alpha;
+                var baseCol = def.base_color != null && def.base_color.Length >= 3
+                    ? new Color(def.base_color[0], def.base_color[1], def.base_color[2], a)
+                    : Color.white;
+                mat.SetColor("_BaseColor", baseCol);
+                mat.SetFloat("_Metallic", Mathf.Clamp01(def.metallic));
+                mat.SetFloat("_Smoothness", 1f - Mathf.Clamp01(def.roughness));
+
+                if (!string.IsNullOrEmpty(def.base_texture))
+                {
+                    var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(ToAssetPath(def.base_texture));
+                    if (tex == null) throw new InvalidOperationException("Missing base texture: " + def.base_texture);
+                    mat.SetTexture("_BaseMap", tex);
+                }
+
+                if (!string.IsNullOrEmpty(def.normal_texture))
+                {
+                    var ntex = AssetDatabase.LoadAssetAtPath<Texture2D>(ToAssetPath(def.normal_texture));
+                    if (ntex == null) throw new InvalidOperationException("Missing normal texture: " + def.normal_texture);
+                    mat.SetTexture("_BumpMap", ntex);
+                    mat.SetFloat("_BumpScale", def.normal_scale > 0f ? def.normal_scale : 1f);
+                    mat.EnableKeyword("_NORMALMAP");
+                }
+
+                if (!string.IsNullOrEmpty(def.mask_texture))
+                {
+                    var mtex = AssetDatabase.LoadAssetAtPath<Texture2D>(ToAssetPath(def.mask_texture));
+                    if (mtex == null) throw new InvalidOperationException("Missing mask texture: " + def.mask_texture);
+                    mat.SetTexture("_MetallicGlossMap", mtex);
+                    mat.SetFloat("_Metallic", 1f);
+                    mat.SetFloat("_Smoothness", 1f);
+                    mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                }
+
+                if (def.alpha_clip)
+                {
+                    mat.SetFloat("_Surface", 0f);
+                    mat.SetFloat("_AlphaClip", 1f);
+                    mat.SetFloat("_Cutoff", 0.40f);
+                    mat.SetFloat("_ZWrite", 1f);
+                    mat.EnableKeyword("_ALPHATEST_ON");
+                    mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                    mat.SetOverrideTag("RenderType", "TransparentCutout");
+                }
+                else if (def.transparent)
+                {
+                    mat.SetFloat("_Surface", 1f);
+                    mat.SetFloat("_Blend", 0f);
+                    mat.SetFloat("_AlphaClip", 0f);
+                    mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                    mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    mat.SetFloat("_ZWrite", 0f);
+                    mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    mat.SetOverrideTag("RenderType", "Transparent");
+                }
+                else
+                {
+                    mat.SetFloat("_Surface", 0f);
+                    mat.SetFloat("_AlphaClip", 0f);
+                    mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
+                    mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.Zero);
+                    mat.SetFloat("_ZWrite", 1f);
+                    mat.renderQueue = -1;
+                    mat.SetOverrideTag("RenderType", "Opaque");
+                }
+
+                EditorUtility.SetDirty(mat);
+                result[def.name] = mat;
             }
+            return result;
         }
 
         static void ConfigureModelImporter(string manifestPath)
@@ -253,307 +408,81 @@ namespace WarSimulation.GrandStudy
             var path = ToAssetPath(manifestPath);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var importer = AssetImporter.GetAtPath(path) as ModelImporter;
-            if (importer == null) throw new InvalidOperationException("Unity could not create a ModelImporter for " + path);
+            if (importer == null) throw new InvalidOperationException("ModelImporter unavailable for " + path);
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.importAnimation = false;
             importer.importBlendShapes = false;
-            importer.globalScale = 1;
+            importer.globalScale = 1f;
             importer.useFileScale = true;
             importer.bakeAxisConversion = true;
             importer.importNormals = ModelImporterNormals.Import;
-            importer.importTangents = ModelImporterTangents.None;
+            importer.importTangents = ModelImporterTangents.CalculateMikk;
             importer.importCameras = false;
             importer.importLights = false;
-            importer.isReadable = path.Contains("Rug_");
+            importer.isReadable = false;
             importer.meshCompression = ModelImporterMeshCompression.Off;
             importer.SaveAndReimport();
         }
 
-        static IReadOnlyDictionary<string, ExportMaterial> MaterialDefinitions(ExportManifest manifest)
-        {
-            if (manifest.materials == null || manifest.materials.Length == 0)
-                throw new InvalidOperationException("Grand study manifest has no Blender material definitions.");
-            return manifest.materials.ToDictionary(material => material.name);
-        }
-
-        static void BuildObjectPrefab(ExportModel model, IReadOnlyDictionary<string, ExportMaterial> materials)
+        static void BuildObjectPrefab(ExportModel model, IReadOnlyDictionary<string, Material> urpMaterials)
         {
             var fbxPath = ToAssetPath(model.fbx);
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
-            if (source == null) throw new InvalidOperationException("Unity could not load " + fbxPath);
+            if (source == null) throw new InvalidOperationException("Could not load FBX: " + fbxPath);
 
-            var root = new GameObject(model.name);
+            var prefabPath = PrefabRoot + "/" + model.name + ".prefab";
+            bool exists = File.Exists(prefabPath);
+            GameObject root = exists
+                ? PrefabUtility.LoadPrefabContents(prefabPath)
+                : new GameObject(model.name);
             try
             {
+                root.name = model.name;
+                // Remove old Visual & BoxCollider while preserving root GameObject/Transform FileIDs!
+                for (int i = root.transform.childCount - 1; i >= 0; i--)
+                    UnityEngine.Object.DestroyImmediate(root.transform.GetChild(i).gameObject);
+                foreach (var oldCol in root.GetComponents<Collider>())
+                    UnityEngine.Object.DestroyImmediate(oldCol);
+
                 var visual = PrefabUtility.InstantiatePrefab(source) as GameObject;
-                if (visual == null) throw new InvalidOperationException("Unity could not instantiate " + fbxPath);
+                if (visual == null) throw new InvalidOperationException("Could not instantiate FBX: " + fbxPath);
                 visual.name = "Visual";
                 visual.transform.SetParent(root.transform, false);
                 PrefabUtility.UnpackPrefabInstance(visual, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-                ReplaceMaterials(visual, model.name, materials);
+
+                ReplaceMaterials(visual, model.name, urpMaterials);
                 RemoveImportedColliders(visual);
                 GroundVisual(root, visual);
-                AddPlacementCollider(root, visual, model.asset_type);
-                var prefabPath = PrefabRoot + "/" + model.name + ".prefab";
+                AddPlacementCollider(root, model.asset_type);
+
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                if (exists)
+                    PrefabUtility.UnloadPrefabContents(root);
+                else
+                    UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
-        static void ReplaceMaterials(GameObject visual, string modelName, IReadOnlyDictionary<string, ExportMaterial> materials)
+        static void ReplaceMaterials(GameObject visual, string modelName, IReadOnlyDictionary<string, Material> urpMaterials)
         {
             foreach (var renderer in visual.GetComponentsInChildren<Renderer>(true))
             {
-                renderer.sharedMaterials = renderer.sharedMaterials
-                    .Select(material => BuildUrpMaterial(material, modelName, materials))
-                    .ToArray();
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(imported =>
+                {
+                    if (imported == null)
+                        throw new InvalidOperationException($"Empty material slot on {modelName}/{renderer.name}");
+                    var key = imported.name.Replace(" (Instance)", string.Empty);
+                    if (!urpMaterials.TryGetValue(key, out var mat))
+                        throw new InvalidOperationException($"Material '{key}' on {modelName} is missing from manifest.");
+                    return mat;
+                }).ToArray();
+
                 if (modelName == "Ceiling_Coffer_2m")
                     renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-        }
-
-        static Material BuildUrpMaterial(Material imported, string modelName, IReadOnlyDictionary<string, ExportMaterial> materials)
-        {
-            if (imported == null)
-                throw new InvalidOperationException("Grand study renderer has an empty material slot.");
-            var sourceName = imported.name.Replace(" (Instance)", string.Empty);
-            if (!materials.TryGetValue(sourceName, out var definition) || definition.base_color == null || definition.base_color.Length < 3)
-                throw new InvalidOperationException("Blender material definition is missing: " + sourceName);
-            var isPictureBrass = sourceName == "Brass"
-                && (modelName.StartsWith("Picture_", StringComparison.Ordinal) || modelName == "Photo_Frame");
-            var isFloor = modelName == "Floor_2m";
-            var isRug = modelName == "Rug_Large" || modelName == "Rug_Runner";
-            var tint = FurnitureTint(modelName, sourceName);
-            var variantSuffix = modelName == "Sofa_ThreeSeat" ? "_Sofa" : isPictureBrass ? "_Picture" : string.Empty;
-            if (tint != Color.white || isRug)
-                variantSuffix = "_" + SanitizeFileName(modelName);
-            if (isFloor)
-                variantSuffix = "_Floor_2m";
-            var materialName = "GrandStudy_" + SanitizeFileName(sourceName) + variantSuffix;
-            var path = MaterialRoot + "/" + materialName + ".mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) throw new InvalidOperationException("Universal Render Pipeline/Lit shader is unavailable.");
-            if (material == null)
-            {
-                material = new Material(shader) { name = materialName };
-                AssetDatabase.CreateAsset(material, path);
-            }
-
-            material.shader = shader;
-            var lower = sourceName.ToLowerInvariant();
-            var alpha = definition.base_color.Length > 3 ? definition.base_color[3] : definition.alpha;
-            material.SetColor("_BaseColor", new Color(definition.base_color[0], definition.base_color[1], definition.base_color[2], alpha));
-            material.SetFloat("_Metallic", Mathf.Clamp01(definition.metallic));
-            material.SetFloat("_Smoothness", 1f - Mathf.Clamp01(definition.roughness));
-            material.SetFloat("_Surface", 0);
-            material.SetFloat("_AlphaClip", 0);
-            material.SetFloat("_Cull", 0);
-            material.renderQueue = -1;
-            material.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.DisableKeyword("_ALPHATEST_ON");
-            material.DisableKeyword("_EMISSION");
-            material.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-            material.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            material.DisableKeyword("_SPECULAR_SETUP");
-            material.DisableKeyword("_METALLICSPECGLOSSMAP");
-            material.SetColor("_EmissionColor", Color.black);
-            material.SetFloat("_EnvironmentReflections", 1);
-            material.SetFloat("_SpecularHighlights", 1);
-            material.SetFloat("_WorkflowMode", 1);
-            material.SetTexture("_BaseMap", null);
-            material.SetTexture("_MainTex", null);
-            material.SetTexture("_MetallicGlossMap", null);
-            material.SetTexture("_SpecGlossMap", null);
-            material.enableInstancing = true;
-
-            if (!isPictureBrass && !string.IsNullOrEmpty(definition.base_texture))
-            {
-                var baseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(ToAssetPath(definition.base_texture));
-                if (baseTexture == null)
-                    throw new InvalidOperationException("Grand study base texture is missing: " + definition.base_texture);
-                material.SetTexture("_BaseMap", baseTexture);
-                material.SetColor("_BaseColor", new Color(
-                    definition.base_color[0],
-                    definition.base_color[1],
-                    definition.base_color[2],
-                    alpha));
-            }
-            if (!isPictureBrass && !string.IsNullOrEmpty(definition.mask_texture))
-            {
-                var maskTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(ToAssetPath(definition.mask_texture));
-                if (maskTexture == null)
-                    throw new InvalidOperationException("Grand study mask texture is missing: " + definition.mask_texture);
-                material.SetTexture("_MetallicGlossMap", maskTexture);
-                material.SetFloat("_Metallic", 1);
-                material.SetFloat("_Smoothness", 1);
-                material.EnableKeyword("_METALLICSPECGLOSSMAP");
-            }
-
-            var isScaleStableDark = lower == "dark wood"
-                || lower == "walnut"
-                || lower == "leather"
-                || lower == "back leather";
-            var isAgedBronze = lower == "aged bronze";
-            var useSimpleLit = (isScaleStableDark && !string.IsNullOrEmpty(definition.base_texture))
-                || isAgedBronze
-                || isFloor
-                || isRug && (lower == "rug" || lower == "rug dark" || lower == "cream");
-            if (useSimpleLit)
-            {
-                var simpleLit = Shader.Find("Universal Render Pipeline/Simple Lit");
-                if (simpleLit == null)
-                    throw new InvalidOperationException("Universal Render Pipeline/Simple Lit shader is unavailable.");
-                material.shader = simpleLit;
-                material.SetColor("_BaseColor", isAgedBronze ? new Color(0.28f, 0.16f, 0.06f, 1f) : Color.white);
-                material.SetFloat("_Smoothness", 0);
-                material.SetFloat("_SpecularHighlights", 0);
-                material.SetFloat("_EnvironmentReflections", 0);
-                material.SetTexture("_MetallicGlossMap", null);
-                material.DisableKeyword("_METALLICSPECGLOSSMAP");
-                material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-                material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-            }
-            if ((lower == "walnut" || lower == "dark wood") && !isFloor)
-            {
-                var grain = AssetDatabase.LoadAssetAtPath<Texture2D>(WalnutGrainTexturePath);
-                if (grain == null)
-                    throw new InvalidOperationException("Grand study walnut grain is missing: " + WalnutGrainTexturePath);
-                material.SetTexture("_BaseMap", grain);
-                material.SetColor("_BaseColor", lower == "dark wood" ? new Color(0.78f, 0.7f, 0.62f, 1f) : Color.white);
-            }
-            if (isFloor)
-            {
-                if (lower == "oak seam")
-                {
-                    material.SetTexture("_BaseMap", null);
-                    material.SetColor("_BaseColor", new Color(0.18f, 0.13f, 0.08f, 1f));
-                }
-                else
-                {
-                    var oak = AssetDatabase.LoadAssetAtPath<Texture2D>(LightOakTexturePath);
-                    if (oak == null)
-                        throw new InvalidOperationException("Grand study light oak texture is missing: " + LightOakTexturePath);
-                    material.SetTexture("_BaseMap", oak);
-                    material.SetColor("_BaseColor", Color.white);
-                }
-            }
-            if (isRug && lower == "rug")
-            {
-                var oak = AssetDatabase.LoadAssetAtPath<Texture2D>(LightOakTexturePath);
-                if (oak == null)
-                    throw new InvalidOperationException("Grand study light oak texture is missing: " + LightOakTexturePath);
-                material.SetTexture("_BaseMap", oak);
-                material.SetColor("_BaseColor", new Color(0.32f, 0.16f, 0.09f, 1f));
-            }
-            else if (isRug && lower == "rug dark")
-            {
-                material.SetTexture("_BaseMap", null);
-                material.SetColor("_BaseColor", new Color(0.1f, 0.045f, 0.02f, 1f));
-            }
-            else if (isRug && lower == "cream")
-            {
-                material.SetTexture("_BaseMap", null);
-                material.SetColor("_BaseColor", new Color(0.62f, 0.5f, 0.34f, 1f));
-            }
-            if (lower == "brass" && !isPictureBrass)
-            {
-                var simpleLit = Shader.Find("Universal Render Pipeline/Simple Lit");
-                if (simpleLit == null)
-                    throw new InvalidOperationException("Universal Render Pipeline/Simple Lit shader is unavailable.");
-                material.shader = simpleLit;
-                material.SetTexture("_BaseMap", null);
-                material.SetTexture("_MetallicGlossMap", null);
-                material.SetColor("_BaseColor", new Color(0.72f, 0.5f, 0.18f, 1f));
-                material.SetFloat("_Smoothness", 0.35f);
-                material.SetFloat("_SpecularHighlights", 0f);
-                material.DisableKeyword("_METALLICSPECGLOSSMAP");
-                material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-                material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-            }
-            if (lower == "wallpaper")
-            {
-                material.SetColor("_BaseColor", new Color(0.22f, 0.34f, 0.30f, 1f));
-                material.SetFloat("_Metallic", 0f);
-                material.SetFloat("_Smoothness", 0.04f);
-            }
-            if ((modelName == "Chair_Red" || modelName == "Chair_Arms") && lower == "red velvet")
-            {
-                var simpleLit = Shader.Find("Universal Render Pipeline/Simple Lit");
-                if (simpleLit == null)
-                    throw new InvalidOperationException("Universal Render Pipeline/Simple Lit shader is unavailable.");
-                material.shader = simpleLit;
-                material.SetTexture("_BaseMap", null);
-                material.SetColor("_BaseColor", new Color(0.1f, 0.2f, 0.16f, 1f));
-                material.SetFloat("_Smoothness", 0.18f);
-                material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-                material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-            }
-            if (tint != Color.white)
-                material.SetColor("_BaseColor", tint);
-
-            if (isPictureBrass)
-            {
-                material.SetColor("_BaseColor", new Color(0.12f, 0.035f, 0.004f, alpha));
-                material.SetFloat("_Metallic", 0);
-                material.SetFloat("_Smoothness", 0.1f);
-                material.SetFloat("_WorkflowMode", 0);
-                material.SetColor("_SpecColor", Color.black);
-                material.SetFloat("_SpecularHighlights", 0);
-                material.EnableKeyword("_SPECULAR_SETUP");
-                material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            }
-
-            var isArtwork = lower.Contains("landscape")
-                || lower.Contains("portrait")
-                || modelName == "Photo_Frame" && lower.Contains("oil on canvas");
-            if (isArtwork)
-            {
-                var textureName = lower.Contains("landscape") ? "landscape.png" : "portrait.png";
-                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(TextureRoot + "/" + textureName);
-                material.SetTexture("_BaseMap", texture);
-                material.SetColor("_BaseColor", Color.white);
-            }
-            if (lower.Contains("sheer") || lower.Contains("window glass"))
-            {
-                material.SetFloat("_Surface", 1);
-                material.SetFloat("_Blend", 0);
-                material.SetFloat("_Alpha", lower.Contains("sheer") ? 0.38f : 0.22f);
-                material.SetColor("_BaseColor", new Color(0.76f, 0.78f, 0.72f, lower.Contains("sheer") ? 0.38f : 0.22f));
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.renderQueue = 3000;
-            }
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        static Color FurnitureTint(string modelName, string sourceName)
-        {
-            var lower = sourceName.ToLowerInvariant();
-            if (modelName.StartsWith("Wall_", StringComparison.Ordinal) && lower == "cream")
-                return new Color(0.34f, 0.46f, 0.4f, 1f);
-            if ((modelName == "Chair_Red" || modelName == "Chair_Arms") && lower == "red velvet")
-                return new Color(0.1f, 0.2f, 0.16f, 1f);
-            if (lower != "dark wood" && lower != "walnut")
-                return Color.white;
-            switch (modelName)
-            {
-                case "Meeting_Table": return new Color(0.92f, 0.86f, 0.78f, 1f);
-                case "Coffee_Table": return new Color(0.88f, 0.82f, 0.74f, 1f);
-                case "Telephone": return new Color(0.62f, 0.56f, 0.5f, 1f);
-                case "Desk_Pedestal": return new Color(1.06f, 0.98f, 0.9f, 1f);
-                case "Sideboard": return new Color(0.96f, 0.9f, 0.82f, 1f);
-                default: return Color.white;
-            }
-        }
-
-        static string SanitizeFileName(string value)
-        {
-            var invalid = Path.GetInvalidFileNameChars().Concat(new[] { '/', '\\' }).ToHashSet();
-            return new string(value.Select(character => invalid.Contains(character) ? '_' : character).ToArray());
         }
 
         static void RemoveImportedColliders(GameObject visual)
@@ -568,7 +497,7 @@ namespace WarSimulation.GrandStudy
             visual.transform.localPosition += Vector3.down * bounds.min.y;
         }
 
-        static void AddPlacementCollider(GameObject root, GameObject visual, string assetType)
+        static void AddPlacementCollider(GameObject root, string assetType)
         {
             if (assetType == "Architecture" || assetType == "Furniture")
             {
@@ -581,37 +510,86 @@ namespace WarSimulation.GrandStudy
 
         static GameObject BuildRoomPrefab(ExportManifest manifest)
         {
-            var modelsByName = manifest.models.ToDictionary(model => model.name);
-            var prefabsByName = manifest.models.ToDictionary(model => model.name, model => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabRoot + "/" + model.name + ".prefab"));
-            var root = new GameObject("GrandStudyRoom");
+            var modelsByName = manifest.models.ToDictionary(m => m.name, StringComparer.Ordinal);
+            var prefabsByName = manifest.models.ToDictionary(
+                m => m.name,
+                m => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabRoot + "/" + m.name + ".prefab"),
+                StringComparer.Ordinal);
+
+            bool exists = File.Exists(RoomPrefabPath);
+            GameObject root = exists
+                ? PrefabUtility.LoadPrefabContents(RoomPrefabPath)
+                : new GameObject("GrandStudyRoom");
             try
             {
+                root.name = "GrandStudyRoom";
                 var categoryRoots = new Dictionary<string, Transform>(StringComparer.Ordinal);
+                var existingByName = new Dictionary<string, Transform>(StringComparer.Ordinal);
+
+                for (int i = 0; i < root.transform.childCount; i++)
+                {
+                    var catTr = root.transform.GetChild(i);
+                    categoryRoots[catTr.name] = catTr;
+                    for (int j = 0; j < catTr.childCount; j++)
+                    {
+                        var child = catTr.GetChild(j);
+                        existingByName[child.name] = child;
+                    }
+                }
+
+                var keptNames = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var placement in manifest.room.instances)
                 {
                     if (!modelsByName.TryGetValue(placement.asset, out var model) ||
                         !prefabsByName.TryGetValue(placement.asset, out var prefab) ||
                         prefab == null)
-                        throw new InvalidOperationException("Room references missing prefab: " + placement.asset);
-                    var category = model.asset_type;
-                    if (!categoryRoots.TryGetValue(category, out var categoryRoot))
+                        throw new InvalidOperationException("Missing prefab for room instance: " + placement.asset);
+
+                    if (!categoryRoots.TryGetValue(model.asset_type, out var categoryRoot))
                     {
-                        categoryRoot = new GameObject(category).transform;
+                        categoryRoot = new GameObject(model.asset_type).transform;
                         categoryRoot.SetParent(root.transform, false);
-                        categoryRoots.Add(category, categoryRoot);
+                        categoryRoots[model.asset_type] = categoryRoot;
                     }
-                    var instance = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
-                    instance.name = placement.name;
-                    instance.transform.SetParent(categoryRoot, false);
-                    instance.transform.localPosition = MapGroundedPrefabPosition(placement, model);
-                    instance.transform.localRotation = Quaternion.Euler(0, -placement.rotation_z * Mathf.Rad2Deg, 0);
-                    instance.transform.localScale = new Vector3(placement.scale[0], placement.scale[2], placement.scale[1]);
+
+                    keptNames.Add(placement.name);
+                    Transform tr;
+                    if (existingByName.TryGetValue(placement.name, out var existing) &&
+                        PrefabUtility.GetCorrespondingObjectFromSource(existing.gameObject) == prefab)
+                    {
+                        tr = existing;
+                        if (tr.parent != categoryRoot)
+                            tr.SetParent(categoryRoot, false);
+                    }
+                    else
+                    {
+                        if (existing != null)
+                            UnityEngine.Object.DestroyImmediate(existing.gameObject);
+                        var inst = PrefabUtility.InstantiatePrefab(prefab, categoryRoot) as GameObject;
+                        inst.name = placement.name;
+                        tr = inst.transform;
+                    }
+
+                    tr.localPosition = MapGroundedPrefabPosition(placement, model);
+                    tr.localRotation = Quaternion.Euler(0f, -placement.rotation_z * Mathf.Rad2Deg, 0f);
+                    tr.localScale = new Vector3(placement.scale[0], placement.scale[2], placement.scale[1]);
                 }
+
+                // Remove any stale instances no longer in manifest
+                foreach (var kv in existingByName)
+                {
+                    if (!keptNames.Contains(kv.Key) && kv.Value != null)
+                        UnityEngine.Object.DestroyImmediate(kv.Value.gameObject);
+                }
+
                 return PrefabUtility.SaveAsPrefabAsset(root, RoomPrefabPath);
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(root);
+                if (exists)
+                    PrefabUtility.UnloadPrefabContents(root);
+                else
+                    UnityEngine.Object.DestroyImmediate(root);
             }
         }
 
@@ -637,36 +615,45 @@ namespace WarSimulation.GrandStudy
             var keyObject = new GameObject("GrandStudy Key Light");
             var key = keyObject.AddComponent<Light>();
             key.type = LightType.Directional;
-            key.intensity = 1.25f;
-            key.color = new Color(1f, 0.91f, 0.78f);
+            key.intensity = 1.4f;
+            key.color = new Color(1f, 0.92f, 0.80f);
             key.shadows = LightShadows.Soft;
-            key.shadowStrength = 0.7f;
-            keyObject.transform.rotation = Quaternion.Euler(42, -28, 0);
+            key.shadowStrength = 0.65f;
+            keyObject.transform.rotation = Quaternion.Euler(42f, -32f, 0f);
 
             var fillObject = new GameObject("GrandStudy Window Fill");
             var fill = fillObject.AddComponent<Light>();
             fill.type = LightType.Point;
             fill.range = 10f;
             fill.intensity = 22f;
-            fill.color = new Color(0.78f, 0.86f, 1f);
+            fill.color = new Color(0.80f, 0.88f, 1f);
             fill.shadows = LightShadows.Soft;
-            fillObject.transform.position = new Vector3(-2.5f, 2.4f, 1.2f);
+            fillObject.transform.position = new Vector3(-2.3f, 2.4f, 1.2f);
+
+            var warmObject = new GameObject("GrandStudy Chandelier Warm");
+            var warm = warmObject.AddComponent<Light>();
+            warm.type = LightType.Point;
+            warm.range = 9f;
+            warm.intensity = 16f;
+            warm.color = new Color(1f, 0.84f, 0.62f);
+            warm.shadows = LightShadows.None;
+            warmObject.transform.position = new Vector3(0f, 2.45f, 0.42f);
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.28f, 0.30f, 0.34f);
-            RenderSettings.reflectionIntensity = 0.45f;
+            RenderSettings.ambientLight = new Color(0.32f, 0.34f, 0.38f);
+            RenderSettings.reflectionIntensity = 0.65f;
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
         static ValidationReport Validate(ExportManifest manifest)
         {
-            var records = new List<ModelValidation>();
-            foreach (var model in manifest.models)
+            var records = manifest.models.Select(model =>
             {
                 var prefabPath = PrefabRoot + "/" + model.name + ".prefab";
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-                records.Add(ValidateModel(model, prefab, prefabPath));
-            }
+                return ValidateModel(model, prefab, prefabPath);
+            }).ToList();
+
             var scene = SceneManager.GetSceneByPath(ScenePath);
             var roomPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RoomPrefabPath);
             var report = new ValidationReport
@@ -675,17 +662,25 @@ namespace WarSimulation.GrandStudy
                 scene = ScenePath,
                 roomPrefab = RoomPrefabPath,
                 expectedModels = manifest.models.Length,
-                importedFbx = manifest.models.Count(model => AssetDatabase.LoadAssetAtPath<GameObject>(ToAssetPath(model.fbx)) != null),
-                createdPrefabs = records.Count(record => record.status == "PASS"),
+                importedFbx = manifest.models.Count(m => AssetDatabase.LoadAssetAtPath<GameObject>(ToAssetPath(m.fbx)) != null),
+                createdPrefabs = records.Count(r => r.status == "PASS"),
                 roomInstances = manifest.room.instances.Length,
-                allUseUrpLit = records.All(record => record.usesUrpLit),
-                allGrounded = records.All(record => record.grounded),
-                allDimensionsMatch = records.All(record => record.dimensionsMatch),
-                roomPrefabConnections = roomPrefab != null && roomPrefab.GetComponentsInChildren<Transform>(true).Count() > manifest.room.instances.Length,
-                cameraConfigured = scene.IsValid() && scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<Camera>() != null),
+                allUseUrpLit = records.All(r => r.usesUrpLit),
+                allGrounded = records.All(r => r.grounded),
+                allDimensionsMatch = records.All(r => r.dimensionsMatch),
+                roomPrefabConnections = roomPrefab != null && roomPrefab.GetComponentsInChildren<Transform>(true).Length > manifest.room.instances.Length,
+                cameraConfigured = scene.IsValid() && scene.GetRootGameObjects().Any(r => r.GetComponentInChildren<Camera>() != null),
                 models = records.ToArray(),
             };
-            report.status = report.importedFbx == report.expectedModels && report.createdPrefabs == report.expectedModels && report.allUseUrpLit && report.allGrounded && report.allDimensionsMatch && report.roomPrefabConnections && report.cameraConfigured ? "PASS" : "FAIL";
+            report.status = report.importedFbx == report.expectedModels
+                && report.createdPrefabs == report.expectedModels
+                && report.allUseUrpLit
+                && report.allGrounded
+                && report.allDimensionsMatch
+                && report.roomPrefabConnections
+                && report.cameraConfigured
+                ? "PASS"
+                : "FAIL";
             return report;
         }
 
@@ -694,13 +689,13 @@ namespace WarSimulation.GrandStudy
             if (prefab == null)
                 return new ModelValidation { name = model.name, fbx = model.fbx, prefab = prefabPath, status = "FAIL" };
             var renderers = prefab.GetComponentsInChildren<Renderer>(true);
-            var materials = renderers.SelectMany(renderer => renderer.sharedMaterials).Where(material => material != null).Distinct().ToArray();
+            var materials = renderers.SelectMany(r => r.sharedMaterials).Where(m => m != null).Distinct().ToArray();
             var bounds = RendererBounds(prefab);
-            var expected = new Vector3(model.maximum[0] - model.minimum[0], model.maximum[2] - model.minimum[2], model.maximum[1] - model.minimum[1]);
-            var usesUrp = materials.Length > 0 && materials.All(material =>
-                material.shader != null
-                && (material.shader.name == "Universal Render Pipeline/Lit"
-                    || material.shader.name == "Universal Render Pipeline/Simple Lit"));
+            var expected = new Vector3(
+                model.maximum[0] - model.minimum[0],
+                model.maximum[2] - model.minimum[2],
+                model.maximum[1] - model.minimum[1]);
+            var usesUrp = materials.Length > 0 && materials.All(m => m.shader != null && m.shader.name == "Universal Render Pipeline/Lit");
             var grounded = Mathf.Abs(bounds.min.y) < 0.01f;
             var dimensionsMatch = Approximately(bounds.size, expected, 0.03f);
             return new ModelValidation
@@ -710,7 +705,7 @@ namespace WarSimulation.GrandStudy
                 prefab = prefabPath,
                 rendererCount = renderers.Length,
                 materialCount = materials.Length,
-                triangles = renderers.Sum(renderer => renderer is SkinnedMeshRenderer ? 0 : SubmeshTriangleCount(renderer.GetComponent<MeshFilter>()?.sharedMesh)),
+                triangles = renderers.Sum(r => r is SkinnedMeshRenderer ? 0 : SubmeshTriangleCount(r.GetComponent<MeshFilter>()?.sharedMesh)),
                 expectedSize = expected,
                 prefabSize = bounds.size,
                 groundHeight = bounds.min.y,
@@ -726,39 +721,38 @@ namespace WarSimulation.GrandStudy
             var renderers = root.GetComponentsInChildren<Renderer>(true);
             if (renderers.Length == 0) throw new InvalidOperationException("No renderers found under " + root.name);
             var bounds = renderers[0].bounds;
-            for (var index = 1; index < renderers.Length; index++) bounds.Encapsulate(renderers[index].bounds);
+            for (var i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
             return bounds;
         }
 
         static int SubmeshTriangleCount(Mesh mesh)
         {
             if (mesh == null) return 0;
-            var triangles = 0;
-            for (var index = 0; index < mesh.subMeshCount; index++)
-                triangles += (int)mesh.GetIndexCount(index) / 3;
-            return triangles;
+            var count = 0;
+            for (var i = 0; i < mesh.subMeshCount; i++) count += (int)mesh.GetIndexCount(i) / 3;
+            return count;
         }
 
-        static bool Approximately(Vector3 actual, Vector3 expected, float tolerance)
+        static bool Approximately(Vector3 a, Vector3 b, float tol)
         {
-            return Mathf.Abs(actual.x - expected.x) <= tolerance && Mathf.Abs(actual.y - expected.y) <= tolerance && Mathf.Abs(actual.z - expected.z) <= tolerance;
+            return Mathf.Abs(a.x - b.x) <= tol && Mathf.Abs(a.y - b.y) <= tol && Mathf.Abs(a.z - b.z) <= tol;
         }
 
-        static string ToAssetPath(string path)
+        static string SanitizeFileName(string value)
         {
-            return path.StartsWith("Assets/", StringComparison.Ordinal) ? path : path.Replace('\\', '/');
+            var invalid = Path.GetInvalidFileNameChars().Concat(new[] { '/', '\\' }).ToHashSet();
+            return new string(value.Select(c => invalid.Contains(c) ? '_' : c).ToArray());
         }
 
-        static Vector3 MapPosition(float[] source)
-        {
-            return new Vector3(source[0], source[2], source[1]);
-        }
+        static string ToAssetPath(string path) => path.StartsWith("Assets/", StringComparison.Ordinal) ? path : path.Replace('\\', '/');
+
+        static Vector3 MapPosition(float[] src) => new Vector3(src[0], src[2], src[1]);
 
         static Vector3 MapGroundedPrefabPosition(RoomInstance placement, ExportModel model)
         {
-            var position = MapPosition(placement.location);
-            position.y += model.minimum[2] * placement.scale[2];
-            return position;
+            var pos = MapPosition(placement.location);
+            pos.y += model.minimum[2] * placement.scale[2];
+            return pos;
         }
     }
 }

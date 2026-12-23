@@ -160,17 +160,21 @@ class Bundle:
                                   [vertex_bytes,*submeshes]))
         return self.geometry_keys[key],list(by_material)
 
-    def prototype(self,key,parts,marker=None):
+    def prototype(self,key,parts,marker=None,site=None):
         if key not in self.prototypes:
             geometry,materials = self.mesh(parts)
-            self.prototypes[key] = dict(geometry=geometry,materials=materials,entrance=marker)
+            self.prototypes[key] = dict(geometry=geometry,materials=materials,entrance=marker,site=site)
 
     def instance(self,obj,name,group,kind):
         collection = obj.instance_collection
         key = collection.name
         marker = next((unity(entry.matrix_world.translation) for entry in collection.all_objects
                        if entry.type=='EMPTY' and entry.name.split('.')[0].endswith('_Entrance')),None)
-        self.prototype(key,((mesh,mesh.matrix_world) for mesh in collection.all_objects),marker)
+        site = None
+        if 'site' in collection:
+            left,front,right,back = collection['site']
+            site = unity(((left+right)/2,(front+back)/2,0))
+        self.prototype(key,((mesh,mesh.matrix_world) for mesh in collection.all_objects),marker,site)
         self.placements.append(dict(name=name,key=key,group=group,kind=kind,position=unity(obj.location),
                                     scale=unity(obj.scale),yaw=math.degrees(-obj.rotation_euler.z)))
 
