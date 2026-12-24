@@ -22,6 +22,7 @@ public sealed class CountryExpeditionRow : MonoBehaviour
     private static string Outcome(CountryExpeditionTrip trip) => trip.Won == true ? "領地獲得" : "敗北";
     public static string Details(CountryExpeditionState state, CountryExpeditionTrip trip, CountryRoster roster, bool returned)
         => $"{state.Data.Regions[trip.Target].Name}　{(returned ? Outcome(trip) + "・帰還" : trip.Returning ? Outcome(trip) + "・帰路" : state.Today.CompareTo(trip.Arrival) >= 0 ? "交戦待ち" : "往路")}\n" +
-           $"出発 {trip.Departure}　到着 {trip.Arrival}\n帰還 {trip.Return}　片道 {trip.Days}日\n\n" +
+           $"出発 {trip.Departure}　到着 {trip.Arrival}\n帰還 {trip.Return}　片道 {trip.Days}日\n" +
+           (trip.Won == false ? "\n" : $"勝利報酬　国庫 +{CountryResourceDisplay.Format(state.Data.Reward(trip.Target))}\n\n") +
            string.Join("\n", trip.Members.Select((id, i) => $"{roster.Data.Soldiers[id].Name}　{roster.Weapon(trip.Weapons[i]).Name}"));
 }

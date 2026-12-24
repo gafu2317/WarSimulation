@@ -8,9 +8,9 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class CombatBattleResultView : MonoBehaviour
 {
-    private const float BannerY = 404f, ButtonY = -474f;
+    private const float BannerY = 412f, ButtonY = -474f;
     private static readonly Vector2 CountryResultSize = new(1920f, 1080f);
-    private static readonly Vector2 TitlePosition = new(0f, 300f), TitleSize = new(1760f, 64f);
+    private static readonly Vector2 TitlePosition = new(0f, 312f), TitleSize = new(1760f, 64f);
     private static readonly Color Gold = new(1f, .84f, .42f), GoldDeep = new(.86f, .55f, .14f);
     private static readonly Color Crimson = new(.96f, .55f, .5f);
 

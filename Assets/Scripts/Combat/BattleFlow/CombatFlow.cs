@@ -487,7 +487,8 @@ public sealed class CombatFlow : MonoBehaviour
             _resultTitle.textWrappingMode = TextWrappingModes.NoWrap;
             _resultTitle.overflowMode = TextOverflowModes.Overflow;
             var details = new List<string>();
-            if (_countryBattle != null) details.Add(_countryBattle.Region);
+            if (_countryBattle != null) details.Add(_countryBattle.Reward > 0
+                ? CombatCountryResultPanel.Outcome(_countryBattle, true) : _countryBattle.Region);
             else if (_devTestBattle != null) details.Add($"テスト戦闘　{_devTestBattle.RegionName}（訓練Lv.{_devTestBattle.TrainingLevel}）");
             if (result != null) details.Add("戦闘時間 " + FormatBattleDuration(result.DurationSeconds));
             if (_countryBattleTimedOut) details.Add("時間切れ");

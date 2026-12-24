@@ -52,6 +52,9 @@ public sealed class CountryBattle
     public IReadOnlyList<Aftermath> Aftermaths { get; private set; } = Array.Empty<Aftermath>();
     public IReadOnlyList<Soldier> Soldiers { get; }
     public int EnemyStatPercent { get; }
+    private readonly int _reward;
+    public int Reward => Won ? _reward : 0;
+    public Sprite RewardIcon { get; }
     internal int TimeLimitSeconds { get; }
     public IReadOnlyList<SkillId> EnemySkills { get; }
 
@@ -65,6 +68,8 @@ public sealed class CountryBattle
         TimeLimitSeconds = world.BattleTimeLimitSeconds;
         _resolve = resolve;
         EnemyStatPercent = IsDefense ? world.DefensePercent(defensePower.Value) : world.Regions[region].EnemyPercent;
+        _reward = IsDefense ? 0 : world.Reward(region);
+        RewardIcon = world.TreasuryIcon;
         int skillLevel = IsDefense ? world.DefenseSkillLevel : world.Regions[region].EnemySkillLevel;
         EnemySkills = Array.AsReadOnly(CountryRoster.BasicSkills.Concat(roster.Data.Schools.SelectMany(school =>
             school.FirstSkills.Take(skillLevel).Concat(school.SecondSkills.Take(skillLevel))))

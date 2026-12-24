@@ -293,4 +293,30 @@ public sealed class CountryExpeditionTests
         Assert.That(_state.Returned.Single(), Is.SameAs(trip));
         Assert.That(_roster.CanDeploy(0), Is.True);
     }
+
+    [Test]
+    public void OnlyTheFirstVictoryPaysTheRegionRewardIntoTheTreasury()
+    {
+        _map.VictoryReward = 500;
+        _map.Regions[2].EnemyPercent = 140;
+        var root = new GameObject("Reward test");
+        try
+        {
+            var game = root.AddComponent<PlayDataManager>();
+            var state = game.GetOrCreateExpeditions(_map, _data, _start);
+            Assert.That(state.TryDepart(1, new[] { 0 }, new[] { 0 }, out _), Is.True);
+            Assert.That(state.TryDepart(2, new[] { 1 }, new[] { 1 }, out _), Is.True);
+            CountryExpeditionTrip lost = state.Active[0], won = state.Active[1];
+            Assert.That(game.ResolveExpedition(won, true), Is.False);
+            Assert.That(game.Treasury, Is.Zero);
+            state.AdvanceTo(_start.AddDays(30));
+
+            Assert.That(game.ResolveExpedition(lost, false), Is.True);
+            Assert.That(game.Treasury, Is.Zero);
+            Assert.That(game.ResolveExpedition(won, true), Is.True);
+            Assert.That(game.ResolveExpedition(won, true), Is.False);
+            Assert.That(game.Treasury, Is.EqualTo(700));
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
 }

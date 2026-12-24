@@ -5,11 +5,12 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "WarSimulation/Country/World Map")]
 public sealed class CountryWorldMapData : ScriptableObject
 {
-    public Sprite Castle, Flag, HomeIcon;
+    public Sprite Castle, Flag, HomeIcon, TreasuryIcon;
     public Vector2[] Coastline = Array.Empty<Vector2>();
     public int HomeRegion;
     [Min(1)] public int BattleCPCost = 20;
     [Min(1)] public int DefenseBattleCPCost = 15;
+    [Min(0)] public int VictoryReward = 500;
     [Min(1)] public int RaidMinDays = 20, RaidMaxDays = 30;
     [Min(1)] public int DefenseBasePower = 9350;
     [Range(1, 500)] public int DefenseMinPercent = 85, DefenseMaxPercent = 200;
@@ -19,6 +20,7 @@ public sealed class CountryWorldMapData : ScriptableObject
     public CountryWorldRegion[] Regions = Array.Empty<CountryWorldRegion>();
     public int Capital(int nation) => nation == 0 ? HomeRegion : Nations[nation].CapitalRegion >= 0 ? Nations[nation].CapitalRegion : Array.FindIndex(Regions, region => region.InitialOwner == nation);
 
+    public int Reward(int region) => (int)((long)VictoryReward * Regions[region].EnemyPercent / 100);
     public int DefensePercent(int power) => Math.Clamp((int)((long)power * 100 / DefenseBasePower), DefenseMinPercent, DefenseMaxPercent);
 
     public int TravelDays(int region)

@@ -20,6 +20,10 @@ public sealed class CombatCountryResultPanel
     private readonly (Image Fill, TextMeshProUGUI Value) _allyStone, _enemyStone;
     private readonly List<(RectTransform Body, CanvasGroup Group)> _reveals = new();
     private readonly List<(Image Fill, float From, float To, int Order)> _drains = new();
+    private readonly RectTransform _reward;
+    private readonly Image _rewardIcon;
+    private readonly TextMeshProUGUI _rewardValue;
+    private int _rewardAmount;
     private float _allyRatio, _enemyRatio, _currentCardHeight = CardHeight;
     private int _allyStoneHp, _allyStoneMaxHp, _enemyStoneHp, _enemyStoneMaxHp;
 
@@ -39,6 +43,23 @@ public sealed class CombatCountryResultPanel
         var versus = Text(head, "Versus", 30f, Gold, TextAlignmentOptions.Center, true);
         CountryUiKit.Place(versus.rectTransform, new Vector2(.5f, .5f), new Vector2(0f, 160f), new Vector2(100f, 50f));
         versus.text = "VS";
+
+        _reward = CountryUiKit.Node("Reward", head);
+        _reward.anchoredPosition = new Vector2(0f, 232f);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Wing(side, 0f, 88f, new Color(.55f, .36f, .06f, .95f));
+            Wing(side, 44f, 3f, Gold);
+            Wing(side, -44f, 3f, Gold);
+        }
+        _rewardIcon = CountryUiKit.Node("Icon", _reward).gameObject.AddComponent<Image>();
+        _rewardIcon.preserveAspect = true; _rewardIcon.raycastTarget = false;
+        CountryUiKit.Place(_rewardIcon.rectTransform, new Vector2(.5f, .5f), new Vector2(-150f, 0f), new Vector2(104f, 104f));
+        var purse = Text(_reward, "Label", 34f, Color.white, TextAlignmentOptions.Center, true);
+        CountryUiKit.Place(purse.rectTransform, new Vector2(.5f, .5f), new Vector2(-48f, 0f), new Vector2(90f, 50f));
+        purse.text = "国庫";
+        _rewardValue = Text(_reward, "Value", 80f, new Color(1f, .93f, .62f), TextAlignmentOptions.MidlineLeft, true);
+        CountryUiKit.Place(_rewardValue.rectTransform, new Vector2(.5f, .5f), new Vector2(152f, 0f), new Vector2(290f, 96f));
 
         var scroll = _kit.Scroll(_root, "Cards", out _cards);
         CountryUiKit.Place((RectTransform)scroll.transform, new Vector2(.5f, .5f), new Vector2(0f, -156f),
@@ -63,9 +84,13 @@ public sealed class CombatCountryResultPanel
     {
         _root.gameObject.SetActive(true);
         _gain.text = battle != null
-            ? (battle.Resolved ? Gain(battle, victory) : string.Empty)
+            ? (battle.Resolved ? Outcome(battle, victory) : string.Empty)
             : (victory ? "敵の魔石を破壊" : "味方の魔石が破壊された");
         _gain.color = victory ? Gold : new Color(1f, .86f, .84f);
+        _rewardAmount = battle?.Reward ?? 0;
+        _reward.gameObject.SetActive(_rewardAmount > 0);
+        _gain.gameObject.SetActive(_rewardAmount == 0);
+        _rewardIcon.sprite = battle?.RewardIcon;
         _allyRatio = Ratio(result?.Allies);
         _enemyRatio = Ratio(result?.Enemies);
         _allyStoneHp = result?.Allies?.MagicStoneHp ?? 0;
@@ -130,6 +155,9 @@ public sealed class CombatCountryResultPanel
         float head = Out((time - .50f) / .30f);
         _head.alpha = head;
         ((RectTransform)_head.transform).anchoredPosition = new Vector2(0f, -16f * (1f - head));
+        _reward.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, Out((time - .60f) / .35f));
+        _rewardValue.text = $"+{CountryResourceDisplay.Format(Mathf.RoundToInt(_rewardAmount * Out((time - .80f) / .70f)))}";
+        _rewardValue.rectTransform.localScale = Vector3.one * (1f + .2f * Mathf.Sin(Mathf.Clamp01((time - 1.5f) / .3f) * Mathf.PI));
         float drop = Out((time - .65f) / .60f);
         Fill(_allyStone.Fill, Mathf.Lerp(1f, _allyRatio, drop));
         Fill(_enemyStone.Fill, Mathf.Lerp(1f, _enemyRatio, drop));
@@ -147,7 +175,7 @@ public sealed class CombatCountryResultPanel
             CountryUiKit.SetBar(fill, Mathf.Lerp(from, to, Out((time - 1.02f - .045f * Mathf.Min(order, 20)) / .50f)));
     }
 
-    private static string Gain(CountryBattle battle, bool victory)
+    internal static string Outcome(CountryBattle battle, bool victory)
     {
         if (battle.IsDefense) return victory ? $"{battle.Region}を守り抜いた" : $"{battle.Region}の防衛に失敗した";
         string home = battle.ReturnDate is { } date ? $"　{date}に帰還" : string.Empty;
@@ -175,6 +203,15 @@ public sealed class CombatCountryResultPanel
         var value = Text(head, "Value", 30f, Color.white, label.alignment, true);
         CountryUiKit.Place(value.rectTransform, new Vector2(.5f, .5f), new Vector2(735f * side, 142f), new Vector2(250f, 38f));
         return (fill, value);
+    }
+
+    private void Wing(float side, float y, float height, Color color)
+    {
+        var wing = CountryUiKit.Slant(_reward, "Wing", color, 0f, 0f).rectTransform;
+        wing.pivot = new Vector2(0f, .5f);
+        wing.anchoredPosition = new Vector2(0f, y);
+        wing.sizeDelta = new Vector2(420f, height);
+        wing.localScale = new Vector3(side, 1f, 1f);
     }
 
     private static void Fill(Image fill, float ratio)

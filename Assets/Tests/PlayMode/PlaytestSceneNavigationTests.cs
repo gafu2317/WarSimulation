@@ -153,12 +153,14 @@ public sealed class PlaytestSceneNavigationTests
         Assert.That(party[0].LearnedSkillIds, Is.EqualTo(game.Roster.Soldiers[0].Learned));
         Assert.That(game.Expeditions.Owner(target), Is.Not.Zero);
         Assert.That(game.Roster.Soldiers[0].CP, Is.EqualTo(100));
+        int treasury = game.Treasury;
         DestroyMainStone(FeatureType.EnemyMainStone);
         Assert.That(flow.State, Is.EqualTo(CombatBattleState.Victory));
         flow.EndBattle(CombatBattleState.Victory);
         yield return ReturnFromCountryCombat();
         Assert.That(CountryDate.From(date), Is.EqualTo(trip.Arrival));
         Assert.That(game.Expeditions.Owner(target), Is.Zero);
+        Assert.That(game.Treasury, Is.EqualTo(treasury + game.Expeditions.Data.Reward(target)));
         Assert.That(game.Roster.Soldiers[0].CP, Is.EqualTo(100 - game.Expeditions.Data.BattleCPCost));
         Assert.That(game.Roster.Durability(0), Is.EqualTo(game.Roster.Weapon(0).MaxDurability - 1));
         Assert.That(trip.Returning, Is.True);

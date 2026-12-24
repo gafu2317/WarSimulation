@@ -28,9 +28,16 @@ public partial class PlayDataManager : ManagerBase<PlayDataManager>
         var trip = Expeditions?.Arrived;
         if (trip == null || Battle != null) return false;
         var request = new CountryBattle(Roster, Expeditions.Data, trip.Target, trip.Members, trip.Weapons,
-            won => Expeditions.ResolveBattle(trip, won), returnDate: trip.Return);
+            won => ResolveExpedition(trip, won), returnDate: trip.Return);
         ExpeditionBattleNeedsRetry = !TryOpenBattle(request);
         return !ExpeditionBattleNeedsRetry;
+    }
+
+    internal bool ResolveExpedition(CountryExpeditionTrip trip, bool won)
+    {
+        if (!Expeditions.ResolveBattle(trip, won)) return false;
+        if (won) SaveMoneyChange(Math.Min(Expeditions.Data.Reward(trip.Target), int.MaxValue - _money));
+        return true;
     }
 
     public bool TryOpenDefenseBattle(IReadOnlyList<int> members, IReadOnlyList<int> weapons, out string reason)

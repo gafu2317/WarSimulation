@@ -118,7 +118,7 @@ public sealed class CountryReportView : MonoBehaviour
     {
         bool won = trip.Won == true;
         return new Entry("遠征", won ? Positive : Danger, $"{state.Data.Regions[trip.Target].Name}の遠征から帰還",
-            $"{(won ? "勝利・領地を獲得" : "敗北")}　{trip.Members.Count}人　{trip.Return}に帰還", open);
+            $"{(won ? $"勝利・領地獲得　国庫 +{CountryResourceDisplay.Format(state.Data.Reward(trip.Target))}" : "敗北")}　{trip.Members.Count}人　{trip.Return}帰還", open);
     }
 
     public static IReadOnlyList<Entry> Entries(CountryExpeditionState state, IEnumerable<string> reports, int month, Func<CountryExpeditionTrip, Action> open) =>
